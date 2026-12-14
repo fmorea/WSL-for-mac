@@ -1,0 +1,17 @@
+In file included from /Users/fernando/.noah/releases/0.24.nApHQHxO/abi-029f63.portable032e.dmnojyqx/source/src/sys/time.c:3:
+/Users/fernando/.noah/releases/0.24.nApHQHxO/abi-029f63.portable032e.dmnojyqx/source/include/mm.h:54:38: error: unknown type name 'hv_memory_flags_t'
+   54 | gaddr_t kmap(void *ptr, size_t size, hv_memory_flags_t flags);
+      |                                      ^
+/Users/fernando/.noah/releases/0.24.nApHQHxO/abi-029f63.portable032e.dmnojyqx/source/include/mm.h:72:29: error: unknown type name 'hv_memory_flags_t'
+   72 | int hv_mflag_to_linux_mprot(hv_memory_flags_t mflag);
+      |                             ^
+/Users/fernando/.noah/releases/0.24.nApHQHxO/abi-029f63.portable032e.dmnojyqx/source/include/mm.h:73:1: error: unknown type name 'hv_memory_flags_t'
+   73 | hv_memory_flags_t linux_mprot_to_hv_mflag(int mprot);
+      | ^
+/Users/fernando/.noah/releases/0.24.nApHQHxO/abi-029f63.portable032e.dmnojyqx/source/src/sys/time.c:23:20: warning: unknown attribute '_Noreturn' ignored [-Wunknown-attributes]
+   23 |     __attribute__((noreturn));
+      |                    ^~~~~~~~
+/Library/Developer/CommandLineTools/usr/lib/clang/17/include/stdnoreturn.h:17:18: note: expanded from macro 'noreturn'
+   17 | #define noreturn _Noreturn
+      |                  ^~~~~~~~~
+1 warning and 3 errors generated.

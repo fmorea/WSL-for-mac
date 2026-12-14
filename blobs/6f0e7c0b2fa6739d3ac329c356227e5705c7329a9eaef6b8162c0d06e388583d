@@ -1,0 +1,45 @@
+import ctypes as C,os,json,tempfile,sys
+lib=C.CDLL(None,use_errno=True);lib.syscall.restype=C.c_long
+lib.getauxval.restype=C.c_ulong
+P=4096
+
+def call(n,*a):
+ C.set_errno(0);v=lib.syscall(C.c_long(n),*[C.c_long(x) for x in a]);return -C.get_errno() if v==-1 else v
+
+def out(name,n,v):print('ABI_CASE '+json.dumps([name,n,v],separators=(',',':')),flush=True)
+def mmap(n,prot,flags,fd=-1,off=0):
+ p=call(9,0,n,prot,flags,fd,off)
+ if p<0:raise RuntimeError(('mmap',p))
+ return p
+
+def rd(p,n):return C.string_at(p,n).decode('ascii')
+def put(p,b):C.memmove(p,b,len(b))
+def free(p,n):
+ if call(11,p,n)!=0:raise RuntimeError('cleanup')
+out('memory.anon.geometry',9,[int(lib.getauxval(6)),os.sysconf('SC_PAGE_SIZE')])
+p=mmap(3*P,3,0x22)
+try:
+ put(p,b'A');put(p+P,b'B');put(p+2*P,b'C')
+ out('memory.anon.pages',9,[p%P,rd(p,1),rd(p+P,1),rd(p+2*P,1)])
+ r=call(10,p+P,P,1);out('memory.protect.middle',10,[r,rd(p+P,1)])
+ r=call(10,p+P,P,3);put(p+P,b'D');out('memory.protect.restore',10,[r,rd(p,1),rd(p+P,1),rd(p+2*P,1)])
+ out('memory.protect.unaligned',10,call(10,p+1,P,1))
+ r=call(11,p+P,P);vec=C.create_string_buffer(1)
+ out('memory.unmap.middle',11,[r,call(27,p+P,P,C.addressof(vec)),rd(p,1),rd(p+2*P,1)])
+finally:free(p,3*P)
+p=mmap(1,3,0x22)
+try:
+ put(p+P-1,b'Z');out('memory.anon.rounding',9,[rd(p+P-1,1),call(10,p,P,1)])
+finally:free(p,P)
+with tempfile.TemporaryFile() as f:
+ fd=f.fileno();os.write(fd,b'A'*P+b'B'*P+b'C'*P)
+ p=mmap(P,3,1,fd,P)
+ try:
+  old=rd(p,1);put(p,b'Z');r=call(26,p,P,4);out('memory.file.shared.offset',9,[old,r,os.pread(fd,1,P).decode('ascii'),os.pread(fd,1,0).decode('ascii')])
+ finally:free(p,P)
+ p=mmap(P,3,2,fd,2*P)
+ try:
+  old=rd(p,1);put(p,b'Y');out('memory.file.private.offset',9,[old,rd(p,1),os.pread(fd,1,2*P).decode('ascii')])
+ finally:free(p,P)
+ out('memory.file.bad.offset',9,call(9,0,P,1,2,fd,1))
+print('ABI_PROBE_COMPLETE',flush=True)

@@ -1,0 +1,13 @@
+{
+  "native_checks": 20,
+  "mmu_replay": 37,
+  "cpu_replay": 36,
+  "elf_replay": 34,
+  "stack_replay": 58,
+  "io_replay": 50,
+  "universal_linked": true,
+  "native_arch": "x86_64",
+  "arm64_execution": false,
+  "engine_integration": false,
+  "scope": "standalone runner, bounded ELF and instruction set, borrowed stdio, explicit environment, no rootfs access"
+}

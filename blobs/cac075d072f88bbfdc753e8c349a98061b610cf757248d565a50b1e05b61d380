@@ -1,0 +1,6 @@
+CLIENT_PASS independent_rpc_and_blocking_wait
+CLIENT_PASS native_scm_rights_and_nested_lane
+CLIENT_PASS explicit_bind_and_wrong_group_rejection
+CLIENT_PASS atomic_800_writes
+CLIENT_PASS inherited_tls_rejected
+CLIENT_PASS main_channel_preserved

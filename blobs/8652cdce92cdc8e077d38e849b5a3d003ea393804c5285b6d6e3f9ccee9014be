@@ -1,0 +1,10 @@
+/* Linked against version-only import stubs; the guest loads real glibc. */
+typedef unsigned long word;
+extern int pthread_create(word*,const void*,void *(*)(void*),void*);
+extern int pthread_join(word,void**);
+extern word pthread_self(void);
+static word thread, parent_self, child_self, parent_fs, child_fs;
+static volatile word shared;
+static word fsbase(void){word x;__asm__ volatile("mov %%fs:0,%0":"=r"(x));return x;}
+static void *worker(void *arg){child_self=pthread_self();child_fs=fsbase();shared=(word)arg+1;return (void*)0x1234;}
+int main(void){void *out=0;parent_self=pthread_self();parent_fs=fsbase();if(!parent_self||!parent_fs)return 81;if(pthread_create(&thread,0,worker,(void*)41))return 82;if(pthread_join(thread,&out))return 83;if(shared!=42||out!=(void*)0x1234||child_self!=thread||child_self==parent_self||!child_fs||child_fs==parent_fs)return 84;return 42;}

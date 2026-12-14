@@ -1,0 +1,71 @@
+.global _start
+.text
+_start:
+ test $15,%rsp
+ jnz fail
+ cmpq $2,(%rsp)
+ jne fail
+ lea 24(%rsp),%rsi
+ cmpq $0,(%rsi)
+ jne fail
+ add $8,%rsi
+1: cmpq $0,(%rsi)
+ je 2f
+ add $8,%rsi
+ jmp 1b
+2: add $8,%rsi
+ xor %r12d,%r12d
+ xor %r13d,%r13d
+ xor %r14d,%r14d
+ xor %ebx,%ebx
+ xor %ebp,%ebp
+3: mov (%rsi),%rax
+ mov 8(%rsi),%rdx
+ test %rax,%rax
+ jz 4f
+ cmp $7,%rax
+ cmove %rdx,%r12
+ cmp $9,%rax
+ cmove %rdx,%r13
+ cmp $3,%rax
+ cmove %rdx,%r14
+ cmp $4,%rax
+ cmove %rdx,%rbx
+ cmp $6,%rax
+ cmove %rdx,%rbp
+ add $16,%rsi
+ jmp 3b
+4: test %r12,%r12
+ jz fail
+ test %r13,%r13
+ jz fail
+ test %r14,%r14
+ jz fail
+ cmp $56,%rbx
+ jne fail
+ cmp $4096,%rbp
+ jne fail
+ cmpl $0x464c457f,(%r12)
+ jne fail
+ cmpl $1,(%r14)
+ je 5f
+ cmpl $6,(%r14)
+ jne fail
+5: mov 24(%r12),%rax
+ add %r12,%rax
+ lea _start(%rip),%rdx
+ cmp %rax,%rdx
+ jne fail
+ mov $39,%eax
+ syscall
+ test %rax,%rax
+ jle fail
+ movabs $0x4e4f4148494e5450,%r15
+ jmp *%r13
+fail:
+ mov $60,%eax
+ mov $98,%edi
+ syscall
+
+.section .rodata,"a"
+.byte 0x42

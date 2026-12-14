@@ -1,0 +1,207 @@
+#!/usr/bin/env python3
+"""WSL for Mac 0.39l2: sequential, unmodified 039l1 replays; no promotion."""
+import argparse
+import datetime as dt
+import fcntl
+import hashlib
+import json
+import os
+from pathlib import Path
+import platform
+import re
+import shutil
+import subprocess
+import sys
+import tempfile
+import time
+
+VERSION = '0.39l2'
+PASS = 'NOAH_HVF_ALU_FLAGS_PASS'
+REFERENCE = '533e2c94b2be1a98710b305a0f3d8b8df5fa18789e6401a19dfb27191421edc4'
+SOURCE = 'cd2d4521ba7acbeda161d8e6eb76eed458eae9e6f7957a8f09d5ac5bb3c29b6e'
+BINARY = 'f973af6aed29803f2b6d0d0906b7907c733525e05365243e063409efebf5bdf4'
+RV_SOURCE = 'b8f21a38511298fbf921f9a77a3683488ec09bbea9be43d3b0736bddfe5b4b41'
+RV_BINARY = '69afffe3823e6c415a3da630b917fea68bb981625c797348460bc80bfc35d813'
+NAMES = ('probe-control-build', 'build', 'probe-watch-build')
+PATTERN = 'wsl-for-mac-039l1-report-*.json'
+ROOT_FLAGS = ('baseline_unchanged', 'workspace_removed', 'hvf_integrated')
+CAND_FLAGS = ('prior_runtime_ok', 'ordinary_ok', 'fixture_removed', 'policy_unchanged',
+              'status_unchanged', 'sudo_unchanged', 'production_unchanged',
+              'prior_image_unchanged', 'engine_unchanged', 'candidate_engine_unchanged',
+              'source_unchanged', 'volume_detached', 'hvf_entitlement',
+              'initial_compiler_binaries_equal_039l1', 'sudo_authentication_verified')
+
+
+def digest(path):
+    with path.open('rb') as f:
+        return hashlib.file_digest(f, 'sha256').hexdigest()
+
+
+def stamp():
+    return dt.datetime.now(dt.timezone.utc).isoformat()
+
+
+def publish(path, data):
+    fd, tmp = tempfile.mkstemp(prefix='.039l2-', dir=path.parent)
+    try:
+        with os.fdopen(fd, 'w', encoding='utf-8') as f:
+            json.dump(data, f, indent=2, ensure_ascii=False)
+            f.write('\n'); f.flush(); os.fsync(f.fileno())
+        os.replace(tmp, path)
+    finally:
+        if os.path.exists(tmp): os.unlink(tmp)
+
+
+def assess(r):
+    c = r.get('candidate') or {}
+    errors = []
+    def require(ok, label):
+        if not ok: errors.append(label)
+    require(r.get('version') == '0.39l1', 'report version')
+    require(r.get('verdict') == PASS and c.get('verdict') == PASS, 'runner verdict')
+    for key in ROOT_FLAGS: require(r.get(key) is True, key)
+    for key in CAND_FLAGS: require(c.get(key) is True, key)
+    for key in ('promotion', 'general_hvf_backend', 'live_switch', 'arm64_runtime_executed'):
+        require(r.get(key) is False, key + ' must remain false')
+    require(c.get('previous_engine_sha256') == REFERENCE, 'reference engine identity')
+    require(c.get('pure_intel', {}).get('hypervisor_free') is True, 'portable Intel executable')
+    require(c.get('new_dispatch_tests') == 8, 'dispatch count')
+    require(c.get('new_filesystem_tests') == 18, 'filesystem count')
+    for key, count in (('cases', 9), ('quiescent_cases', 11)):
+        cases = c.get(key) or {}
+        require(len(cases) == count and all(v.get('ok') is True for v in cases.values()), key)
+    for key in ('transaction_036a', 'process_wire', 'memory_wire', 'live_child', 'child_abort'):
+        require(c.get(key, {}).get('ok') is True, key)
+    trials = c.get('initial_compiler_039l1') or {}
+    require(set(trials) == set(NAMES), 'initial compiler trial names')
+    out = {}
+    for name in NAMES:
+        t = trials.get(name) or {}
+        require(t.get('ok') is True and t.get('marker') is True and t.get('exit') == 0
+                and t.get('timeout') is False, name + ': completion')
+        require(t.get('source_sha256') == SOURCE and t.get('source_after_sha256') == SOURCE,
+                name + ': source integrity')
+        require(t.get('binary_sha256') == BINARY, name + ': binary drift')
+        expected = REFERENCE if name == NAMES[0] else c.get('engine_sha256')
+        require(bool(expected) and t.get('engine_sha256') == expected, name + ': engine identity')
+        out[name] = {k: t.get(k) for k in ('ok','exit','timeout','marker','engine_sha256',
+                     'source_sha256','source_after_sha256','binary_sha256','hardware_events','futex_waits')}
+    watch = (trials.get(NAMES[2]) or {}).get('watch_events') or []
+    watch_totals = [int(n) for line in watch for n in re.findall(r'NOAH039L1_WATCH .*?total=(\d+)', line)]
+    stores = [line for line in watch if 'NOAH039L1_STORE ' in line]
+    require(any(n > 0 for n in watch_totals) and bool(stores), 'watch coverage absent')
+    for key in ('rv_build_control', 'rv_build'):
+        v = c.get(key) or {}
+        require(v.get('ok') is True and v.get('marker') is True and v.get('exit') == 0
+                and v.get('source_sha256') == RV_SOURCE and v.get('binary_sha256') == RV_BINARY, key)
+    asm = c.get('rv_assembly_compare_039f3') or {}
+    require(asm.get('comparable') is True and asm.get('equal') is True, 'GCC staged assembly drift')
+    staged = c.get('rv_staged_039f3') or {}
+    hashes = {}
+    for side in ('reference', 'candidate'):
+        stages = (staged.get(side) or {}).get('stages') or {}
+        hashes[side] = {}
+        for stage in ('compile','assemble','link'):
+            v = stages.get(stage) or {}
+            h = v.get('output_sha256')
+            require(v.get('ok') is True and v.get('exit') == 0 and bool(h), side + '/' + stage)
+            hashes[side][stage] = h
+    require(hashes['reference'] == hashes['candidate'], 'staged artifact mismatch')
+    alu = c.get('alu_variant_039l') or {}
+    hw = alu.get('039l-variant') or {}; sw = alu.get('039l-portable') or {}
+    require(hw.get('ok') is True and hw.get('exit') == 0 and len(hw.get('commits') or []) == 3
+            and hw.get('cpl3') == 3 and bool(hw.get('write_boundary')), 'HVF ALU regression')
+    require(sw.get('ok') is True and sw.get('exit') == 0 and not sw.get('commits'), 'software fallback')
+    diag = c.get('compiler_diagnostics') or {}
+    counts = {k: {'futex_waits': v.get('futex_waits'), 'hardware_events': v.get('hardware_events'),
+                  'pre_timeout': v.get('pre_timeout')} for k,v in diag.items()}
+    return {'ok': not errors, 'errors': errors, 'runner_verdict': r.get('verdict'),
+            'workspace': r.get('workspace'), 'workspace_removed': r.get('workspace_removed'),
+            'baseline_unchanged': r.get('baseline_unchanged'), 'engine_sha256': c.get('engine_sha256'),
+            'trials': out, 'watch_totals': watch_totals, 'watch_retained_stores': stores,
+            'compiler_diagnostics': counts, 'staged_sha256': hashes,
+            'alu_commits': len(hw.get('commits') or []), 'portable_commits': len(sw.get('commits') or []),
+            'storage_before_bytes': r.get('storage_before_bytes'),
+            'storage_after_bytes': r.get('storage_after_bytes')}
+
+
+def main():
+    p = argparse.ArgumentParser(description=__doc__)
+    p.add_argument('--run', action='store_true')
+    p.add_argument('--rounds', type=int, choices=range(1,11), default=3)
+    p.add_argument('--runner', type=Path, default=Path.home()/'Downloads/wsl-for-mac-039l1-futex-watch.py')
+    p.add_argument('--check-report', type=Path, help='offline validation only; does not execute WSL')
+    p.add_argument('--keep-raw', action='store_true', help='retain successful replay reports too')
+    a = p.parse_args()
+    if a.check_report:
+        result = assess(json.loads(a.check_report.read_text()))
+        print(json.dumps(result, indent=2)); return 0 if result['ok'] else 1
+    if not a.run: p.error('use --run or --check-report')
+    if platform.system() != 'Darwin' or platform.machine() != 'x86_64':
+        p.error('requires Intel macOS; no ARM test is attempted')
+    home = Path.home(); downloads = home/'Downloads'
+    runner = a.runner.expanduser().resolve(strict=True)
+    if not runner.is_file(): p.error('039l1 runner missing')
+    baseline = home/'.noah/releases/0.24.nApHQHxO/abi-029f63.portable032e.dmnojyqx/abi-035e2b-nested-clone.adhk3s1o/noah-x86_64'
+    production = home/'.noah/releases/0.31.8ydw4ls5/wsl'
+    with (downloads/'.wsl-for-mac-039l2.lock').open('a') as lock:
+        try: fcntl.flock(lock, fcntl.LOCK_EX | fcntl.LOCK_NB)
+        except BlockingIOError: p.error('another 039l2 run is active')
+        if digest(baseline) != REFERENCE: p.error('baseline engine hash mismatch; no run')
+        pinned = {str(f): digest(f) for f in (runner, baseline, production)}
+        fd, report_name = tempfile.mkstemp(prefix='wsl-for-mac-039l2-report-', suffix='.json', dir=downloads)
+        os.close(fd); report = Path(report_name)
+        state = {'version': VERSION, 'started_utc': stamp(), 'rounds_requested': a.rounds,
+                 'promotion': False, 'mode': 'serial_full_039l1_replay', 'pinned_sha256': pinned,
+                 'storage_before_bytes': shutil.disk_usage(home).free, 'rounds': [], 'verdict': 'RUNNING'}
+        publish(report, state)
+        def stable(): return all(Path(k).is_file() and digest(Path(k)) == v for k,v in pinned.items())
+        try:
+            for i in range(1, a.rounds+1):
+                if not stable(): raise RuntimeError('pinned files changed before replay')
+                before = set(downloads.glob(PATTERN))
+                print(f'WSL039L2_ROUND {i}/{a.rounds}', flush=True)
+                t0 = time.monotonic()
+                # Inherit the real terminal; previous runner owns PTYs, timeout and cleanup.
+                proc = subprocess.run([sys.executable, '-I', str(runner), '--run'], check=False)
+                fresh = sorted(set(downloads.glob(PATTERN)) - before)
+                record = {'round': i, 'exit': proc.returncode, 'seconds': round(time.monotonic()-t0, 3),
+                          'new_reports': [str(f) for f in fresh], 'ok': False}
+                state['rounds'].append(record)
+                if len(fresh) != 1: raise RuntimeError('expected exactly one new 039l1 report; no deletion')
+                raw = fresh[0]
+                if raw.is_symlink() or not raw.is_file(): raise RuntimeError('unsafe report path')
+                raw_sha = digest(raw); record['raw_sha256'] = raw_sha
+                result = assess(json.loads(raw.read_text())); record['evidence'] = result
+                workspace = result.get('workspace')
+                record['workspace_absent'] = bool(workspace) and not os.path.lexists(workspace)
+                record['pinned_unchanged'] = stable()
+                record['ok'] = (proc.returncode == 0 and result['ok'] and record['workspace_absent']
+                                and record['pinned_unchanged'])
+                publish(report, state)
+                if not record['ok']:
+                    print('WSL039L2_ANOMALY', json.dumps(result['errors']), flush=True)
+                    raise RuntimeError('replay failed validation; raw report retained')
+                # Remove only the new successful report after evidence is committed.
+                if not a.keep_raw and not raw.is_symlink() and digest(raw) == raw_sha:
+                    raw.unlink(); record['raw_removed'] = True
+                else: record['raw_removed'] = False
+                publish(report, state)
+                print(f'WSL039L2_ROUND_OK {i}/{a.rounds} GCC=3/3 ALU=3/3', flush=True)
+            state['verdict'] = 'REPEATABILITY_PASS' if a.rounds >= 3 else 'LIMITED_REPLAY_PASS'
+        except KeyboardInterrupt:
+            state['verdict'] = 'INTERRUPTED'; state['error'] = 'interrupted; no forced workspace deletion'
+        except Exception as e:
+            state['verdict'] = 'BLOCKED'; state['error'] = f'{type(e).__name__}: {e}'
+        finally:
+            state['finished_utc'] = stamp(); state['storage_after_bytes'] = shutil.disk_usage(home).free
+            state['passed_rounds'] = sum(r['ok'] for r in state['rounds'])
+            state['verified_initial_compilations'] = 3*state['passed_rounds']
+            state['pinned_unchanged_final'] = stable()
+            if not state['pinned_unchanged_final']: state['verdict'] = 'BLOCKED'
+            publish(report, state)
+            print('WSL039L2_REPORT', report, flush=True)
+            print('WSL039L2_VERDICT', state['verdict'], flush=True)
+        return 0 if state['verdict'] in ('REPEATABILITY_PASS','LIMITED_REPLAY_PASS') else 1
+
+if __name__ == '__main__': sys.exit(main())

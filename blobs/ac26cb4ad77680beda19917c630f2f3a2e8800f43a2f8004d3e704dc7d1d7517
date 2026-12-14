@@ -1,0 +1,336 @@
+{
+  "full_arm_engine_linked": false,
+  "arm64_runtime_executed": false,
+  "probe_scope": "Cumulative 033y plus full Xenial fixed workload; no Hypervisor linkage; ARM link conditional; no ARM runtime",
+  "dependency_sha256": {
+    "x86_64": "8687ec8f83cd40201ac7de3c52f7538754e61b5245c651a019711c7289ee26a4",
+    "arm64": "8a7a94e67ce277c63112afa06640862b6c7395b8d42aec38f7a61a96c4b1658e"
+  },
+  "reused_intel_objects": {
+    "objects/x86_64/002-meta_strace.o": "86c7e255f81fa30b2972ef704c6eb41f0cb9333334becdfe40a48c2f76340e61",
+    "objects/x86_64/003-base.o": "671de3d320860144ed12a73bea6eb43e3b431a4fadabc66a6cf13fb947a58cfe",
+    "objects/x86_64/004-conv.o": "c91f09e53ef26b4967de39b5d91eca97c95f287c8686b6bb01084f095ef68107",
+    "objects/x86_64/005-debug.o": "55aeb6afdd24a73069d92a967fe7e83c08594ac02c41409a2ae32b024ed70adf",
+    "objects/x86_64/009-blockwait.o": "2a9b78415aba5f49a748f21a22b3480cc60db369339afa4e98b7e639edb51670",
+    "objects/x86_64/012-seqcore.o": "d1ee763874b62d8c7976462bf2fc2a24484e6cf4db430f34716086b774d8cd34",
+    "objects/x86_64/013-seqhandoff.o": "d5ef5a19990dcfd8aca80c0c640c19473961d560e3181e4b75389f0f1bee4881",
+    "objects/x86_64/014-seqhandoff_test.o": "f8e46c3ea0413e7b0ddcff4391000f1ff51d61b5009ddd8387ccbb977cc00a65",
+    "objects/x86_64/015-seqbroker_client.o": "640ee38fadad932d4096edabb21a1c6566943a44af314cb8eb17b4d2d2258e21",
+    "objects/x86_64/016-futex.o": "f3a7b9a75d5921f2ba3ab4788dc43f237d147aa33dc7756eee908c5f02f81c86",
+    "objects/x86_64/018-fs.o": "6b8e663399b9347339aa8b2cba7914a3c19d8c98b8a8de55aa3ac5c8f17f12ea",
+    "objects/x86_64/019-sys.o": "a23e38ea999462b7706787d465043e17f54345aa85abd84e7aa0bdf1e25ef951",
+    "objects/x86_64/020-time.o": "515ea215d1da41b7f4ed6d510b93dba8f66012c4b77e81f34a09fe4ce185f685",
+    "objects/x86_64/022-mmap.o": "e55fd5eb7209afe818e23336f84314f4c3f3077be4c8e8014cda43a2c6539b97",
+    "objects/x86_64/023-malloc.o": "90a8f28bea6c75557e3bd20d022775801e2d3eef500e9eb6a8a50d3ab2df011f",
+    "objects/x86_64/024-ptrace.o": "5f6259e2fdc39e3602d0941fce35bbab5fecea3b44a995280b0758497fc96367",
+    "objects/x86_64/025-shm.o": "eb8f5344a1fde62d35c9d480ae156ad065a56141831f876fb4a809faf5707b01",
+    "objects/x86_64/026-sem.o": "bd88c4a13df0056fa0c5df7b6258ffb5e399b7845326a1332281f2021f543ebe",
+    "objects/x86_64/027-msg.o": "cbf4f75317b2194b97d2071682ccfb308d77972a1b046fec2624b28f9ea46769"
+  },
+  "pure_memory_objects": {
+    "x86_64": {
+      "forbidden_imports": 0,
+      "common_exports": [
+        "_destroy_mm",
+        "_find_region",
+        "_guest_to_host",
+        "_init_mm",
+        "_record_region"
+      ]
+    },
+    "arm64": {
+      "forbidden_imports": 0,
+      "common_exports": [
+        "_destroy_mm",
+        "_find_region",
+        "_guest_to_host",
+        "_init_mm",
+        "_record_region"
+      ]
+    }
+  },
+  "pure_intel": {
+    "arch": "x86_64",
+    "sha256": "2005f3ae9f7f2d77d17d015267b9f91bec1fa005ec2be13c9aab8be6dcfb037a",
+    "dependencies": "/Users/fernando/.noah/releases/0.24.nApHQHxO/abi-029f63.portable032e.dmnojyqx/abi-034a-full-root.ud8g4mcc/noah-x86_64:\n\t/usr/lib/libsqlite3.dylib (compatibility version 9.0.0, current version 360.1.0)\n\t/usr/lib/libSystem.B.dylib (compatibility version 1.0.0, current version 1351.0.0)\n",
+    "hypervisor_free": true
+  },
+  "intel_probe_linked": true,
+  "arm_inotify": {
+    "original": "/Users/fernando/.noah/releases/0.24.nApHQHxO/abi-029f63.portable032e.dmnojyqx/libinotify-20240724/.libs/libinotify.a",
+    "original_sha256": "9b31dfea6bf5c744b7d1233c0836bcf1e8eb96ea05b542b7be4a646242970eb9",
+    "original_archs": [
+      "x86_64"
+    ],
+    "ok": false,
+    "error": "Original configure script unavailable"
+  },
+  "arm_inotify_available": false,
+  "intel_test_executable": {
+    "path": "/Users/fernando/.noah/releases/0.24.nApHQHxO/abi-029f63.portable032e.dmnojyqx/abi-034a-full-root.ud8g4mcc/noah-x86_64",
+    "sha256": "2005f3ae9f7f2d77d17d015267b9f91bec1fa005ec2be13c9aab8be6dcfb037a"
+  },
+  "--dw-033e-dispatch-probe": true,
+  "--dw-033f-cpu-probe": true,
+  "context_probe": true,
+  "shared_memory_probe": true,
+  "original_elf_probe": true,
+  "elf_reentry_probe": true,
+  "dynamic_memory_probe": true,
+  "pipe_io_probe": true,
+  "file_io_probe": true,
+  "host_file_verified": true,
+  "interpreter_probes": {
+    "exec": true,
+    "pie": true
+  },
+  "xenial_files": {
+    "bin/true": {
+      "size": 27280,
+      "sha256": "8f23b3d1cfc4e5194f7c1b57f860e3836bce9ad162b41f6473748b415d6ae771",
+      "entry": "0x4013d0",
+      "type": 2
+    },
+    "bin/false": {
+      "size": 27280,
+      "sha256": "dfb9503d1632ca455336525221ac7973b0e7650f15e539f00e76e93ca263cd94",
+      "entry": "0x4013e0",
+      "type": 2
+    },
+    "bin/echo": {
+      "size": 31376,
+      "sha256": "31351885b07570f450f57bd19cf28ff4310b8774a1c2580c3c7c9e7336c8467e",
+      "entry": "0x401800",
+      "type": 2
+    },
+    "bin/uname": {
+      "size": 31440,
+      "sha256": "910315d00c3ca57d305e849a20f3d3d90b4171def05ac5ffd85137de9ff5c93b",
+      "entry": "0x401a00",
+      "type": 2
+    },
+    "bin/bash": {
+      "size": 1037528,
+      "sha256": "d9325fd96e07814a15ae3c04c2473438bf2b8d58fd29feb8ad6b4f916a98a2a6",
+      "entry": "0x420560",
+      "type": 2
+    },
+    "lib/x86_64-linux-gnu/libdl-2.23.so": {
+      "size": 14608,
+      "sha256": "a24a22a0103b18af04f677ae82c1c309e0c6b8e7bd05d1b895b0a3ea84608b82",
+      "entry": "0xda0",
+      "type": 3
+    },
+    "lib/x86_64-linux-gnu/libtinfo.so.5": {
+      "size": 167240,
+      "sha256": "642206522ac0275a840aeca78da0a7805d7a5f4358cef4191ea3616009d42f9d",
+      "entry": "0xc870",
+      "type": 3
+    },
+    "lib/x86_64-linux-gnu/ld-2.23.so": {
+      "size": 162632,
+      "sha256": "bda7f01fd4270e84a0f56bb7f4432c5f35793f1bd688d52aa6ac0038506b0875",
+      "entry": "0xc30",
+      "type": 3
+    },
+    "lib/x86_64-linux-gnu/libc-2.23.so": {
+      "size": 1868984,
+      "sha256": "926ee3653de7b71c8567061f3a4dfbc2ea91b6df2b49a05f11351fe1addf20cf",
+      "entry": "0x20960",
+      "type": 3
+    }
+  },
+  "glibc_probes": {
+    "verify": true,
+    "true": true
+  },
+  "coreutils_probes": {
+    "false": {
+      "ok": true,
+      "guest_status_expected": 1,
+      "stdout_hex": "",
+      "expected_hex": "",
+      "harness_status": 0
+    },
+    "echo": {
+      "ok": true,
+      "guest_status_expected": 0,
+      "stdout_hex": "57534c3033334e204e6f61682d556e69636f726e0a",
+      "expected_hex": "57534c3033334e204e6f61682d556e69636f726e0a",
+      "harness_status": 0
+    },
+    "uname": {
+      "ok": true,
+      "guest_status_expected": 0,
+      "stdout_hex": "4c696e7578207838365f36340a",
+      "expected_hex": "4c696e7578207838365f36340a",
+      "harness_status": 0
+    }
+  },
+  "bash_probes": {
+    "bashversion": {
+      "ok": true,
+      "guest_status_expected": 0,
+      "stdout_hex": "474e5520626173682c2076657273696f6e20342e332e34382831292d72656c6561736520287838365f36342d70632d6c696e75782d676e75290a436f70797269676874202843292032303133204672656520536f66747761726520466f756e646174696f6e2c20496e632e0a4c6963656e73652047504c76332b3a20474e552047504c2076657273696f6e2033206f72206c61746572203c687474703a2f2f676e752e6f72672f6c6963656e7365732f67706c2e68746d6c3e0a0a54686973206973206672656520736f6674776172653b20796f7520617265206672656520746f206368616e676520616e64207265646973747269627574652069742e0a5468657265206973204e4f2057415252414e54592c20746f2074686520657874656e74207065726d6974746564206279206c61772e0a",
+      "harness_status": 0
+    },
+    "bashbuiltin": {
+      "ok": true,
+      "guest_status_expected": 7,
+      "stdout_hex": "57534c3033334f3d34320a",
+      "harness_status": 0
+    }
+  },
+  "bash_reentry_steps": [
+    "32",
+    "65",
+    "99"
+  ],
+  "native_process_probe": {
+    "ok": true,
+    "exit": 42,
+    "parent_pid": 74265,
+    "forks": [
+      [
+        "57",
+        "74266"
+      ],
+      [
+        "56",
+        "74267"
+      ]
+    ],
+    "reentries": [
+      "74266",
+      "74265",
+      "74265",
+      "74267"
+    ]
+  },
+  "exec_probes": {
+    "exec": {
+      "ok": true,
+      "exit": 0,
+      "stdout_hex": "57534c30333353206578656376650a",
+      "commit_pids": [
+        "74268"
+      ]
+    },
+    "forkexec": {
+      "ok": true,
+      "exit": 42,
+      "stdout_hex": "57534c30333353206578656376650a",
+      "commit_pids": [
+        "74270"
+      ]
+    }
+  },
+  "bash_process_probes": {
+    "bashprocess": {
+      "ok": true,
+      "exit": 0,
+      "stdout_hex": "57534c303333542d65787465726e616c0a46414c53453d310a",
+      "forks": [
+        "74272",
+        "74273"
+      ],
+      "waits": [
+        "74272",
+        "74273"
+      ],
+      "execs": [
+        "74272",
+        "74273"
+      ],
+      "signal_entries": [],
+      "signal_returns": [],
+      "child_tty": []
+    },
+    "bashpipeline": {
+      "ok": true,
+      "exit": 0,
+      "stdout_hex": "57534c303333542d706970650a504950453d300a",
+      "forks": [
+        "74275",
+        "74276"
+      ],
+      "waits": [
+        "74275",
+        "74276"
+      ],
+      "execs": [
+        "74275",
+        "74276"
+      ],
+      "signal_entries": [],
+      "signal_returns": [],
+      "child_tty": [
+        [
+          "74276",
+          "74274"
+        ]
+      ]
+    }
+  },
+  "signal_probes": {
+    "signal": {
+      "ok": true,
+      "exit": 42
+    },
+    "altstack": {
+      "ok": true,
+      "exit": 42
+    }
+  },
+  "thread_probe": {
+    "ok": true,
+    "exit": 42,
+    "fixed_mapping_topology": true
+  },
+  "dynamic_thread_probe": {
+    "ok": true,
+    "exit": 42,
+    "serialized_cpu_and_mapping_mutations": true,
+    "anonymous_data_only": true
+  },
+  "glibc_pthread_probe": {
+    "ok": true,
+    "exit": 42,
+    "libpthread_sha256": "9272417d33eed8b5814eb63ea64850394589a2a3a0231fa6f1f0465ca5030962",
+    "source": "/Users/fernando/.noah/sequoia/native-final-014g.fpXuCP/ubuntu"
+  },
+  "normal_boot_cases": [
+    {
+      "case": "true",
+      "ok": true,
+      "exit": 0,
+      "root_unchanged": true
+    },
+    {
+      "case": "false",
+      "ok": true,
+      "exit": 1,
+      "root_unchanged": true
+    },
+    {
+      "case": "echo",
+      "ok": true,
+      "exit": 0,
+      "root_unchanged": true
+    },
+    {
+      "case": "uname",
+      "ok": true,
+      "exit": 0,
+      "root_unchanged": true
+    },
+    {
+      "case": "pipeline",
+      "ok": true,
+      "exit": 0,
+      "root_unchanged": true
+    }
+  ],
+  "production_unchanged": true,
+  "source_unchanged": true
+}

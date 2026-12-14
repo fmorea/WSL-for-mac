@@ -1,0 +1,1578 @@
+In file included from /Users/fernando/.noah/releases/0.24.nApHQHxO/abi-029f63.portable032e.dmnojyqx/abi-033e-noah-execution.0vh8zntu/source/lib/vmm.c:22:
+In file included from /Users/fernando/.noah/releases/0.24.nApHQHxO/abi-029f63.portable032e.dmnojyqx/abi-033e-noah-execution.0vh8zntu/source/include/vmm.h:10:
+/Users/fernando/.noah/releases/0.24.nApHQHxO/abi-029f63.portable032e.dmnojyqx/abi-033e-noah-execution.0vh8zntu/source/include/x86/vmx.h:164:3: error: use of undeclared identifier 'VMCS_VPID'
+  164 |   VMCS_FIELD_ENTRIES
+      |   ^
+/Users/fernando/.noah/releases/0.24.nApHQHxO/abi-029f63.portable032e.dmnojyqx/abi-033e-noah-execution.0vh8zntu/source/include/x86/vmx.h:9:20: note: expanded from macro 'VMCS_FIELD_ENTRIES'
+    9 |   MASK( VMCS_FIELD(VMCS_VPID) )                       \
+      |                    ^
+/Users/fernando/.noah/releases/0.24.nApHQHxO/abi-029f63.portable032e.dmnojyqx/abi-033e-noah-execution.0vh8zntu/source/include/x86/vmx.h:164:3: error: use of undeclared identifier 'VMCS_CTRL_POSTED_INT_N_VECTOR'
+/Users/fernando/.noah/releases/0.24.nApHQHxO/abi-029f63.portable032e.dmnojyqx/abi-033e-noah-execution.0vh8zntu/source/include/x86/vmx.h:10:20: note: expanded from macro 'VMCS_FIELD_ENTRIES'
+   10 |   MASK( VMCS_FIELD(VMCS_CTRL_POSTED_INT_N_VECTOR) )           \
+      |                    ^
+/Users/fernando/.noah/releases/0.24.nApHQHxO/abi-029f63.portable032e.dmnojyqx/abi-033e-noah-execution.0vh8zntu/source/include/x86/vmx.h:164:3: error: use of undeclared identifier 'VMCS_CTRL_EPTP_INDEX'
+/Users/fernando/.noah/releases/0.24.nApHQHxO/abi-029f63.portable032e.dmnojyqx/abi-033e-noah-execution.0vh8zntu/source/include/x86/vmx.h:11:20: note: expanded from macro 'VMCS_FIELD_ENTRIES'
+   11 |   MASK( VMCS_FIELD(VMCS_CTRL_EPTP_INDEX) )                    \
+      |                    ^
+/Users/fernando/.noah/releases/0.24.nApHQHxO/abi-029f63.portable032e.dmnojyqx/abi-033e-noah-execution.0vh8zntu/source/include/x86/vmx.h:164:3: error: use of undeclared identifier 'VMCS_GUEST_ES'
+/Users/fernando/.noah/releases/0.24.nApHQHxO/abi-029f63.portable032e.dmnojyqx/abi-033e-noah-execution.0vh8zntu/source/include/x86/vmx.h:12:14: note: expanded from macro 'VMCS_FIELD_ENTRIES'
+   12 |   VMCS_FIELD(VMCS_GUEST_ES)                           \
+      |              ^
+/Users/fernando/.noah/releases/0.24.nApHQHxO/abi-029f63.portable032e.dmnojyqx/abi-033e-noah-execution.0vh8zntu/source/include/x86/vmx.h:164:3: error: use of undeclared identifier 'VMCS_GUEST_CS'
+/Users/fernando/.noah/releases/0.24.nApHQHxO/abi-029f63.portable032e.dmnojyqx/abi-033e-noah-execution.0vh8zntu/source/include/x86/vmx.h:13:14: note: expanded from macro 'VMCS_FIELD_ENTRIES'
+   13 |   VMCS_FIELD(VMCS_GUEST_CS)                           \
+      |              ^
+/Users/fernando/.noah/releases/0.24.nApHQHxO/abi-029f63.portable032e.dmnojyqx/abi-033e-noah-execution.0vh8zntu/source/include/x86/vmx.h:164:3: error: use of undeclared identifier 'VMCS_GUEST_SS'
+/Users/fernando/.noah/releases/0.24.nApHQHxO/abi-029f63.portable032e.dmnojyqx/abi-033e-noah-execution.0vh8zntu/source/include/x86/vmx.h:14:14: note: expanded from macro 'VMCS_FIELD_ENTRIES'
+   14 |   VMCS_FIELD(VMCS_GUEST_SS)                           \
+      |              ^
+/Users/fernando/.noah/releases/0.24.nApHQHxO/abi-029f63.portable032e.dmnojyqx/abi-033e-noah-execution.0vh8zntu/source/include/x86/vmx.h:164:3: error: use of undeclared identifier 'VMCS_GUEST_DS'
+/Users/fernando/.noah/releases/0.24.nApHQHxO/abi-029f63.portable032e.dmnojyqx/abi-033e-noah-execution.0vh8zntu/source/include/x86/vmx.h:15:14: note: expanded from macro 'VMCS_FIELD_ENTRIES'
+   15 |   VMCS_FIELD(VMCS_GUEST_DS)                           \
+      |              ^
+/Users/fernando/.noah/releases/0.24.nApHQHxO/abi-029f63.portable032e.dmnojyqx/abi-033e-noah-execution.0vh8zntu/source/include/x86/vmx.h:164:3: error: use of undeclared identifier 'VMCS_GUEST_FS'
+/Users/fernando/.noah/releases/0.24.nApHQHxO/abi-029f63.portable032e.dmnojyqx/abi-033e-noah-execution.0vh8zntu/source/include/x86/vmx.h:16:14: note: expanded from macro 'VMCS_FIELD_ENTRIES'
+   16 |   VMCS_FIELD(VMCS_GUEST_FS)                           \
+      |              ^
+/Users/fernando/.noah/releases/0.24.nApHQHxO/abi-029f63.portable032e.dmnojyqx/abi-033e-noah-execution.0vh8zntu/source/include/x86/vmx.h:164:3: error: use of undeclared identifier 'VMCS_GUEST_GS'
+/Users/fernando/.noah/releases/0.24.nApHQHxO/abi-029f63.portable032e.dmnojyqx/abi-033e-noah-execution.0vh8zntu/source/include/x86/vmx.h:17:14: note: expanded from macro 'VMCS_FIELD_ENTRIES'
+   17 |   VMCS_FIELD(VMCS_GUEST_GS)                           \
+      |              ^
+/Users/fernando/.noah/releases/0.24.nApHQHxO/abi-029f63.portable032e.dmnojyqx/abi-033e-noah-execution.0vh8zntu/source/include/x86/vmx.h:164:3: error: use of undeclared identifier 'VMCS_GUEST_LDTR'
+/Users/fernando/.noah/releases/0.24.nApHQHxO/abi-029f63.portable032e.dmnojyqx/abi-033e-noah-execution.0vh8zntu/source/include/x86/vmx.h:18:14: note: expanded from macro 'VMCS_FIELD_ENTRIES'
+   18 |   VMCS_FIELD(VMCS_GUEST_LDTR)                         \
+      |              ^
+/Users/fernando/.noah/releases/0.24.nApHQHxO/abi-029f63.portable032e.dmnojyqx/abi-033e-noah-execution.0vh8zntu/source/include/x86/vmx.h:164:3: error: use of undeclared identifier 'VMCS_GUEST_TR'
+/Users/fernando/.noah/releases/0.24.nApHQHxO/abi-029f63.portable032e.dmnojyqx/abi-033e-noah-execution.0vh8zntu/source/include/x86/vmx.h:19:14: note: expanded from macro 'VMCS_FIELD_ENTRIES'
+   19 |   VMCS_FIELD(VMCS_GUEST_TR)                           \
+      |              ^
+/Users/fernando/.noah/releases/0.24.nApHQHxO/abi-029f63.portable032e.dmnojyqx/abi-033e-noah-execution.0vh8zntu/source/include/x86/vmx.h:164:3: error: use of undeclared identifier 'VMCS_GUEST_INT_STATUS'
+/Users/fernando/.noah/releases/0.24.nApHQHxO/abi-029f63.portable032e.dmnojyqx/abi-033e-noah-execution.0vh8zntu/source/include/x86/vmx.h:20:20: note: expanded from macro 'VMCS_FIELD_ENTRIES'
+   20 |   MASK( VMCS_FIELD(VMCS_GUEST_INT_STATUS) )                   \
+      |                    ^
+/Users/fernando/.noah/releases/0.24.nApHQHxO/abi-029f63.portable032e.dmnojyqx/abi-033e-noah-execution.0vh8zntu/source/include/x86/vmx.h:164:3: error: use of undeclared identifier 'VMCS_HOST_ES'
+/Users/fernando/.noah/releases/0.24.nApHQHxO/abi-029f63.portable032e.dmnojyqx/abi-033e-noah-execution.0vh8zntu/source/include/x86/vmx.h:21:20: note: expanded from macro 'VMCS_FIELD_ENTRIES'
+   21 |   MASK( VMCS_FIELD(VMCS_HOST_ES) )                    \
+      |                    ^
+/Users/fernando/.noah/releases/0.24.nApHQHxO/abi-029f63.portable032e.dmnojyqx/abi-033e-noah-execution.0vh8zntu/source/include/x86/vmx.h:164:3: error: use of undeclared identifier 'VMCS_HOST_CS'
+/Users/fernando/.noah/releases/0.24.nApHQHxO/abi-029f63.portable032e.dmnojyqx/abi-033e-noah-execution.0vh8zntu/source/include/x86/vmx.h:22:20: note: expanded from macro 'VMCS_FIELD_ENTRIES'
+   22 |   MASK( VMCS_FIELD(VMCS_HOST_CS) )                    \
+      |                    ^
+/Users/fernando/.noah/releases/0.24.nApHQHxO/abi-029f63.portable032e.dmnojyqx/abi-033e-noah-execution.0vh8zntu/source/include/x86/vmx.h:164:3: error: use of undeclared identifier 'VMCS_HOST_SS'
+/Users/fernando/.noah/releases/0.24.nApHQHxO/abi-029f63.portable032e.dmnojyqx/abi-033e-noah-execution.0vh8zntu/source/include/x86/vmx.h:23:20: note: expanded from macro 'VMCS_FIELD_ENTRIES'
+   23 |   MASK( VMCS_FIELD(VMCS_HOST_SS) )                    \
+      |                    ^
+/Users/fernando/.noah/releases/0.24.nApHQHxO/abi-029f63.portable032e.dmnojyqx/abi-033e-noah-execution.0vh8zntu/source/include/x86/vmx.h:164:3: error: use of undeclared identifier 'VMCS_HOST_DS'
+/Users/fernando/.noah/releases/0.24.nApHQHxO/abi-029f63.portable032e.dmnojyqx/abi-033e-noah-execution.0vh8zntu/source/include/x86/vmx.h:24:20: note: expanded from macro 'VMCS_FIELD_ENTRIES'
+   24 |   MASK( VMCS_FIELD(VMCS_HOST_DS) )                    \
+      |                    ^
+/Users/fernando/.noah/releases/0.24.nApHQHxO/abi-029f63.portable032e.dmnojyqx/abi-033e-noah-execution.0vh8zntu/source/include/x86/vmx.h:164:3: error: use of undeclared identifier 'VMCS_HOST_FS'
+/Users/fernando/.noah/releases/0.24.nApHQHxO/abi-029f63.portable032e.dmnojyqx/abi-033e-noah-execution.0vh8zntu/source/include/x86/vmx.h:25:20: note: expanded from macro 'VMCS_FIELD_ENTRIES'
+   25 |   MASK( VMCS_FIELD(VMCS_HOST_FS) )                    \
+      |                    ^
+/Users/fernando/.noah/releases/0.24.nApHQHxO/abi-029f63.portable032e.dmnojyqx/abi-033e-noah-execution.0vh8zntu/source/include/x86/vmx.h:164:3: error: use of undeclared identifier 'VMCS_HOST_GS'
+/Users/fernando/.noah/releases/0.24.nApHQHxO/abi-029f63.portable032e.dmnojyqx/abi-033e-noah-execution.0vh8zntu/source/include/x86/vmx.h:26:20: note: expanded from macro 'VMCS_FIELD_ENTRIES'
+   26 |   MASK( VMCS_FIELD(VMCS_HOST_GS) )                    \
+      |                    ^
+/Users/fernando/.noah/releases/0.24.nApHQHxO/abi-029f63.portable032e.dmnojyqx/abi-033e-noah-execution.0vh8zntu/source/include/x86/vmx.h:164:3: error: use of undeclared identifier 'VMCS_HOST_TR'
+/Users/fernando/.noah/releases/0.24.nApHQHxO/abi-029f63.portable032e.dmnojyqx/abi-033e-noah-execution.0vh8zntu/source/include/x86/vmx.h:27:20: note: expanded from macro 'VMCS_FIELD_ENTRIES'
+   27 |   MASK( VMCS_FIELD(VMCS_HOST_TR) )                    \
+      |                    ^
+/Users/fernando/.noah/releases/0.24.nApHQHxO/abi-029f63.portable032e.dmnojyqx/abi-033e-noah-execution.0vh8zntu/source/include/x86/vmx.h:164:3: error: use of undeclared identifier 'VMCS_CTRL_IO_BITMAP_A'
+/Users/fernando/.noah/releases/0.24.nApHQHxO/abi-029f63.portable032e.dmnojyqx/abi-033e-noah-execution.0vh8zntu/source/include/x86/vmx.h:28:20: note: expanded from macro 'VMCS_FIELD_ENTRIES'
+   28 |   MASK( VMCS_FIELD(VMCS_CTRL_IO_BITMAP_A) )                   \
+      |                    ^
+/Users/fernando/.noah/releases/0.24.nApHQHxO/abi-029f63.portable032e.dmnojyqx/abi-033e-noah-execution.0vh8zntu/source/include/x86/vmx.h:164:3: error: use of undeclared identifier 'VMCS_CTRL_IO_BITMAP_B'
+/Users/fernando/.noah/releases/0.24.nApHQHxO/abi-029f63.portable032e.dmnojyqx/abi-033e-noah-execution.0vh8zntu/source/include/x86/vmx.h:29:20: note: expanded from macro 'VMCS_FIELD_ENTRIES'
+   29 |   MASK( VMCS_FIELD(VMCS_CTRL_IO_BITMAP_B) )                   \
+      |                    ^
+/Users/fernando/.noah/releases/0.24.nApHQHxO/abi-029f63.portable032e.dmnojyqx/abi-033e-noah-execution.0vh8zntu/source/include/x86/vmx.h:164:3: error: use of undeclared identifier 'VMCS_CTRL_MSR_BITMAPS'
+/Users/fernando/.noah/releases/0.24.nApHQHxO/abi-029f63.portable032e.dmnojyqx/abi-033e-noah-execution.0vh8zntu/source/include/x86/vmx.h:30:20: note: expanded from macro 'VMCS_FIELD_ENTRIES'
+   30 |   MASK( VMCS_FIELD(VMCS_CTRL_MSR_BITMAPS) )                   \
+      |                    ^
+/Users/fernando/.noah/releases/0.24.nApHQHxO/abi-029f63.portable032e.dmnojyqx/abi-033e-noah-execution.0vh8zntu/source/include/x86/vmx.h:164:3: error: use of undeclared identifier 'VMCS_CTRL_VMEXIT_MSR_STORE_ADDR'
+/Users/fernando/.noah/releases/0.24.nApHQHxO/abi-029f63.portable032e.dmnojyqx/abi-033e-noah-execution.0vh8zntu/source/include/x86/vmx.h:31:20: note: expanded from macro 'VMCS_FIELD_ENTRIES'
+   31 |   MASK( VMCS_FIELD(VMCS_CTRL_VMEXIT_MSR_STORE_ADDR) )         \
+      |                    ^
+/Users/fernando/.noah/releases/0.24.nApHQHxO/abi-029f63.portable032e.dmnojyqx/abi-033e-noah-execution.0vh8zntu/source/include/x86/vmx.h:164:3: error: use of undeclared identifier 'VMCS_CTRL_VMEXIT_MSR_LOAD_ADDR'
+/Users/fernando/.noah/releases/0.24.nApHQHxO/abi-029f63.portable032e.dmnojyqx/abi-033e-noah-execution.0vh8zntu/source/include/x86/vmx.h:32:20: note: expanded from macro 'VMCS_FIELD_ENTRIES'
+   32 |   MASK( VMCS_FIELD(VMCS_CTRL_VMEXIT_MSR_LOAD_ADDR) )          \
+      |                    ^
+/Users/fernando/.noah/releases/0.24.nApHQHxO/abi-029f63.portable032e.dmnojyqx/abi-033e-noah-execution.0vh8zntu/source/include/x86/vmx.h:164:3: error: use of undeclared identifier 'VMCS_CTRL_VMENTRY_MSR_LOAD_ADDR'
+/Users/fernando/.noah/releases/0.24.nApHQHxO/abi-029f63.portable032e.dmnojyqx/abi-033e-noah-execution.0vh8zntu/source/include/x86/vmx.h:33:20: note: expanded from macro 'VMCS_FIELD_ENTRIES'
+   33 |   MASK( VMCS_FIELD(VMCS_CTRL_VMENTRY_MSR_LOAD_ADDR) )         \
+      |                    ^
+/Users/fernando/.noah/releases/0.24.nApHQHxO/abi-029f63.portable032e.dmnojyqx/abi-033e-noah-execution.0vh8zntu/source/include/x86/vmx.h:164:3: error: use of undeclared identifier 'VMCS_CTRL_EXECUTIVE_VMCS_PTR'
+/Users/fernando/.noah/releases/0.24.nApHQHxO/abi-029f63.portable032e.dmnojyqx/abi-033e-noah-execution.0vh8zntu/source/include/x86/vmx.h:34:20: note: expanded from macro 'VMCS_FIELD_ENTRIES'
+   34 |   MASK( VMCS_FIELD(VMCS_CTRL_EXECUTIVE_VMCS_PTR) )            \
+      |                    ^
+/Users/fernando/.noah/releases/0.24.nApHQHxO/abi-029f63.portable032e.dmnojyqx/abi-033e-noah-execution.0vh8zntu/source/include/x86/vmx.h:164:3: error: use of undeclared identifier 'VMCS_CTRL_TSC_OFFSET'
+/Users/fernando/.noah/releases/0.24.nApHQHxO/abi-029f63.portable032e.dmnojyqx/abi-033e-noah-execution.0vh8zntu/source/include/x86/vmx.h:35:14: note: expanded from macro 'VMCS_FIELD_ENTRIES'
+   35 |   VMCS_FIELD(VMCS_CTRL_TSC_OFFSET)                    \
+      |              ^
+/Users/fernando/.noah/releases/0.24.nApHQHxO/abi-029f63.portable032e.dmnojyqx/abi-033e-noah-execution.0vh8zntu/source/include/x86/vmx.h:164:3: error: use of undeclared identifier 'VMCS_CTRL_VIRTUAL_APIC'
+/Users/fernando/.noah/releases/0.24.nApHQHxO/abi-029f63.portable032e.dmnojyqx/abi-033e-noah-execution.0vh8zntu/source/include/x86/vmx.h:36:20: note: expanded from macro 'VMCS_FIELD_ENTRIES'
+   36 |   MASK( VMCS_FIELD(VMCS_CTRL_VIRTUAL_APIC) )                  \
+      |                    ^
+/Users/fernando/.noah/releases/0.24.nApHQHxO/abi-029f63.portable032e.dmnojyqx/abi-033e-noah-execution.0vh8zntu/source/include/x86/vmx.h:164:3: error: use of undeclared identifier 'VMCS_CTRL_APIC_ACCESS'
+/Users/fernando/.noah/releases/0.24.nApHQHxO/abi-029f63.portable032e.dmnojyqx/abi-033e-noah-execution.0vh8zntu/source/include/x86/vmx.h:37:20: note: expanded from macro 'VMCS_FIELD_ENTRIES'
+   37 |   MASK( VMCS_FIELD(VMCS_CTRL_APIC_ACCESS) )                   \
+      |                    ^
+/Users/fernando/.noah/releases/0.24.nApHQHxO/abi-029f63.portable032e.dmnojyqx/abi-033e-noah-execution.0vh8zntu/source/include/x86/vmx.h:164:3: error: use of undeclared identifier 'VMCS_CTRL_POSTED_INT_DESC_ADDR'
+/Users/fernando/.noah/releases/0.24.nApHQHxO/abi-029f63.portable032e.dmnojyqx/abi-033e-noah-execution.0vh8zntu/source/include/x86/vmx.h:38:20: note: expanded from macro 'VMCS_FIELD_ENTRIES'
+   38 |   MASK( VMCS_FIELD(VMCS_CTRL_POSTED_INT_DESC_ADDR) )          \
+      |                    ^
+/Users/fernando/.noah/releases/0.24.nApHQHxO/abi-029f63.portable032e.dmnojyqx/abi-033e-noah-execution.0vh8zntu/source/include/x86/vmx.h:164:3: error: use of undeclared identifier 'VMCS_CTRL_VMFUNC_CTRL'
+/Users/fernando/.noah/releases/0.24.nApHQHxO/abi-029f63.portable032e.dmnojyqx/abi-033e-noah-execution.0vh8zntu/source/include/x86/vmx.h:39:20: note: expanded from macro 'VMCS_FIELD_ENTRIES'
+   39 |   MASK( VMCS_FIELD(VMCS_CTRL_VMFUNC_CTRL) )                   \
+      |                    ^
+/Users/fernando/.noah/releases/0.24.nApHQHxO/abi-029f63.portable032e.dmnojyqx/abi-033e-noah-execution.0vh8zntu/source/include/x86/vmx.h:164:3: error: use of undeclared identifier 'VMCS_CTRL_EPTP'
+/Users/fernando/.noah/releases/0.24.nApHQHxO/abi-029f63.portable032e.dmnojyqx/abi-033e-noah-execution.0vh8zntu/source/include/x86/vmx.h:40:20: note: expanded from macro 'VMCS_FIELD_ENTRIES'
+   40 |   MASK( VMCS_FIELD(VMCS_CTRL_EPTP) )                          \
+      |                    ^
+/Users/fernando/.noah/releases/0.24.nApHQHxO/abi-029f63.portable032e.dmnojyqx/abi-033e-noah-execution.0vh8zntu/source/include/x86/vmx.h:164:3: error: use of undeclared identifier 'VMCS_CTRL_EOI_EXIT_BITMAP_0'
+/Users/fernando/.noah/releases/0.24.nApHQHxO/abi-029f63.portable032e.dmnojyqx/abi-033e-noah-execution.0vh8zntu/source/include/x86/vmx.h:41:20: note: expanded from macro 'VMCS_FIELD_ENTRIES'
+   41 |   MASK( VMCS_FIELD(VMCS_CTRL_EOI_EXIT_BITMAP_0) )             \
+      |                    ^
+/Users/fernando/.noah/releases/0.24.nApHQHxO/abi-029f63.portable032e.dmnojyqx/abi-033e-noah-execution.0vh8zntu/source/include/x86/vmx.h:164:3: error: use of undeclared identifier 'VMCS_CTRL_EOI_EXIT_BITMAP_1'
+/Users/fernando/.noah/releases/0.24.nApHQHxO/abi-029f63.portable032e.dmnojyqx/abi-033e-noah-execution.0vh8zntu/source/include/x86/vmx.h:42:20: note: expanded from macro 'VMCS_FIELD_ENTRIES'
+   42 |   MASK( VMCS_FIELD(VMCS_CTRL_EOI_EXIT_BITMAP_1) )             \
+      |                    ^
+/Users/fernando/.noah/releases/0.24.nApHQHxO/abi-029f63.portable032e.dmnojyqx/abi-033e-noah-execution.0vh8zntu/source/include/x86/vmx.h:164:3: error: use of undeclared identifier 'VMCS_CTRL_EOI_EXIT_BITMAP_2'
+/Users/fernando/.noah/releases/0.24.nApHQHxO/abi-029f63.portable032e.dmnojyqx/abi-033e-noah-execution.0vh8zntu/source/include/x86/vmx.h:43:20: note: expanded from macro 'VMCS_FIELD_ENTRIES'
+   43 |   MASK( VMCS_FIELD(VMCS_CTRL_EOI_EXIT_BITMAP_2) )             \
+      |                    ^
+/Users/fernando/.noah/releases/0.24.nApHQHxO/abi-029f63.portable032e.dmnojyqx/abi-033e-noah-execution.0vh8zntu/source/include/x86/vmx.h:164:3: error: use of undeclared identifier 'VMCS_CTRL_EOI_EXIT_BITMAP_3'
+/Users/fernando/.noah/releases/0.24.nApHQHxO/abi-029f63.portable032e.dmnojyqx/abi-033e-noah-execution.0vh8zntu/source/include/x86/vmx.h:44:20: note: expanded from macro 'VMCS_FIELD_ENTRIES'
+   44 |   MASK( VMCS_FIELD(VMCS_CTRL_EOI_EXIT_BITMAP_3) )             \
+      |                    ^
+/Users/fernando/.noah/releases/0.24.nApHQHxO/abi-029f63.portable032e.dmnojyqx/abi-033e-noah-execution.0vh8zntu/source/include/x86/vmx.h:164:3: error: use of undeclared identifier 'VMCS_CTRL_EPTP_LIST_ADDR'
+/Users/fernando/.noah/releases/0.24.nApHQHxO/abi-029f63.portable032e.dmnojyqx/abi-033e-noah-execution.0vh8zntu/source/include/x86/vmx.h:45:20: note: expanded from macro 'VMCS_FIELD_ENTRIES'
+   45 |   MASK( VMCS_FIELD(VMCS_CTRL_EPTP_LIST_ADDR) )                \
+      |                    ^
+/Users/fernando/.noah/releases/0.24.nApHQHxO/abi-029f63.portable032e.dmnojyqx/abi-033e-noah-execution.0vh8zntu/source/include/x86/vmx.h:164:3: error: use of undeclared identifier 'VMCS_CTRL_VMREAD_BITMAP_ADDR'
+/Users/fernando/.noah/releases/0.24.nApHQHxO/abi-029f63.portable032e.dmnojyqx/abi-033e-noah-execution.0vh8zntu/source/include/x86/vmx.h:46:20: note: expanded from macro 'VMCS_FIELD_ENTRIES'
+   46 |   MASK( VMCS_FIELD(VMCS_CTRL_VMREAD_BITMAP_ADDR) )            \
+      |                    ^
+/Users/fernando/.noah/releases/0.24.nApHQHxO/abi-029f63.portable032e.dmnojyqx/abi-033e-noah-execution.0vh8zntu/source/include/x86/vmx.h:164:3: error: use of undeclared identifier 'VMCS_CTRL_VMWRITE_BITMAP_ADDR'
+/Users/fernando/.noah/releases/0.24.nApHQHxO/abi-029f63.portable032e.dmnojyqx/abi-033e-noah-execution.0vh8zntu/source/include/x86/vmx.h:47:20: note: expanded from macro 'VMCS_FIELD_ENTRIES'
+   47 |   MASK( VMCS_FIELD(VMCS_CTRL_VMWRITE_BITMAP_ADDR) )           \
+      |                    ^
+/Users/fernando/.noah/releases/0.24.nApHQHxO/abi-029f63.portable032e.dmnojyqx/abi-033e-noah-execution.0vh8zntu/source/include/x86/vmx.h:164:3: error: use of undeclared identifier 'VMCS_CTRL_VIRT_EXC_INFO_ADDR'
+/Users/fernando/.noah/releases/0.24.nApHQHxO/abi-029f63.portable032e.dmnojyqx/abi-033e-noah-execution.0vh8zntu/source/include/x86/vmx.h:48:20: note: expanded from macro 'VMCS_FIELD_ENTRIES'
+   48 |   MASK( VMCS_FIELD(VMCS_CTRL_VIRT_EXC_INFO_ADDR) )            \
+      |                    ^
+/Users/fernando/.noah/releases/0.24.nApHQHxO/abi-029f63.portable032e.dmnojyqx/abi-033e-noah-execution.0vh8zntu/source/include/x86/vmx.h:164:3: error: use of undeclared identifier 'VMCS_CTRL_XSS_EXITING_BITMAP'
+/Users/fernando/.noah/releases/0.24.nApHQHxO/abi-029f63.portable032e.dmnojyqx/abi-033e-noah-execution.0vh8zntu/source/include/x86/vmx.h:49:20: note: expanded from macro 'VMCS_FIELD_ENTRIES'
+   49 |   MASK( VMCS_FIELD(VMCS_CTRL_XSS_EXITING_BITMAP) )            \
+      |                    ^
+/Users/fernando/.noah/releases/0.24.nApHQHxO/abi-029f63.portable032e.dmnojyqx/abi-033e-noah-execution.0vh8zntu/source/include/x86/vmx.h:164:3: error: use of undeclared identifier 'VMCS_GUEST_PHYSICAL_ADDRESS'
+/Users/fernando/.noah/releases/0.24.nApHQHxO/abi-029f63.portable032e.dmnojyqx/abi-033e-noah-execution.0vh8zntu/source/include/x86/vmx.h:50:20: note: expanded from macro 'VMCS_FIELD_ENTRIES'
+   50 |   MASK( VMCS_FIELD(VMCS_GUEST_PHYSICAL_ADDRESS) )     \
+      |                    ^
+/Users/fernando/.noah/releases/0.24.nApHQHxO/abi-029f63.portable032e.dmnojyqx/abi-033e-noah-execution.0vh8zntu/source/include/x86/vmx.h:164:3: error: use of undeclared identifier 'VMCS_GUEST_LINK_POINTER'
+/Users/fernando/.noah/releases/0.24.nApHQHxO/abi-029f63.portable032e.dmnojyqx/abi-033e-noah-execution.0vh8zntu/source/include/x86/vmx.h:51:20: note: expanded from macro 'VMCS_FIELD_ENTRIES'
+   51 |   MASK( VMCS_FIELD(VMCS_GUEST_LINK_POINTER) )                 \
+      |                    ^
+/Users/fernando/.noah/releases/0.24.nApHQHxO/abi-029f63.portable032e.dmnojyqx/abi-033e-noah-execution.0vh8zntu/source/include/x86/vmx.h:164:3: error: use of undeclared identifier 'VMCS_GUEST_IA32_DEBUGCTL'
+/Users/fernando/.noah/releases/0.24.nApHQHxO/abi-029f63.portable032e.dmnojyqx/abi-033e-noah-execution.0vh8zntu/source/include/x86/vmx.h:52:14: note: expanded from macro 'VMCS_FIELD_ENTRIES'
+   52 |   VMCS_FIELD(VMCS_GUEST_IA32_DEBUGCTL)                \
+      |              ^
+/Users/fernando/.noah/releases/0.24.nApHQHxO/abi-029f63.portable032e.dmnojyqx/abi-033e-noah-execution.0vh8zntu/source/include/x86/vmx.h:164:3: error: use of undeclared identifier 'VMCS_GUEST_IA32_PAT'
+/Users/fernando/.noah/releases/0.24.nApHQHxO/abi-029f63.portable032e.dmnojyqx/abi-033e-noah-execution.0vh8zntu/source/include/x86/vmx.h:53:20: note: expanded from macro 'VMCS_FIELD_ENTRIES'
+   53 |   MASK( VMCS_FIELD(VMCS_GUEST_IA32_PAT) )                     \
+      |                    ^
+/Users/fernando/.noah/releases/0.24.nApHQHxO/abi-029f63.portable032e.dmnojyqx/abi-033e-noah-execution.0vh8zntu/source/include/x86/vmx.h:164:3: error: use of undeclared identifier 'VMCS_GUEST_IA32_EFER'
+/Users/fernando/.noah/releases/0.24.nApHQHxO/abi-029f63.portable032e.dmnojyqx/abi-033e-noah-execution.0vh8zntu/source/include/x86/vmx.h:54:14: note: expanded from macro 'VMCS_FIELD_ENTRIES'
+   54 |   VMCS_FIELD(VMCS_GUEST_IA32_EFER)                    \
+      |              ^
+/Users/fernando/.noah/releases/0.24.nApHQHxO/abi-029f63.portable032e.dmnojyqx/abi-033e-noah-execution.0vh8zntu/source/include/x86/vmx.h:164:3: error: use of undeclared identifier 'VMCS_GUEST_IA32_PERF_GLOBAL_CTRL'
+/Users/fernando/.noah/releases/0.24.nApHQHxO/abi-029f63.portable032e.dmnojyqx/abi-033e-noah-execution.0vh8zntu/source/include/x86/vmx.h:55:20: note: expanded from macro 'VMCS_FIELD_ENTRIES'
+   55 |   MASK( VMCS_FIELD(VMCS_GUEST_IA32_PERF_GLOBAL_CTRL) )        \
+      |                    ^
+/Users/fernando/.noah/releases/0.24.nApHQHxO/abi-029f63.portable032e.dmnojyqx/abi-033e-noah-execution.0vh8zntu/source/include/x86/vmx.h:164:3: error: use of undeclared identifier 'VMCS_GUEST_PDPTE0'
+/Users/fernando/.noah/releases/0.24.nApHQHxO/abi-029f63.portable032e.dmnojyqx/abi-033e-noah-execution.0vh8zntu/source/include/x86/vmx.h:56:14: note: expanded from macro 'VMCS_FIELD_ENTRIES'
+   56 |   VMCS_FIELD(VMCS_GUEST_PDPTE0)                       \
+      |              ^
+/Users/fernando/.noah/releases/0.24.nApHQHxO/abi-029f63.portable032e.dmnojyqx/abi-033e-noah-execution.0vh8zntu/source/include/x86/vmx.h:164:3: error: use of undeclared identifier 'VMCS_GUEST_PDPTE1'
+/Users/fernando/.noah/releases/0.24.nApHQHxO/abi-029f63.portable032e.dmnojyqx/abi-033e-noah-execution.0vh8zntu/source/include/x86/vmx.h:57:14: note: expanded from macro 'VMCS_FIELD_ENTRIES'
+   57 |   VMCS_FIELD(VMCS_GUEST_PDPTE1)                       \
+      |              ^
+/Users/fernando/.noah/releases/0.24.nApHQHxO/abi-029f63.portable032e.dmnojyqx/abi-033e-noah-execution.0vh8zntu/source/include/x86/vmx.h:164:3: error: use of undeclared identifier 'VMCS_GUEST_PDPTE2'
+/Users/fernando/.noah/releases/0.24.nApHQHxO/abi-029f63.portable032e.dmnojyqx/abi-033e-noah-execution.0vh8zntu/source/include/x86/vmx.h:58:14: note: expanded from macro 'VMCS_FIELD_ENTRIES'
+   58 |   VMCS_FIELD(VMCS_GUEST_PDPTE2)                       \
+      |              ^
+/Users/fernando/.noah/releases/0.24.nApHQHxO/abi-029f63.portable032e.dmnojyqx/abi-033e-noah-execution.0vh8zntu/source/include/x86/vmx.h:164:3: error: use of undeclared identifier 'VMCS_GUEST_PDPTE3'
+/Users/fernando/.noah/releases/0.24.nApHQHxO/abi-029f63.portable032e.dmnojyqx/abi-033e-noah-execution.0vh8zntu/source/include/x86/vmx.h:59:14: note: expanded from macro 'VMCS_FIELD_ENTRIES'
+   59 |   VMCS_FIELD(VMCS_GUEST_PDPTE3)                       \
+      |              ^
+/Users/fernando/.noah/releases/0.24.nApHQHxO/abi-029f63.portable032e.dmnojyqx/abi-033e-noah-execution.0vh8zntu/source/include/x86/vmx.h:164:3: error: use of undeclared identifier 'VMCS_HOST_IA32_PAT'
+/Users/fernando/.noah/releases/0.24.nApHQHxO/abi-029f63.portable032e.dmnojyqx/abi-033e-noah-execution.0vh8zntu/source/include/x86/vmx.h:60:20: note: expanded from macro 'VMCS_FIELD_ENTRIES'
+   60 |   MASK( VMCS_FIELD(VMCS_HOST_IA32_PAT) )              \
+      |                    ^
+/Users/fernando/.noah/releases/0.24.nApHQHxO/abi-029f63.portable032e.dmnojyqx/abi-033e-noah-execution.0vh8zntu/source/include/x86/vmx.h:164:3: error: use of undeclared identifier 'VMCS_HOST_IA32_EFER'
+/Users/fernando/.noah/releases/0.24.nApHQHxO/abi-029f63.portable032e.dmnojyqx/abi-033e-noah-execution.0vh8zntu/source/include/x86/vmx.h:61:20: note: expanded from macro 'VMCS_FIELD_ENTRIES'
+   61 |   MASK( VMCS_FIELD(VMCS_HOST_IA32_EFER) )             \
+      |                    ^
+/Users/fernando/.noah/releases/0.24.nApHQHxO/abi-029f63.portable032e.dmnojyqx/abi-033e-noah-execution.0vh8zntu/source/include/x86/vmx.h:164:3: error: use of undeclared identifier 'VMCS_HOST_IA32_PERF_GLOBAL_CTRL'
+/Users/fernando/.noah/releases/0.24.nApHQHxO/abi-029f63.portable032e.dmnojyqx/abi-033e-noah-execution.0vh8zntu/source/include/x86/vmx.h:62:20: note: expanded from macro 'VMCS_FIELD_ENTRIES'
+   62 |   MASK( VMCS_FIELD(VMCS_HOST_IA32_PERF_GLOBAL_CTRL) ) \
+      |                    ^
+/Users/fernando/.noah/releases/0.24.nApHQHxO/abi-029f63.portable032e.dmnojyqx/abi-033e-noah-execution.0vh8zntu/source/include/x86/vmx.h:164:3: error: use of undeclared identifier 'VMCS_CTRL_PIN_BASED'
+/Users/fernando/.noah/releases/0.24.nApHQHxO/abi-029f63.portable032e.dmnojyqx/abi-033e-noah-execution.0vh8zntu/source/include/x86/vmx.h:63:14: note: expanded from macro 'VMCS_FIELD_ENTRIES'
+   63 |   VMCS_FIELD(VMCS_CTRL_PIN_BASED)                     \
+      |              ^
+/Users/fernando/.noah/releases/0.24.nApHQHxO/abi-029f63.portable032e.dmnojyqx/abi-033e-noah-execution.0vh8zntu/source/include/x86/vmx.h:164:3: error: use of undeclared identifier 'VMCS_CTRL_CPU_BASED'
+/Users/fernando/.noah/releases/0.24.nApHQHxO/abi-029f63.portable032e.dmnojyqx/abi-033e-noah-execution.0vh8zntu/source/include/x86/vmx.h:64:14: note: expanded from macro 'VMCS_FIELD_ENTRIES'
+   64 |   VMCS_FIELD(VMCS_CTRL_CPU_BASED)                     \
+      |              ^
+/Users/fernando/.noah/releases/0.24.nApHQHxO/abi-029f63.portable032e.dmnojyqx/abi-033e-noah-execution.0vh8zntu/source/include/x86/vmx.h:164:3: error: use of undeclared identifier 'VMCS_CTRL_EXC_BITMAP'
+/Users/fernando/.noah/releases/0.24.nApHQHxO/abi-029f63.portable032e.dmnojyqx/abi-033e-noah-execution.0vh8zntu/source/include/x86/vmx.h:65:14: note: expanded from macro 'VMCS_FIELD_ENTRIES'
+   65 |   VMCS_FIELD(VMCS_CTRL_EXC_BITMAP)                    \
+      |              ^
+/Users/fernando/.noah/releases/0.24.nApHQHxO/abi-029f63.portable032e.dmnojyqx/abi-033e-noah-execution.0vh8zntu/source/include/x86/vmx.h:164:3: error: use of undeclared identifier 'VMCS_CTRL_PF_ERROR_MASK'
+/Users/fernando/.noah/releases/0.24.nApHQHxO/abi-029f63.portable032e.dmnojyqx/abi-033e-noah-execution.0vh8zntu/source/include/x86/vmx.h:66:14: note: expanded from macro 'VMCS_FIELD_ENTRIES'
+   66 |   VMCS_FIELD(VMCS_CTRL_PF_ERROR_MASK)                 \
+      |              ^
+/Users/fernando/.noah/releases/0.24.nApHQHxO/abi-029f63.portable032e.dmnojyqx/abi-033e-noah-execution.0vh8zntu/source/include/x86/vmx.h:164:3: error: use of undeclared identifier 'VMCS_CTRL_PF_ERROR_MATCH'
+/Users/fernando/.noah/releases/0.24.nApHQHxO/abi-029f63.portable032e.dmnojyqx/abi-033e-noah-execution.0vh8zntu/source/include/x86/vmx.h:67:14: note: expanded from macro 'VMCS_FIELD_ENTRIES'
+   67 |   VMCS_FIELD(VMCS_CTRL_PF_ERROR_MATCH)                \
+      |              ^
+/Users/fernando/.noah/releases/0.24.nApHQHxO/abi-029f63.portable032e.dmnojyqx/abi-033e-noah-execution.0vh8zntu/source/include/x86/vmx.h:164:3: error: use of undeclared identifier 'VMCS_CTRL_CR3_COUNT'
+/Users/fernando/.noah/releases/0.24.nApHQHxO/abi-029f63.portable032e.dmnojyqx/abi-033e-noah-execution.0vh8zntu/source/include/x86/vmx.h:68:14: note: expanded from macro 'VMCS_FIELD_ENTRIES'
+   68 |   VMCS_FIELD(VMCS_CTRL_CR3_COUNT)                     \
+      |              ^
+/Users/fernando/.noah/releases/0.24.nApHQHxO/abi-029f63.portable032e.dmnojyqx/abi-033e-noah-execution.0vh8zntu/source/include/x86/vmx.h:164:3: error: use of undeclared identifier 'VMCS_CTRL_VMEXIT_CONTROLS'
+/Users/fernando/.noah/releases/0.24.nApHQHxO/abi-029f63.portable032e.dmnojyqx/abi-033e-noah-execution.0vh8zntu/source/include/x86/vmx.h:69:14: note: expanded from macro 'VMCS_FIELD_ENTRIES'
+   69 |   VMCS_FIELD(VMCS_CTRL_VMEXIT_CONTROLS)               \
+      |              ^
+/Users/fernando/.noah/releases/0.24.nApHQHxO/abi-029f63.portable032e.dmnojyqx/abi-033e-noah-execution.0vh8zntu/source/include/x86/vmx.h:164:3: error: use of undeclared identifier 'VMCS_CTRL_VMEXIT_MSR_STORE_COUNT'
+/Users/fernando/.noah/releases/0.24.nApHQHxO/abi-029f63.portable032e.dmnojyqx/abi-033e-noah-execution.0vh8zntu/source/include/x86/vmx.h:70:20: note: expanded from macro 'VMCS_FIELD_ENTRIES'
+   70 |   MASK( VMCS_FIELD(VMCS_CTRL_VMEXIT_MSR_STORE_COUNT) )        \
+      |                    ^
+/Users/fernando/.noah/releases/0.24.nApHQHxO/abi-029f63.portable032e.dmnojyqx/abi-033e-noah-execution.0vh8zntu/source/include/x86/vmx.h:164:3: error: use of undeclared identifier 'VMCS_CTRL_VMEXIT_MSR_LOAD_COUNT'
+/Users/fernando/.noah/releases/0.24.nApHQHxO/abi-029f63.portable032e.dmnojyqx/abi-033e-noah-execution.0vh8zntu/source/include/x86/vmx.h:71:20: note: expanded from macro 'VMCS_FIELD_ENTRIES'
+   71 |   MASK( VMCS_FIELD(VMCS_CTRL_VMEXIT_MSR_LOAD_COUNT) )         \
+      |                    ^
+/Users/fernando/.noah/releases/0.24.nApHQHxO/abi-029f63.portable032e.dmnojyqx/abi-033e-noah-execution.0vh8zntu/source/include/x86/vmx.h:164:3: error: use of undeclared identifier 'VMCS_CTRL_VMENTRY_CONTROLS'
+/Users/fernando/.noah/releases/0.24.nApHQHxO/abi-029f63.portable032e.dmnojyqx/abi-033e-noah-execution.0vh8zntu/source/include/x86/vmx.h:72:14: note: expanded from macro 'VMCS_FIELD_ENTRIES'
+   72 |   VMCS_FIELD(VMCS_CTRL_VMENTRY_CONTROLS)              \
+      |              ^
+/Users/fernando/.noah/releases/0.24.nApHQHxO/abi-029f63.portable032e.dmnojyqx/abi-033e-noah-execution.0vh8zntu/source/include/x86/vmx.h:164:3: error: use of undeclared identifier 'VMCS_CTRL_VMENTRY_MSR_LOAD_COUNT'
+/Users/fernando/.noah/releases/0.24.nApHQHxO/abi-029f63.portable032e.dmnojyqx/abi-033e-noah-execution.0vh8zntu/source/include/x86/vmx.h:73:20: note: expanded from macro 'VMCS_FIELD_ENTRIES'
+   73 |   MASK( VMCS_FIELD(VMCS_CTRL_VMENTRY_MSR_LOAD_COUNT) )        \
+      |                    ^
+/Users/fernando/.noah/releases/0.24.nApHQHxO/abi-029f63.portable032e.dmnojyqx/abi-033e-noah-execution.0vh8zntu/source/include/x86/vmx.h:164:3: error: use of undeclared identifier 'VMCS_CTRL_VMENTRY_IRQ_INFO'
+/Users/fernando/.noah/releases/0.24.nApHQHxO/abi-029f63.portable032e.dmnojyqx/abi-033e-noah-execution.0vh8zntu/source/include/x86/vmx.h:74:14: note: expanded from macro 'VMCS_FIELD_ENTRIES'
+   74 |   VMCS_FIELD(VMCS_CTRL_VMENTRY_IRQ_INFO)              \
+      |              ^
+/Users/fernando/.noah/releases/0.24.nApHQHxO/abi-029f63.portable032e.dmnojyqx/abi-033e-noah-execution.0vh8zntu/source/include/x86/vmx.h:164:3: error: use of undeclared identifier 'VMCS_CTRL_VMENTRY_EXC_ERROR'
+/Users/fernando/.noah/releases/0.24.nApHQHxO/abi-029f63.portable032e.dmnojyqx/abi-033e-noah-execution.0vh8zntu/source/include/x86/vmx.h:75:14: note: expanded from macro 'VMCS_FIELD_ENTRIES'
+   75 |   VMCS_FIELD(VMCS_CTRL_VMENTRY_EXC_ERROR)             \
+      |              ^
+/Users/fernando/.noah/releases/0.24.nApHQHxO/abi-029f63.portable032e.dmnojyqx/abi-033e-noah-execution.0vh8zntu/source/include/x86/vmx.h:164:3: error: use of undeclared identifier 'VMCS_CTRL_VMENTRY_INSTR_LEN'
+/Users/fernando/.noah/releases/0.24.nApHQHxO/abi-029f63.portable032e.dmnojyqx/abi-033e-noah-execution.0vh8zntu/source/include/x86/vmx.h:76:14: note: expanded from macro 'VMCS_FIELD_ENTRIES'
+   76 |   VMCS_FIELD(VMCS_CTRL_VMENTRY_INSTR_LEN)             \
+      |              ^
+/Users/fernando/.noah/releases/0.24.nApHQHxO/abi-029f63.portable032e.dmnojyqx/abi-033e-noah-execution.0vh8zntu/source/include/x86/vmx.h:164:3: error: use of undeclared identifier 'VMCS_CTRL_TPR_THRESHOLD'
+/Users/fernando/.noah/releases/0.24.nApHQHxO/abi-029f63.portable032e.dmnojyqx/abi-033e-noah-execution.0vh8zntu/source/include/x86/vmx.h:77:14: note: expanded from macro 'VMCS_FIELD_ENTRIES'
+   77 |   VMCS_FIELD(VMCS_CTRL_TPR_THRESHOLD)                 \
+      |              ^
+/Users/fernando/.noah/releases/0.24.nApHQHxO/abi-029f63.portable032e.dmnojyqx/abi-033e-noah-execution.0vh8zntu/source/include/x86/vmx.h:164:3: error: use of undeclared identifier 'VMCS_CTRL_CPU_BASED2'
+/Users/fernando/.noah/releases/0.24.nApHQHxO/abi-029f63.portable032e.dmnojyqx/abi-033e-noah-execution.0vh8zntu/source/include/x86/vmx.h:78:14: note: expanded from macro 'VMCS_FIELD_ENTRIES'
+   78 |   VMCS_FIELD(VMCS_CTRL_CPU_BASED2)                    \
+      |              ^
+/Users/fernando/.noah/releases/0.24.nApHQHxO/abi-029f63.portable032e.dmnojyqx/abi-033e-noah-execution.0vh8zntu/source/include/x86/vmx.h:164:3: error: use of undeclared identifier 'VMCS_CTRL_PLE_GAP'
+/Users/fernando/.noah/releases/0.24.nApHQHxO/abi-029f63.portable032e.dmnojyqx/abi-033e-noah-execution.0vh8zntu/source/include/x86/vmx.h:79:14: note: expanded from macro 'VMCS_FIELD_ENTRIES'
+   79 |   VMCS_FIELD(VMCS_CTRL_PLE_GAP)                       \
+      |              ^
+/Users/fernando/.noah/releases/0.24.nApHQHxO/abi-029f63.portable032e.dmnojyqx/abi-033e-noah-execution.0vh8zntu/source/include/x86/vmx.h:164:3: error: use of undeclared identifier 'VMCS_CTRL_PLE_WINDOW'
+/Users/fernando/.noah/releases/0.24.nApHQHxO/abi-029f63.portable032e.dmnojyqx/abi-033e-noah-execution.0vh8zntu/source/include/x86/vmx.h:80:14: note: expanded from macro 'VMCS_FIELD_ENTRIES'
+   80 |   VMCS_FIELD(VMCS_CTRL_PLE_WINDOW)                    \
+      |              ^
+/Users/fernando/.noah/releases/0.24.nApHQHxO/abi-029f63.portable032e.dmnojyqx/abi-033e-noah-execution.0vh8zntu/source/include/x86/vmx.h:164:3: error: use of undeclared identifier 'VMCS_RO_INSTR_ERROR'
+/Users/fernando/.noah/releases/0.24.nApHQHxO/abi-029f63.portable032e.dmnojyqx/abi-033e-noah-execution.0vh8zntu/source/include/x86/vmx.h:81:20: note: expanded from macro 'VMCS_FIELD_ENTRIES'
+   81 |   MASK( VMCS_FIELD(VMCS_RO_INSTR_ERROR) )             \
+      |                    ^
+/Users/fernando/.noah/releases/0.24.nApHQHxO/abi-029f63.portable032e.dmnojyqx/abi-033e-noah-execution.0vh8zntu/source/include/x86/vmx.h:164:3: error: use of undeclared identifier 'VMCS_RO_EXIT_REASON'
+/Users/fernando/.noah/releases/0.24.nApHQHxO/abi-029f63.portable032e.dmnojyqx/abi-033e-noah-execution.0vh8zntu/source/include/x86/vmx.h:82:20: note: expanded from macro 'VMCS_FIELD_ENTRIES'
+   82 |   MASK( VMCS_FIELD(VMCS_RO_EXIT_REASON) )             \
+      |                    ^
+/Users/fernando/.noah/releases/0.24.nApHQHxO/abi-029f63.portable032e.dmnojyqx/abi-033e-noah-execution.0vh8zntu/source/include/x86/vmx.h:164:3: error: use of undeclared identifier 'VMCS_RO_VMEXIT_IRQ_INFO'
+/Users/fernando/.noah/releases/0.24.nApHQHxO/abi-029f63.portable032e.dmnojyqx/abi-033e-noah-execution.0vh8zntu/source/include/x86/vmx.h:83:20: note: expanded from macro 'VMCS_FIELD_ENTRIES'
+   83 |   MASK( VMCS_FIELD(VMCS_RO_VMEXIT_IRQ_INFO) )         \
+      |                    ^
+/Users/fernando/.noah/releases/0.24.nApHQHxO/abi-029f63.portable032e.dmnojyqx/abi-033e-noah-execution.0vh8zntu/source/include/x86/vmx.h:164:3: error: use of undeclared identifier 'VMCS_RO_VMEXIT_IRQ_ERROR'
+/Users/fernando/.noah/releases/0.24.nApHQHxO/abi-029f63.portable032e.dmnojyqx/abi-033e-noah-execution.0vh8zntu/source/include/x86/vmx.h:84:20: note: expanded from macro 'VMCS_FIELD_ENTRIES'
+   84 |   MASK( VMCS_FIELD(VMCS_RO_VMEXIT_IRQ_ERROR) )        \
+      |                    ^
+/Users/fernando/.noah/releases/0.24.nApHQHxO/abi-029f63.portable032e.dmnojyqx/abi-033e-noah-execution.0vh8zntu/source/include/x86/vmx.h:164:3: error: use of undeclared identifier 'VMCS_RO_IDT_VECTOR_INFO'
+/Users/fernando/.noah/releases/0.24.nApHQHxO/abi-029f63.portable032e.dmnojyqx/abi-033e-noah-execution.0vh8zntu/source/include/x86/vmx.h:85:20: note: expanded from macro 'VMCS_FIELD_ENTRIES'
+   85 |   MASK( VMCS_FIELD(VMCS_RO_IDT_VECTOR_INFO) )         \
+      |                    ^
+/Users/fernando/.noah/releases/0.24.nApHQHxO/abi-029f63.portable032e.dmnojyqx/abi-033e-noah-execution.0vh8zntu/source/include/x86/vmx.h:164:3: error: use of undeclared identifier 'VMCS_RO_IDT_VECTOR_ERROR'
+/Users/fernando/.noah/releases/0.24.nApHQHxO/abi-029f63.portable032e.dmnojyqx/abi-033e-noah-execution.0vh8zntu/source/include/x86/vmx.h:86:20: note: expanded from macro 'VMCS_FIELD_ENTRIES'
+   86 |   MASK( VMCS_FIELD(VMCS_RO_IDT_VECTOR_ERROR) )        \
+      |                    ^
+/Users/fernando/.noah/releases/0.24.nApHQHxO/abi-029f63.portable032e.dmnojyqx/abi-033e-noah-execution.0vh8zntu/source/include/x86/vmx.h:164:3: error: use of undeclared identifier 'VMCS_RO_VMEXIT_INSTR_LEN'
+/Users/fernando/.noah/releases/0.24.nApHQHxO/abi-029f63.portable032e.dmnojyqx/abi-033e-noah-execution.0vh8zntu/source/include/x86/vmx.h:87:20: note: expanded from macro 'VMCS_FIELD_ENTRIES'
+   87 |   MASK( VMCS_FIELD(VMCS_RO_VMEXIT_INSTR_LEN) )        \
+      |                    ^
+/Users/fernando/.noah/releases/0.24.nApHQHxO/abi-029f63.portable032e.dmnojyqx/abi-033e-noah-execution.0vh8zntu/source/include/x86/vmx.h:164:3: error: use of undeclared identifier 'VMCS_RO_VMX_INSTR_INFO'
+/Users/fernando/.noah/releases/0.24.nApHQHxO/abi-029f63.portable032e.dmnojyqx/abi-033e-noah-execution.0vh8zntu/source/include/x86/vmx.h:88:20: note: expanded from macro 'VMCS_FIELD_ENTRIES'
+   88 |   MASK( VMCS_FIELD(VMCS_RO_VMX_INSTR_INFO) )          \
+      |                    ^
+/Users/fernando/.noah/releases/0.24.nApHQHxO/abi-029f63.portable032e.dmnojyqx/abi-033e-noah-execution.0vh8zntu/source/include/x86/vmx.h:164:3: error: use of undeclared identifier 'VMCS_GUEST_ES_LIMIT'
+/Users/fernando/.noah/releases/0.24.nApHQHxO/abi-029f63.portable032e.dmnojyqx/abi-033e-noah-execution.0vh8zntu/source/include/x86/vmx.h:89:14: note: expanded from macro 'VMCS_FIELD_ENTRIES'
+   89 |   VMCS_FIELD(VMCS_GUEST_ES_LIMIT)                     \
+      |              ^
+/Users/fernando/.noah/releases/0.24.nApHQHxO/abi-029f63.portable032e.dmnojyqx/abi-033e-noah-execution.0vh8zntu/source/include/x86/vmx.h:164:3: error: use of undeclared identifier 'VMCS_GUEST_CS_LIMIT'
+/Users/fernando/.noah/releases/0.24.nApHQHxO/abi-029f63.portable032e.dmnojyqx/abi-033e-noah-execution.0vh8zntu/source/include/x86/vmx.h:90:14: note: expanded from macro 'VMCS_FIELD_ENTRIES'
+   90 |   VMCS_FIELD(VMCS_GUEST_CS_LIMIT)                     \
+      |              ^
+/Users/fernando/.noah/releases/0.24.nApHQHxO/abi-029f63.portable032e.dmnojyqx/abi-033e-noah-execution.0vh8zntu/source/include/x86/vmx.h:164:3: error: use of undeclared identifier 'VMCS_GUEST_SS_LIMIT'
+/Users/fernando/.noah/releases/0.24.nApHQHxO/abi-029f63.portable032e.dmnojyqx/abi-033e-noah-execution.0vh8zntu/source/include/x86/vmx.h:91:14: note: expanded from macro 'VMCS_FIELD_ENTRIES'
+   91 |   VMCS_FIELD(VMCS_GUEST_SS_LIMIT)                     \
+      |              ^
+/Users/fernando/.noah/releases/0.24.nApHQHxO/abi-029f63.portable032e.dmnojyqx/abi-033e-noah-execution.0vh8zntu/source/include/x86/vmx.h:164:3: error: use of undeclared identifier 'VMCS_GUEST_DS_LIMIT'
+/Users/fernando/.noah/releases/0.24.nApHQHxO/abi-029f63.portable032e.dmnojyqx/abi-033e-noah-execution.0vh8zntu/source/include/x86/vmx.h:92:14: note: expanded from macro 'VMCS_FIELD_ENTRIES'
+   92 |   VMCS_FIELD(VMCS_GUEST_DS_LIMIT)                     \
+      |              ^
+/Users/fernando/.noah/releases/0.24.nApHQHxO/abi-029f63.portable032e.dmnojyqx/abi-033e-noah-execution.0vh8zntu/source/include/x86/vmx.h:164:3: error: use of undeclared identifier 'VMCS_GUEST_FS_LIMIT'
+/Users/fernando/.noah/releases/0.24.nApHQHxO/abi-029f63.portable032e.dmnojyqx/abi-033e-noah-execution.0vh8zntu/source/include/x86/vmx.h:93:14: note: expanded from macro 'VMCS_FIELD_ENTRIES'
+   93 |   VMCS_FIELD(VMCS_GUEST_FS_LIMIT)                     \
+      |              ^
+/Users/fernando/.noah/releases/0.24.nApHQHxO/abi-029f63.portable032e.dmnojyqx/abi-033e-noah-execution.0vh8zntu/source/include/x86/vmx.h:164:3: error: use of undeclared identifier 'VMCS_GUEST_GS_LIMIT'
+/Users/fernando/.noah/releases/0.24.nApHQHxO/abi-029f63.portable032e.dmnojyqx/abi-033e-noah-execution.0vh8zntu/source/include/x86/vmx.h:94:14: note: expanded from macro 'VMCS_FIELD_ENTRIES'
+   94 |   VMCS_FIELD(VMCS_GUEST_GS_LIMIT)                     \
+      |              ^
+/Users/fernando/.noah/releases/0.24.nApHQHxO/abi-029f63.portable032e.dmnojyqx/abi-033e-noah-execution.0vh8zntu/source/include/x86/vmx.h:164:3: error: use of undeclared identifier 'VMCS_GUEST_LDTR_LIMIT'
+/Users/fernando/.noah/releases/0.24.nApHQHxO/abi-029f63.portable032e.dmnojyqx/abi-033e-noah-execution.0vh8zntu/source/include/x86/vmx.h:95:14: note: expanded from macro 'VMCS_FIELD_ENTRIES'
+   95 |   VMCS_FIELD(VMCS_GUEST_LDTR_LIMIT)                   \
+      |              ^
+/Users/fernando/.noah/releases/0.24.nApHQHxO/abi-029f63.portable032e.dmnojyqx/abi-033e-noah-execution.0vh8zntu/source/include/x86/vmx.h:164:3: error: use of undeclared identifier 'VMCS_GUEST_TR_LIMIT'
+/Users/fernando/.noah/releases/0.24.nApHQHxO/abi-029f63.portable032e.dmnojyqx/abi-033e-noah-execution.0vh8zntu/source/include/x86/vmx.h:96:14: note: expanded from macro 'VMCS_FIELD_ENTRIES'
+   96 |   VMCS_FIELD(VMCS_GUEST_TR_LIMIT)                     \
+      |              ^
+/Users/fernando/.noah/releases/0.24.nApHQHxO/abi-029f63.portable032e.dmnojyqx/abi-033e-noah-execution.0vh8zntu/source/include/x86/vmx.h:164:3: error: use of undeclared identifier 'VMCS_GUEST_GDTR_LIMIT'
+/Users/fernando/.noah/releases/0.24.nApHQHxO/abi-029f63.portable032e.dmnojyqx/abi-033e-noah-execution.0vh8zntu/source/include/x86/vmx.h:97:14: note: expanded from macro 'VMCS_FIELD_ENTRIES'
+   97 |   VMCS_FIELD(VMCS_GUEST_GDTR_LIMIT)                   \
+      |              ^
+/Users/fernando/.noah/releases/0.24.nApHQHxO/abi-029f63.portable032e.dmnojyqx/abi-033e-noah-execution.0vh8zntu/source/include/x86/vmx.h:164:3: error: use of undeclared identifier 'VMCS_GUEST_IDTR_LIMIT'
+/Users/fernando/.noah/releases/0.24.nApHQHxO/abi-029f63.portable032e.dmnojyqx/abi-033e-noah-execution.0vh8zntu/source/include/x86/vmx.h:98:14: note: expanded from macro 'VMCS_FIELD_ENTRIES'
+   98 |   VMCS_FIELD(VMCS_GUEST_IDTR_LIMIT)                   \
+      |              ^
+/Users/fernando/.noah/releases/0.24.nApHQHxO/abi-029f63.portable032e.dmnojyqx/abi-033e-noah-execution.0vh8zntu/source/include/x86/vmx.h:164:3: error: use of undeclared identifier 'VMCS_GUEST_ES_AR'
+/Users/fernando/.noah/releases/0.24.nApHQHxO/abi-029f63.portable032e.dmnojyqx/abi-033e-noah-execution.0vh8zntu/source/include/x86/vmx.h:99:14: note: expanded from macro 'VMCS_FIELD_ENTRIES'
+   99 |   VMCS_FIELD(VMCS_GUEST_ES_AR)                        \
+      |              ^
+/Users/fernando/.noah/releases/0.24.nApHQHxO/abi-029f63.portable032e.dmnojyqx/abi-033e-noah-execution.0vh8zntu/source/include/x86/vmx.h:164:3: error: use of undeclared identifier 'VMCS_GUEST_CS_AR'
+/Users/fernando/.noah/releases/0.24.nApHQHxO/abi-029f63.portable032e.dmnojyqx/abi-033e-noah-execution.0vh8zntu/source/include/x86/vmx.h:100:14: note: expanded from macro 'VMCS_FIELD_ENTRIES'
+  100 |   VMCS_FIELD(VMCS_GUEST_CS_AR)                        \
+      |              ^
+/Users/fernando/.noah/releases/0.24.nApHQHxO/abi-029f63.portable032e.dmnojyqx/abi-033e-noah-execution.0vh8zntu/source/include/x86/vmx.h:164:3: error: use of undeclared identifier 'VMCS_GUEST_SS_AR'
+/Users/fernando/.noah/releases/0.24.nApHQHxO/abi-029f63.portable032e.dmnojyqx/abi-033e-noah-execution.0vh8zntu/source/include/x86/vmx.h:101:14: note: expanded from macro 'VMCS_FIELD_ENTRIES'
+  101 |   VMCS_FIELD(VMCS_GUEST_SS_AR)                        \
+      |              ^
+/Users/fernando/.noah/releases/0.24.nApHQHxO/abi-029f63.portable032e.dmnojyqx/abi-033e-noah-execution.0vh8zntu/source/include/x86/vmx.h:164:3: error: use of undeclared identifier 'VMCS_GUEST_DS_AR'
+/Users/fernando/.noah/releases/0.24.nApHQHxO/abi-029f63.portable032e.dmnojyqx/abi-033e-noah-execution.0vh8zntu/source/include/x86/vmx.h:102:14: note: expanded from macro 'VMCS_FIELD_ENTRIES'
+  102 |   VMCS_FIELD(VMCS_GUEST_DS_AR)                        \
+      |              ^
+/Users/fernando/.noah/releases/0.24.nApHQHxO/abi-029f63.portable032e.dmnojyqx/abi-033e-noah-execution.0vh8zntu/source/include/x86/vmx.h:164:3: error: use of undeclared identifier 'VMCS_GUEST_FS_AR'
+/Users/fernando/.noah/releases/0.24.nApHQHxO/abi-029f63.portable032e.dmnojyqx/abi-033e-noah-execution.0vh8zntu/source/include/x86/vmx.h:103:14: note: expanded from macro 'VMCS_FIELD_ENTRIES'
+  103 |   VMCS_FIELD(VMCS_GUEST_FS_AR)                        \
+      |              ^
+/Users/fernando/.noah/releases/0.24.nApHQHxO/abi-029f63.portable032e.dmnojyqx/abi-033e-noah-execution.0vh8zntu/source/include/x86/vmx.h:164:3: error: use of undeclared identifier 'VMCS_GUEST_GS_AR'
+/Users/fernando/.noah/releases/0.24.nApHQHxO/abi-029f63.portable032e.dmnojyqx/abi-033e-noah-execution.0vh8zntu/source/include/x86/vmx.h:104:14: note: expanded from macro 'VMCS_FIELD_ENTRIES'
+  104 |   VMCS_FIELD(VMCS_GUEST_GS_AR)                        \
+      |              ^
+/Users/fernando/.noah/releases/0.24.nApHQHxO/abi-029f63.portable032e.dmnojyqx/abi-033e-noah-execution.0vh8zntu/source/include/x86/vmx.h:164:3: error: use of undeclared identifier 'VMCS_GUEST_LDTR_AR'
+/Users/fernando/.noah/releases/0.24.nApHQHxO/abi-029f63.portable032e.dmnojyqx/abi-033e-noah-execution.0vh8zntu/source/include/x86/vmx.h:105:14: note: expanded from macro 'VMCS_FIELD_ENTRIES'
+  105 |   VMCS_FIELD(VMCS_GUEST_LDTR_AR)                      \
+      |              ^
+/Users/fernando/.noah/releases/0.24.nApHQHxO/abi-029f63.portable032e.dmnojyqx/abi-033e-noah-execution.0vh8zntu/source/include/x86/vmx.h:164:3: error: use of undeclared identifier 'VMCS_GUEST_TR_AR'
+/Users/fernando/.noah/releases/0.24.nApHQHxO/abi-029f63.portable032e.dmnojyqx/abi-033e-noah-execution.0vh8zntu/source/include/x86/vmx.h:106:14: note: expanded from macro 'VMCS_FIELD_ENTRIES'
+  106 |   VMCS_FIELD(VMCS_GUEST_TR_AR)                        \
+      |              ^
+/Users/fernando/.noah/releases/0.24.nApHQHxO/abi-029f63.portable032e.dmnojyqx/abi-033e-noah-execution.0vh8zntu/source/include/x86/vmx.h:164:3: error: use of undeclared identifier 'VMCS_GUEST_IGNORE_IRQ'
+/Users/fernando/.noah/releases/0.24.nApHQHxO/abi-029f63.portable032e.dmnojyqx/abi-033e-noah-execution.0vh8zntu/source/include/x86/vmx.h:107:14: note: expanded from macro 'VMCS_FIELD_ENTRIES'
+  107 |   VMCS_FIELD(VMCS_GUEST_IGNORE_IRQ)                   \
+      |              ^
+/Users/fernando/.noah/releases/0.24.nApHQHxO/abi-029f63.portable032e.dmnojyqx/abi-033e-noah-execution.0vh8zntu/source/include/x86/vmx.h:164:3: error: use of undeclared identifier 'VMCS_GUEST_ACTIVITY_STATE'
+/Users/fernando/.noah/releases/0.24.nApHQHxO/abi-029f63.portable032e.dmnojyqx/abi-033e-noah-execution.0vh8zntu/source/include/x86/vmx.h:108:14: note: expanded from macro 'VMCS_FIELD_ENTRIES'
+  108 |   VMCS_FIELD(VMCS_GUEST_ACTIVITY_STATE)               \
+      |              ^
+/Users/fernando/.noah/releases/0.24.nApHQHxO/abi-029f63.portable032e.dmnojyqx/abi-033e-noah-execution.0vh8zntu/source/include/x86/vmx.h:164:3: error: use of undeclared identifier 'VMCS_GUEST_SMBASE'
+/Users/fernando/.noah/releases/0.24.nApHQHxO/abi-029f63.portable032e.dmnojyqx/abi-033e-noah-execution.0vh8zntu/source/include/x86/vmx.h:109:20: note: expanded from macro 'VMCS_FIELD_ENTRIES'
+  109 |   MASK( VMCS_FIELD(VMCS_GUEST_SMBASE) )                       \
+      |                    ^
+/Users/fernando/.noah/releases/0.24.nApHQHxO/abi-029f63.portable032e.dmnojyqx/abi-033e-noah-execution.0vh8zntu/source/include/x86/vmx.h:164:3: error: use of undeclared identifier 'VMCS_GUEST_IA32_SYSENTER_CS'
+/Users/fernando/.noah/releases/0.24.nApHQHxO/abi-029f63.portable032e.dmnojyqx/abi-033e-noah-execution.0vh8zntu/source/include/x86/vmx.h:110:14: note: expanded from macro 'VMCS_FIELD_ENTRIES'
+  110 |   VMCS_FIELD(VMCS_GUEST_IA32_SYSENTER_CS)             \
+      |              ^
+/Users/fernando/.noah/releases/0.24.nApHQHxO/abi-029f63.portable032e.dmnojyqx/abi-033e-noah-execution.0vh8zntu/source/include/x86/vmx.h:164:3: error: use of undeclared identifier 'VMCS_GUEST_VMX_TIMER_VALUE'
+/Users/fernando/.noah/releases/0.24.nApHQHxO/abi-029f63.portable032e.dmnojyqx/abi-033e-noah-execution.0vh8zntu/source/include/x86/vmx.h:111:14: note: expanded from macro 'VMCS_FIELD_ENTRIES'
+  111 |   VMCS_FIELD(VMCS_GUEST_VMX_TIMER_VALUE)              \
+      |              ^
+/Users/fernando/.noah/releases/0.24.nApHQHxO/abi-029f63.portable032e.dmnojyqx/abi-033e-noah-execution.0vh8zntu/source/include/x86/vmx.h:164:3: error: use of undeclared identifier 'VMCS_HOST_IA32_SYSENTER_CS'
+/Users/fernando/.noah/releases/0.24.nApHQHxO/abi-029f63.portable032e.dmnojyqx/abi-033e-noah-execution.0vh8zntu/source/include/x86/vmx.h:112:20: note: expanded from macro 'VMCS_FIELD_ENTRIES'
+  112 |   MASK( VMCS_FIELD(VMCS_HOST_IA32_SYSENTER_CS) )              \
+      |                    ^
+/Users/fernando/.noah/releases/0.24.nApHQHxO/abi-029f63.portable032e.dmnojyqx/abi-033e-noah-execution.0vh8zntu/source/include/x86/vmx.h:164:3: error: use of undeclared identifier 'VMCS_CTRL_CR0_MASK'
+/Users/fernando/.noah/releases/0.24.nApHQHxO/abi-029f63.portable032e.dmnojyqx/abi-033e-noah-execution.0vh8zntu/source/include/x86/vmx.h:113:14: note: expanded from macro 'VMCS_FIELD_ENTRIES'
+  113 |   VMCS_FIELD(VMCS_CTRL_CR0_MASK)                      \
+      |              ^
+/Users/fernando/.noah/releases/0.24.nApHQHxO/abi-029f63.portable032e.dmnojyqx/abi-033e-noah-execution.0vh8zntu/source/include/x86/vmx.h:164:3: error: use of undeclared identifier 'VMCS_CTRL_CR4_MASK'
+/Users/fernando/.noah/releases/0.24.nApHQHxO/abi-029f63.portable032e.dmnojyqx/abi-033e-noah-execution.0vh8zntu/source/include/x86/vmx.h:114:14: note: expanded from macro 'VMCS_FIELD_ENTRIES'
+  114 |   VMCS_FIELD(VMCS_CTRL_CR4_MASK)                      \
+      |              ^
+/Users/fernando/.noah/releases/0.24.nApHQHxO/abi-029f63.portable032e.dmnojyqx/abi-033e-noah-execution.0vh8zntu/source/include/x86/vmx.h:164:3: error: use of undeclared identifier 'VMCS_CTRL_CR0_SHADOW'
+/Users/fernando/.noah/releases/0.24.nApHQHxO/abi-029f63.portable032e.dmnojyqx/abi-033e-noah-execution.0vh8zntu/source/include/x86/vmx.h:115:14: note: expanded from macro 'VMCS_FIELD_ENTRIES'
+  115 |   VMCS_FIELD(VMCS_CTRL_CR0_SHADOW)                    \
+      |              ^
+/Users/fernando/.noah/releases/0.24.nApHQHxO/abi-029f63.portable032e.dmnojyqx/abi-033e-noah-execution.0vh8zntu/source/include/x86/vmx.h:164:3: error: use of undeclared identifier 'VMCS_CTRL_CR4_SHADOW'
+/Users/fernando/.noah/releases/0.24.nApHQHxO/abi-029f63.portable032e.dmnojyqx/abi-033e-noah-execution.0vh8zntu/source/include/x86/vmx.h:116:14: note: expanded from macro 'VMCS_FIELD_ENTRIES'
+  116 |   VMCS_FIELD(VMCS_CTRL_CR4_SHADOW)                    \
+      |              ^
+/Users/fernando/.noah/releases/0.24.nApHQHxO/abi-029f63.portable032e.dmnojyqx/abi-033e-noah-execution.0vh8zntu/source/include/x86/vmx.h:164:3: error: use of undeclared identifier 'VMCS_CTRL_CR3_VALUE0'
+/Users/fernando/.noah/releases/0.24.nApHQHxO/abi-029f63.portable032e.dmnojyqx/abi-033e-noah-execution.0vh8zntu/source/include/x86/vmx.h:117:14: note: expanded from macro 'VMCS_FIELD_ENTRIES'
+  117 |   VMCS_FIELD(VMCS_CTRL_CR3_VALUE0)                    \
+      |              ^
+/Users/fernando/.noah/releases/0.24.nApHQHxO/abi-029f63.portable032e.dmnojyqx/abi-033e-noah-execution.0vh8zntu/source/include/x86/vmx.h:164:3: error: use of undeclared identifier 'VMCS_CTRL_CR3_VALUE1'
+/Users/fernando/.noah/releases/0.24.nApHQHxO/abi-029f63.portable032e.dmnojyqx/abi-033e-noah-execution.0vh8zntu/source/include/x86/vmx.h:118:14: note: expanded from macro 'VMCS_FIELD_ENTRIES'
+  118 |   VMCS_FIELD(VMCS_CTRL_CR3_VALUE1)                    \
+      |              ^
+/Users/fernando/.noah/releases/0.24.nApHQHxO/abi-029f63.portable032e.dmnojyqx/abi-033e-noah-execution.0vh8zntu/source/include/x86/vmx.h:164:3: error: use of undeclared identifier 'VMCS_CTRL_CR3_VALUE2'
+/Users/fernando/.noah/releases/0.24.nApHQHxO/abi-029f63.portable032e.dmnojyqx/abi-033e-noah-execution.0vh8zntu/source/include/x86/vmx.h:119:14: note: expanded from macro 'VMCS_FIELD_ENTRIES'
+  119 |   VMCS_FIELD(VMCS_CTRL_CR3_VALUE2)                    \
+      |              ^
+/Users/fernando/.noah/releases/0.24.nApHQHxO/abi-029f63.portable032e.dmnojyqx/abi-033e-noah-execution.0vh8zntu/source/include/x86/vmx.h:164:3: error: use of undeclared identifier 'VMCS_CTRL_CR3_VALUE3'
+/Users/fernando/.noah/releases/0.24.nApHQHxO/abi-029f63.portable032e.dmnojyqx/abi-033e-noah-execution.0vh8zntu/source/include/x86/vmx.h:120:14: note: expanded from macro 'VMCS_FIELD_ENTRIES'
+  120 |   VMCS_FIELD(VMCS_CTRL_CR3_VALUE3)                    \
+      |              ^
+/Users/fernando/.noah/releases/0.24.nApHQHxO/abi-029f63.portable032e.dmnojyqx/abi-033e-noah-execution.0vh8zntu/source/include/x86/vmx.h:164:3: error: use of undeclared identifier 'VMCS_RO_EXIT_QUALIFIC'
+/Users/fernando/.noah/releases/0.24.nApHQHxO/abi-029f63.portable032e.dmnojyqx/abi-033e-noah-execution.0vh8zntu/source/include/x86/vmx.h:121:20: note: expanded from macro 'VMCS_FIELD_ENTRIES'
+  121 |   MASK( VMCS_FIELD(VMCS_RO_EXIT_QUALIFIC) )           \
+      |                    ^
+/Users/fernando/.noah/releases/0.24.nApHQHxO/abi-029f63.portable032e.dmnojyqx/abi-033e-noah-execution.0vh8zntu/source/include/x86/vmx.h:164:3: error: use of undeclared identifier 'VMCS_RO_IO_RCX'
+/Users/fernando/.noah/releases/0.24.nApHQHxO/abi-029f63.portable032e.dmnojyqx/abi-033e-noah-execution.0vh8zntu/source/include/x86/vmx.h:122:20: note: expanded from macro 'VMCS_FIELD_ENTRIES'
+  122 |   MASK( VMCS_FIELD(VMCS_RO_IO_RCX) )                  \
+      |                    ^
+/Users/fernando/.noah/releases/0.24.nApHQHxO/abi-029f63.portable032e.dmnojyqx/abi-033e-noah-execution.0vh8zntu/source/include/x86/vmx.h:164:3: error: use of undeclared identifier 'VMCS_RO_IO_RSI'
+/Users/fernando/.noah/releases/0.24.nApHQHxO/abi-029f63.portable032e.dmnojyqx/abi-033e-noah-execution.0vh8zntu/source/include/x86/vmx.h:123:20: note: expanded from macro 'VMCS_FIELD_ENTRIES'
+  123 |   MASK( VMCS_FIELD(VMCS_RO_IO_RSI) )                  \
+      |                    ^
+/Users/fernando/.noah/releases/0.24.nApHQHxO/abi-029f63.portable032e.dmnojyqx/abi-033e-noah-execution.0vh8zntu/source/include/x86/vmx.h:164:3: error: use of undeclared identifier 'VMCS_RO_IO_RDI'
+/Users/fernando/.noah/releases/0.24.nApHQHxO/abi-029f63.portable032e.dmnojyqx/abi-033e-noah-execution.0vh8zntu/source/include/x86/vmx.h:124:20: note: expanded from macro 'VMCS_FIELD_ENTRIES'
+  124 |   MASK( VMCS_FIELD(VMCS_RO_IO_RDI) )                  \
+      |                    ^
+/Users/fernando/.noah/releases/0.24.nApHQHxO/abi-029f63.portable032e.dmnojyqx/abi-033e-noah-execution.0vh8zntu/source/include/x86/vmx.h:164:3: error: use of undeclared identifier 'VMCS_RO_IO_RIP'
+/Users/fernando/.noah/releases/0.24.nApHQHxO/abi-029f63.portable032e.dmnojyqx/abi-033e-noah-execution.0vh8zntu/source/include/x86/vmx.h:125:20: note: expanded from macro 'VMCS_FIELD_ENTRIES'
+  125 |   MASK( VMCS_FIELD(VMCS_RO_IO_RIP) )                  \
+      |                    ^
+/Users/fernando/.noah/releases/0.24.nApHQHxO/abi-029f63.portable032e.dmnojyqx/abi-033e-noah-execution.0vh8zntu/source/include/x86/vmx.h:164:3: error: use of undeclared identifier 'VMCS_RO_GUEST_LIN_ADDR'
+/Users/fernando/.noah/releases/0.24.nApHQHxO/abi-029f63.portable032e.dmnojyqx/abi-033e-noah-execution.0vh8zntu/source/include/x86/vmx.h:126:20: note: expanded from macro 'VMCS_FIELD_ENTRIES'
+  126 |   MASK( VMCS_FIELD(VMCS_RO_GUEST_LIN_ADDR) )          \
+      |                    ^
+/Users/fernando/.noah/releases/0.24.nApHQHxO/abi-029f63.portable032e.dmnojyqx/abi-033e-noah-execution.0vh8zntu/source/include/x86/vmx.h:164:3: error: use of undeclared identifier 'VMCS_GUEST_CR0'
+/Users/fernando/.noah/releases/0.24.nApHQHxO/abi-029f63.portable032e.dmnojyqx/abi-033e-noah-execution.0vh8zntu/source/include/x86/vmx.h:127:14: note: expanded from macro 'VMCS_FIELD_ENTRIES'
+  127 |   VMCS_FIELD(VMCS_GUEST_CR0)                          \
+      |              ^
+/Users/fernando/.noah/releases/0.24.nApHQHxO/abi-029f63.portable032e.dmnojyqx/abi-033e-noah-execution.0vh8zntu/source/include/x86/vmx.h:164:3: error: use of undeclared identifier 'VMCS_GUEST_CR3'
+/Users/fernando/.noah/releases/0.24.nApHQHxO/abi-029f63.portable032e.dmnojyqx/abi-033e-noah-execution.0vh8zntu/source/include/x86/vmx.h:128:14: note: expanded from macro 'VMCS_FIELD_ENTRIES'
+  128 |   VMCS_FIELD(VMCS_GUEST_CR3)                          \
+      |              ^
+/Users/fernando/.noah/releases/0.24.nApHQHxO/abi-029f63.portable032e.dmnojyqx/abi-033e-noah-execution.0vh8zntu/source/include/x86/vmx.h:164:3: error: use of undeclared identifier 'VMCS_GUEST_CR4'
+/Users/fernando/.noah/releases/0.24.nApHQHxO/abi-029f63.portable032e.dmnojyqx/abi-033e-noah-execution.0vh8zntu/source/include/x86/vmx.h:129:14: note: expanded from macro 'VMCS_FIELD_ENTRIES'
+  129 |   VMCS_FIELD(VMCS_GUEST_CR4)                          \
+      |              ^
+/Users/fernando/.noah/releases/0.24.nApHQHxO/abi-029f63.portable032e.dmnojyqx/abi-033e-noah-execution.0vh8zntu/source/include/x86/vmx.h:164:3: error: use of undeclared identifier 'VMCS_GUEST_ES_BASE'
+/Users/fernando/.noah/releases/0.24.nApHQHxO/abi-029f63.portable032e.dmnojyqx/abi-033e-noah-execution.0vh8zntu/source/include/x86/vmx.h:130:14: note: expanded from macro 'VMCS_FIELD_ENTRIES'
+  130 |   VMCS_FIELD(VMCS_GUEST_ES_BASE)                      \
+      |              ^
+/Users/fernando/.noah/releases/0.24.nApHQHxO/abi-029f63.portable032e.dmnojyqx/abi-033e-noah-execution.0vh8zntu/source/include/x86/vmx.h:164:3: error: use of undeclared identifier 'VMCS_GUEST_CS_BASE'
+/Users/fernando/.noah/releases/0.24.nApHQHxO/abi-029f63.portable032e.dmnojyqx/abi-033e-noah-execution.0vh8zntu/source/include/x86/vmx.h:131:14: note: expanded from macro 'VMCS_FIELD_ENTRIES'
+  131 |   VMCS_FIELD(VMCS_GUEST_CS_BASE)                      \
+      |              ^
+/Users/fernando/.noah/releases/0.24.nApHQHxO/abi-029f63.portable032e.dmnojyqx/abi-033e-noah-execution.0vh8zntu/source/include/x86/vmx.h:164:3: error: use of undeclared identifier 'VMCS_GUEST_SS_BASE'
+/Users/fernando/.noah/releases/0.24.nApHQHxO/abi-029f63.portable032e.dmnojyqx/abi-033e-noah-execution.0vh8zntu/source/include/x86/vmx.h:132:14: note: expanded from macro 'VMCS_FIELD_ENTRIES'
+  132 |   VMCS_FIELD(VMCS_GUEST_SS_BASE)                      \
+      |              ^
+/Users/fernando/.noah/releases/0.24.nApHQHxO/abi-029f63.portable032e.dmnojyqx/abi-033e-noah-execution.0vh8zntu/source/include/x86/vmx.h:164:3: error: use of undeclared identifier 'VMCS_GUEST_DS_BASE'
+/Users/fernando/.noah/releases/0.24.nApHQHxO/abi-029f63.portable032e.dmnojyqx/abi-033e-noah-execution.0vh8zntu/source/include/x86/vmx.h:133:14: note: expanded from macro 'VMCS_FIELD_ENTRIES'
+  133 |   VMCS_FIELD(VMCS_GUEST_DS_BASE)                      \
+      |              ^
+/Users/fernando/.noah/releases/0.24.nApHQHxO/abi-029f63.portable032e.dmnojyqx/abi-033e-noah-execution.0vh8zntu/source/include/x86/vmx.h:164:3: error: use of undeclared identifier 'VMCS_GUEST_FS_BASE'
+/Users/fernando/.noah/releases/0.24.nApHQHxO/abi-029f63.portable032e.dmnojyqx/abi-033e-noah-execution.0vh8zntu/source/include/x86/vmx.h:134:14: note: expanded from macro 'VMCS_FIELD_ENTRIES'
+  134 |   VMCS_FIELD(VMCS_GUEST_FS_BASE)                      \
+      |              ^
+/Users/fernando/.noah/releases/0.24.nApHQHxO/abi-029f63.portable032e.dmnojyqx/abi-033e-noah-execution.0vh8zntu/source/include/x86/vmx.h:164:3: error: use of undeclared identifier 'VMCS_GUEST_GS_BASE'
+/Users/fernando/.noah/releases/0.24.nApHQHxO/abi-029f63.portable032e.dmnojyqx/abi-033e-noah-execution.0vh8zntu/source/include/x86/vmx.h:135:14: note: expanded from macro 'VMCS_FIELD_ENTRIES'
+  135 |   VMCS_FIELD(VMCS_GUEST_GS_BASE)                      \
+      |              ^
+/Users/fernando/.noah/releases/0.24.nApHQHxO/abi-029f63.portable032e.dmnojyqx/abi-033e-noah-execution.0vh8zntu/source/include/x86/vmx.h:164:3: error: use of undeclared identifier 'VMCS_GUEST_LDTR_BASE'
+/Users/fernando/.noah/releases/0.24.nApHQHxO/abi-029f63.portable032e.dmnojyqx/abi-033e-noah-execution.0vh8zntu/source/include/x86/vmx.h:136:14: note: expanded from macro 'VMCS_FIELD_ENTRIES'
+  136 |   VMCS_FIELD(VMCS_GUEST_LDTR_BASE)                    \
+      |              ^
+/Users/fernando/.noah/releases/0.24.nApHQHxO/abi-029f63.portable032e.dmnojyqx/abi-033e-noah-execution.0vh8zntu/source/include/x86/vmx.h:164:3: error: use of undeclared identifier 'VMCS_GUEST_TR_BASE'
+/Users/fernando/.noah/releases/0.24.nApHQHxO/abi-029f63.portable032e.dmnojyqx/abi-033e-noah-execution.0vh8zntu/source/include/x86/vmx.h:137:14: note: expanded from macro 'VMCS_FIELD_ENTRIES'
+  137 |   VMCS_FIELD(VMCS_GUEST_TR_BASE)                      \
+      |              ^
+/Users/fernando/.noah/releases/0.24.nApHQHxO/abi-029f63.portable032e.dmnojyqx/abi-033e-noah-execution.0vh8zntu/source/include/x86/vmx.h:164:3: error: use of undeclared identifier 'VMCS_GUEST_GDTR_BASE'
+/Users/fernando/.noah/releases/0.24.nApHQHxO/abi-029f63.portable032e.dmnojyqx/abi-033e-noah-execution.0vh8zntu/source/include/x86/vmx.h:138:14: note: expanded from macro 'VMCS_FIELD_ENTRIES'
+  138 |   VMCS_FIELD(VMCS_GUEST_GDTR_BASE)                    \
+      |              ^
+/Users/fernando/.noah/releases/0.24.nApHQHxO/abi-029f63.portable032e.dmnojyqx/abi-033e-noah-execution.0vh8zntu/source/include/x86/vmx.h:164:3: error: use of undeclared identifier 'VMCS_GUEST_IDTR_BASE'
+/Users/fernando/.noah/releases/0.24.nApHQHxO/abi-029f63.portable032e.dmnojyqx/abi-033e-noah-execution.0vh8zntu/source/include/x86/vmx.h:139:14: note: expanded from macro 'VMCS_FIELD_ENTRIES'
+  139 |   VMCS_FIELD(VMCS_GUEST_IDTR_BASE)                    \
+      |              ^
+/Users/fernando/.noah/releases/0.24.nApHQHxO/abi-029f63.portable032e.dmnojyqx/abi-033e-noah-execution.0vh8zntu/source/include/x86/vmx.h:164:3: error: use of undeclared identifier 'VMCS_GUEST_DR7'
+/Users/fernando/.noah/releases/0.24.nApHQHxO/abi-029f63.portable032e.dmnojyqx/abi-033e-noah-execution.0vh8zntu/source/include/x86/vmx.h:140:14: note: expanded from macro 'VMCS_FIELD_ENTRIES'
+  140 |   VMCS_FIELD(VMCS_GUEST_DR7)                          \
+      |              ^
+/Users/fernando/.noah/releases/0.24.nApHQHxO/abi-029f63.portable032e.dmnojyqx/abi-033e-noah-execution.0vh8zntu/source/include/x86/vmx.h:164:3: error: use of undeclared identifier 'VMCS_GUEST_RSP'
+/Users/fernando/.noah/releases/0.24.nApHQHxO/abi-029f63.portable032e.dmnojyqx/abi-033e-noah-execution.0vh8zntu/source/include/x86/vmx.h:141:14: note: expanded from macro 'VMCS_FIELD_ENTRIES'
+  141 |   VMCS_FIELD(VMCS_GUEST_RSP)                          \
+      |              ^
+/Users/fernando/.noah/releases/0.24.nApHQHxO/abi-029f63.portable032e.dmnojyqx/abi-033e-noah-execution.0vh8zntu/source/include/x86/vmx.h:164:3: error: use of undeclared identifier 'VMCS_GUEST_RIP'
+/Users/fernando/.noah/releases/0.24.nApHQHxO/abi-029f63.portable032e.dmnojyqx/abi-033e-noah-execution.0vh8zntu/source/include/x86/vmx.h:142:14: note: expanded from macro 'VMCS_FIELD_ENTRIES'
+  142 |   VMCS_FIELD(VMCS_GUEST_RIP)                          \
+      |              ^
+/Users/fernando/.noah/releases/0.24.nApHQHxO/abi-029f63.portable032e.dmnojyqx/abi-033e-noah-execution.0vh8zntu/source/include/x86/vmx.h:164:3: error: use of undeclared identifier 'VMCS_GUEST_RFLAGS'
+/Users/fernando/.noah/releases/0.24.nApHQHxO/abi-029f63.portable032e.dmnojyqx/abi-033e-noah-execution.0vh8zntu/source/include/x86/vmx.h:143:14: note: expanded from macro 'VMCS_FIELD_ENTRIES'
+  143 |   VMCS_FIELD(VMCS_GUEST_RFLAGS)                       \
+      |              ^
+/Users/fernando/.noah/releases/0.24.nApHQHxO/abi-029f63.portable032e.dmnojyqx/abi-033e-noah-execution.0vh8zntu/source/include/x86/vmx.h:164:3: error: use of undeclared identifier 'VMCS_GUEST_DEBUG_EXC'
+/Users/fernando/.noah/releases/0.24.nApHQHxO/abi-029f63.portable032e.dmnojyqx/abi-033e-noah-execution.0vh8zntu/source/include/x86/vmx.h:144:14: note: expanded from macro 'VMCS_FIELD_ENTRIES'
+  144 |   VMCS_FIELD(VMCS_GUEST_DEBUG_EXC)                    \
+      |              ^
+/Users/fernando/.noah/releases/0.24.nApHQHxO/abi-029f63.portable032e.dmnojyqx/abi-033e-noah-execution.0vh8zntu/source/include/x86/vmx.h:164:3: error: use of undeclared identifier 'VMCS_GUEST_SYSENTER_ESP'
+/Users/fernando/.noah/releases/0.24.nApHQHxO/abi-029f63.portable032e.dmnojyqx/abi-033e-noah-execution.0vh8zntu/source/include/x86/vmx.h:145:14: note: expanded from macro 'VMCS_FIELD_ENTRIES'
+  145 |   VMCS_FIELD(VMCS_GUEST_SYSENTER_ESP)                 \
+      |              ^
+/Users/fernando/.noah/releases/0.24.nApHQHxO/abi-029f63.portable032e.dmnojyqx/abi-033e-noah-execution.0vh8zntu/source/include/x86/vmx.h:164:3: error: use of undeclared identifier 'VMCS_GUEST_SYSENTER_EIP'
+/Users/fernando/.noah/releases/0.24.nApHQHxO/abi-029f63.portable032e.dmnojyqx/abi-033e-noah-execution.0vh8zntu/source/include/x86/vmx.h:146:14: note: expanded from macro 'VMCS_FIELD_ENTRIES'
+  146 |   VMCS_FIELD(VMCS_GUEST_SYSENTER_EIP)                 \
+      |              ^
+/Users/fernando/.noah/releases/0.24.nApHQHxO/abi-029f63.portable032e.dmnojyqx/abi-033e-noah-execution.0vh8zntu/source/include/x86/vmx.h:164:3: error: use of undeclared identifier 'VMCS_HOST_CR0'
+/Users/fernando/.noah/releases/0.24.nApHQHxO/abi-029f63.portable032e.dmnojyqx/abi-033e-noah-execution.0vh8zntu/source/include/x86/vmx.h:147:20: note: expanded from macro 'VMCS_FIELD_ENTRIES'
+  147 |   MASK( VMCS_FIELD(VMCS_HOST_CR0) )                   \
+      |                    ^
+/Users/fernando/.noah/releases/0.24.nApHQHxO/abi-029f63.portable032e.dmnojyqx/abi-033e-noah-execution.0vh8zntu/source/include/x86/vmx.h:164:3: error: use of undeclared identifier 'VMCS_HOST_CR3'
+/Users/fernando/.noah/releases/0.24.nApHQHxO/abi-029f63.portable032e.dmnojyqx/abi-033e-noah-execution.0vh8zntu/source/include/x86/vmx.h:148:20: note: expanded from macro 'VMCS_FIELD_ENTRIES'
+  148 |   MASK( VMCS_FIELD(VMCS_HOST_CR3) )                   \
+      |                    ^
+/Users/fernando/.noah/releases/0.24.nApHQHxO/abi-029f63.portable032e.dmnojyqx/abi-033e-noah-execution.0vh8zntu/source/include/x86/vmx.h:164:3: error: use of undeclared identifier 'VMCS_HOST_CR4'
+/Users/fernando/.noah/releases/0.24.nApHQHxO/abi-029f63.portable032e.dmnojyqx/abi-033e-noah-execution.0vh8zntu/source/include/x86/vmx.h:149:20: note: expanded from macro 'VMCS_FIELD_ENTRIES'
+  149 |   MASK( VMCS_FIELD(VMCS_HOST_CR4) )                   \
+      |                    ^
+/Users/fernando/.noah/releases/0.24.nApHQHxO/abi-029f63.portable032e.dmnojyqx/abi-033e-noah-execution.0vh8zntu/source/include/x86/vmx.h:164:3: error: use of undeclared identifier 'VMCS_HOST_FS_BASE'
+/Users/fernando/.noah/releases/0.24.nApHQHxO/abi-029f63.portable032e.dmnojyqx/abi-033e-noah-execution.0vh8zntu/source/include/x86/vmx.h:150:20: note: expanded from macro 'VMCS_FIELD_ENTRIES'
+  150 |   MASK( VMCS_FIELD(VMCS_HOST_FS_BASE) )               \
+      |                    ^
+/Users/fernando/.noah/releases/0.24.nApHQHxO/abi-029f63.portable032e.dmnojyqx/abi-033e-noah-execution.0vh8zntu/source/include/x86/vmx.h:164:3: error: use of undeclared identifier 'VMCS_HOST_GS_BASE'
+/Users/fernando/.noah/releases/0.24.nApHQHxO/abi-029f63.portable032e.dmnojyqx/abi-033e-noah-execution.0vh8zntu/source/include/x86/vmx.h:151:20: note: expanded from macro 'VMCS_FIELD_ENTRIES'
+  151 |   MASK( VMCS_FIELD(VMCS_HOST_GS_BASE) )               \
+      |                    ^
+/Users/fernando/.noah/releases/0.24.nApHQHxO/abi-029f63.portable032e.dmnojyqx/abi-033e-noah-execution.0vh8zntu/source/include/x86/vmx.h:164:3: error: use of undeclared identifier 'VMCS_HOST_TR_BASE'
+/Users/fernando/.noah/releases/0.24.nApHQHxO/abi-029f63.portable032e.dmnojyqx/abi-033e-noah-execution.0vh8zntu/source/include/x86/vmx.h:152:20: note: expanded from macro 'VMCS_FIELD_ENTRIES'
+  152 |   MASK( VMCS_FIELD(VMCS_HOST_TR_BASE) )               \
+      |                    ^
+/Users/fernando/.noah/releases/0.24.nApHQHxO/abi-029f63.portable032e.dmnojyqx/abi-033e-noah-execution.0vh8zntu/source/include/x86/vmx.h:164:3: error: use of undeclared identifier 'VMCS_HOST_GDTR_BASE'
+/Users/fernando/.noah/releases/0.24.nApHQHxO/abi-029f63.portable032e.dmnojyqx/abi-033e-noah-execution.0vh8zntu/source/include/x86/vmx.h:153:20: note: expanded from macro 'VMCS_FIELD_ENTRIES'
+  153 |   MASK( VMCS_FIELD(VMCS_HOST_GDTR_BASE) )             \
+      |                    ^
+/Users/fernando/.noah/releases/0.24.nApHQHxO/abi-029f63.portable032e.dmnojyqx/abi-033e-noah-execution.0vh8zntu/source/include/x86/vmx.h:164:3: error: use of undeclared identifier 'VMCS_HOST_IDTR_BASE'
+/Users/fernando/.noah/releases/0.24.nApHQHxO/abi-029f63.portable032e.dmnojyqx/abi-033e-noah-execution.0vh8zntu/source/include/x86/vmx.h:154:20: note: expanded from macro 'VMCS_FIELD_ENTRIES'
+  154 |   MASK( VMCS_FIELD(VMCS_HOST_IDTR_BASE) )             \
+      |                    ^
+/Users/fernando/.noah/releases/0.24.nApHQHxO/abi-029f63.portable032e.dmnojyqx/abi-033e-noah-execution.0vh8zntu/source/include/x86/vmx.h:164:3: error: use of undeclared identifier 'VMCS_HOST_IA32_SYSENTER_ESP'
+/Users/fernando/.noah/releases/0.24.nApHQHxO/abi-029f63.portable032e.dmnojyqx/abi-033e-noah-execution.0vh8zntu/source/include/x86/vmx.h:155:20: note: expanded from macro 'VMCS_FIELD_ENTRIES'
+  155 |   MASK( VMCS_FIELD(VMCS_HOST_IA32_SYSENTER_ESP) )     \
+      |                    ^
+/Users/fernando/.noah/releases/0.24.nApHQHxO/abi-029f63.portable032e.dmnojyqx/abi-033e-noah-execution.0vh8zntu/source/include/x86/vmx.h:164:3: error: use of undeclared identifier 'VMCS_HOST_IA32_SYSENTER_EIP'
+/Users/fernando/.noah/releases/0.24.nApHQHxO/abi-029f63.portable032e.dmnojyqx/abi-033e-noah-execution.0vh8zntu/source/include/x86/vmx.h:156:20: note: expanded from macro 'VMCS_FIELD_ENTRIES'
+  156 |   MASK( VMCS_FIELD(VMCS_HOST_IA32_SYSENTER_EIP) )     \
+      |                    ^
+/Users/fernando/.noah/releases/0.24.nApHQHxO/abi-029f63.portable032e.dmnojyqx/abi-033e-noah-execution.0vh8zntu/source/include/x86/vmx.h:164:3: error: use of undeclared identifier 'VMCS_HOST_RSP'
+/Users/fernando/.noah/releases/0.24.nApHQHxO/abi-029f63.portable032e.dmnojyqx/abi-033e-noah-execution.0vh8zntu/source/include/x86/vmx.h:157:20: note: expanded from macro 'VMCS_FIELD_ENTRIES'
+  157 |   MASK( VMCS_FIELD(VMCS_HOST_RSP) )                   \
+      |                    ^
+/Users/fernando/.noah/releases/0.24.nApHQHxO/abi-029f63.portable032e.dmnojyqx/abi-033e-noah-execution.0vh8zntu/source/include/x86/vmx.h:164:3: error: use of undeclared identifier 'VMCS_HOST_RIP'
+/Users/fernando/.noah/releases/0.24.nApHQHxO/abi-029f63.portable032e.dmnojyqx/abi-033e-noah-execution.0vh8zntu/source/include/x86/vmx.h:158:20: note: expanded from macro 'VMCS_FIELD_ENTRIES'
+  158 |   MASK( VMCS_FIELD(VMCS_HOST_RIP) )                   \
+      |                    ^
+/Users/fernando/.noah/releases/0.24.nApHQHxO/abi-029f63.portable032e.dmnojyqx/abi-033e-noah-execution.0vh8zntu/source/include/x86/vmx.h:164:3: error: use of undeclared identifier 'VMCS_MAX'
+/Users/fernando/.noah/releases/0.24.nApHQHxO/abi-029f63.portable032e.dmnojyqx/abi-033e-noah-execution.0vh8zntu/source/include/x86/vmx.h:159:14: note: expanded from macro 'VMCS_FIELD_ENTRIES'
+  159 |   VMCS_FIELD(VMCS_MAX)
+      |              ^
+/Users/fernando/.noah/releases/0.24.nApHQHxO/abi-029f63.portable032e.dmnojyqx/abi-033e-noah-execution.0vh8zntu/source/include/x86/vmx.h:180:3: error: use of undeclared identifier 'VMCS_GUEST_ES'
+  180 |   VMCS_FIELD_ENTRIES
+      |   ^
+/Users/fernando/.noah/releases/0.24.nApHQHxO/abi-029f63.portable032e.dmnojyqx/abi-033e-noah-execution.0vh8zntu/source/include/x86/vmx.h:12:14: note: expanded from macro 'VMCS_FIELD_ENTRIES'
+   12 |   VMCS_FIELD(VMCS_GUEST_ES)                           \
+      |              ^
+/Users/fernando/.noah/releases/0.24.nApHQHxO/abi-029f63.portable032e.dmnojyqx/abi-033e-noah-execution.0vh8zntu/source/include/x86/vmx.h:180:3: error: use of undeclared identifier 'VMCS_GUEST_CS'
+/Users/fernando/.noah/releases/0.24.nApHQHxO/abi-029f63.portable032e.dmnojyqx/abi-033e-noah-execution.0vh8zntu/source/include/x86/vmx.h:13:14: note: expanded from macro 'VMCS_FIELD_ENTRIES'
+   13 |   VMCS_FIELD(VMCS_GUEST_CS)                           \
+      |              ^
+/Users/fernando/.noah/releases/0.24.nApHQHxO/abi-029f63.portable032e.dmnojyqx/abi-033e-noah-execution.0vh8zntu/source/include/x86/vmx.h:180:3: error: use of undeclared identifier 'VMCS_GUEST_SS'
+/Users/fernando/.noah/releases/0.24.nApHQHxO/abi-029f63.portable032e.dmnojyqx/abi-033e-noah-execution.0vh8zntu/source/include/x86/vmx.h:14:14: note: expanded from macro 'VMCS_FIELD_ENTRIES'
+   14 |   VMCS_FIELD(VMCS_GUEST_SS)                           \
+      |              ^
+/Users/fernando/.noah/releases/0.24.nApHQHxO/abi-029f63.portable032e.dmnojyqx/abi-033e-noah-execution.0vh8zntu/source/include/x86/vmx.h:180:3: error: use of undeclared identifier 'VMCS_GUEST_DS'
+/Users/fernando/.noah/releases/0.24.nApHQHxO/abi-029f63.portable032e.dmnojyqx/abi-033e-noah-execution.0vh8zntu/source/include/x86/vmx.h:15:14: note: expanded from macro 'VMCS_FIELD_ENTRIES'
+   15 |   VMCS_FIELD(VMCS_GUEST_DS)                           \
+      |              ^
+/Users/fernando/.noah/releases/0.24.nApHQHxO/abi-029f63.portable032e.dmnojyqx/abi-033e-noah-execution.0vh8zntu/source/include/x86/vmx.h:180:3: error: use of undeclared identifier 'VMCS_GUEST_FS'
+/Users/fernando/.noah/releases/0.24.nApHQHxO/abi-029f63.portable032e.dmnojyqx/abi-033e-noah-execution.0vh8zntu/source/include/x86/vmx.h:16:14: note: expanded from macro 'VMCS_FIELD_ENTRIES'
+   16 |   VMCS_FIELD(VMCS_GUEST_FS)                           \
+      |              ^
+/Users/fernando/.noah/releases/0.24.nApHQHxO/abi-029f63.portable032e.dmnojyqx/abi-033e-noah-execution.0vh8zntu/source/include/x86/vmx.h:180:3: error: use of undeclared identifier 'VMCS_GUEST_GS'
+/Users/fernando/.noah/releases/0.24.nApHQHxO/abi-029f63.portable032e.dmnojyqx/abi-033e-noah-execution.0vh8zntu/source/include/x86/vmx.h:17:14: note: expanded from macro 'VMCS_FIELD_ENTRIES'
+   17 |   VMCS_FIELD(VMCS_GUEST_GS)                           \
+      |              ^
+/Users/fernando/.noah/releases/0.24.nApHQHxO/abi-029f63.portable032e.dmnojyqx/abi-033e-noah-execution.0vh8zntu/source/include/x86/vmx.h:180:3: error: use of undeclared identifier 'VMCS_GUEST_LDTR'
+/Users/fernando/.noah/releases/0.24.nApHQHxO/abi-029f63.portable032e.dmnojyqx/abi-033e-noah-execution.0vh8zntu/source/include/x86/vmx.h:18:14: note: expanded from macro 'VMCS_FIELD_ENTRIES'
+   18 |   VMCS_FIELD(VMCS_GUEST_LDTR)                         \
+      |              ^
+/Users/fernando/.noah/releases/0.24.nApHQHxO/abi-029f63.portable032e.dmnojyqx/abi-033e-noah-execution.0vh8zntu/source/include/x86/vmx.h:180:3: error: use of undeclared identifier 'VMCS_GUEST_TR'
+/Users/fernando/.noah/releases/0.24.nApHQHxO/abi-029f63.portable032e.dmnojyqx/abi-033e-noah-execution.0vh8zntu/source/include/x86/vmx.h:19:14: note: expanded from macro 'VMCS_FIELD_ENTRIES'
+   19 |   VMCS_FIELD(VMCS_GUEST_TR)                           \
+      |              ^
+/Users/fernando/.noah/releases/0.24.nApHQHxO/abi-029f63.portable032e.dmnojyqx/abi-033e-noah-execution.0vh8zntu/source/include/x86/vmx.h:180:3: error: use of undeclared identifier 'VMCS_CTRL_TSC_OFFSET'
+/Users/fernando/.noah/releases/0.24.nApHQHxO/abi-029f63.portable032e.dmnojyqx/abi-033e-noah-execution.0vh8zntu/source/include/x86/vmx.h:35:14: note: expanded from macro 'VMCS_FIELD_ENTRIES'
+   35 |   VMCS_FIELD(VMCS_CTRL_TSC_OFFSET)                    \
+      |              ^
+/Users/fernando/.noah/releases/0.24.nApHQHxO/abi-029f63.portable032e.dmnojyqx/abi-033e-noah-execution.0vh8zntu/source/include/x86/vmx.h:180:3: error: use of undeclared identifier 'VMCS_GUEST_IA32_DEBUGCTL'
+/Users/fernando/.noah/releases/0.24.nApHQHxO/abi-029f63.portable032e.dmnojyqx/abi-033e-noah-execution.0vh8zntu/source/include/x86/vmx.h:52:14: note: expanded from macro 'VMCS_FIELD_ENTRIES'
+   52 |   VMCS_FIELD(VMCS_GUEST_IA32_DEBUGCTL)                \
+      |              ^
+/Users/fernando/.noah/releases/0.24.nApHQHxO/abi-029f63.portable032e.dmnojyqx/abi-033e-noah-execution.0vh8zntu/source/include/x86/vmx.h:180:3: error: use of undeclared identifier 'VMCS_GUEST_IA32_EFER'
+/Users/fernando/.noah/releases/0.24.nApHQHxO/abi-029f63.portable032e.dmnojyqx/abi-033e-noah-execution.0vh8zntu/source/include/x86/vmx.h:54:14: note: expanded from macro 'VMCS_FIELD_ENTRIES'
+   54 |   VMCS_FIELD(VMCS_GUEST_IA32_EFER)                    \
+      |              ^
+/Users/fernando/.noah/releases/0.24.nApHQHxO/abi-029f63.portable032e.dmnojyqx/abi-033e-noah-execution.0vh8zntu/source/include/x86/vmx.h:180:3: error: use of undeclared identifier 'VMCS_GUEST_PDPTE0'
+/Users/fernando/.noah/releases/0.24.nApHQHxO/abi-029f63.portable032e.dmnojyqx/abi-033e-noah-execution.0vh8zntu/source/include/x86/vmx.h:56:14: note: expanded from macro 'VMCS_FIELD_ENTRIES'
+   56 |   VMCS_FIELD(VMCS_GUEST_PDPTE0)                       \
+      |              ^
+/Users/fernando/.noah/releases/0.24.nApHQHxO/abi-029f63.portable032e.dmnojyqx/abi-033e-noah-execution.0vh8zntu/source/include/x86/vmx.h:180:3: error: use of undeclared identifier 'VMCS_GUEST_PDPTE1'
+/Users/fernando/.noah/releases/0.24.nApHQHxO/abi-029f63.portable032e.dmnojyqx/abi-033e-noah-execution.0vh8zntu/source/include/x86/vmx.h:57:14: note: expanded from macro 'VMCS_FIELD_ENTRIES'
+   57 |   VMCS_FIELD(VMCS_GUEST_PDPTE1)                       \
+      |              ^
+/Users/fernando/.noah/releases/0.24.nApHQHxO/abi-029f63.portable032e.dmnojyqx/abi-033e-noah-execution.0vh8zntu/source/include/x86/vmx.h:180:3: error: use of undeclared identifier 'VMCS_GUEST_PDPTE2'
+/Users/fernando/.noah/releases/0.24.nApHQHxO/abi-029f63.portable032e.dmnojyqx/abi-033e-noah-execution.0vh8zntu/source/include/x86/vmx.h:58:14: note: expanded from macro 'VMCS_FIELD_ENTRIES'
+   58 |   VMCS_FIELD(VMCS_GUEST_PDPTE2)                       \
+      |              ^
+/Users/fernando/.noah/releases/0.24.nApHQHxO/abi-029f63.portable032e.dmnojyqx/abi-033e-noah-execution.0vh8zntu/source/include/x86/vmx.h:180:3: error: use of undeclared identifier 'VMCS_GUEST_PDPTE3'
+/Users/fernando/.noah/releases/0.24.nApHQHxO/abi-029f63.portable032e.dmnojyqx/abi-033e-noah-execution.0vh8zntu/source/include/x86/vmx.h:59:14: note: expanded from macro 'VMCS_FIELD_ENTRIES'
+   59 |   VMCS_FIELD(VMCS_GUEST_PDPTE3)                       \
+      |              ^
+/Users/fernando/.noah/releases/0.24.nApHQHxO/abi-029f63.portable032e.dmnojyqx/abi-033e-noah-execution.0vh8zntu/source/include/x86/vmx.h:180:3: error: use of undeclared identifier 'VMCS_CTRL_PIN_BASED'
+/Users/fernando/.noah/releases/0.24.nApHQHxO/abi-029f63.portable032e.dmnojyqx/abi-033e-noah-execution.0vh8zntu/source/include/x86/vmx.h:63:14: note: expanded from macro 'VMCS_FIELD_ENTRIES'
+   63 |   VMCS_FIELD(VMCS_CTRL_PIN_BASED)                     \
+      |              ^
+/Users/fernando/.noah/releases/0.24.nApHQHxO/abi-029f63.portable032e.dmnojyqx/abi-033e-noah-execution.0vh8zntu/source/include/x86/vmx.h:180:3: error: use of undeclared identifier 'VMCS_CTRL_CPU_BASED'
+/Users/fernando/.noah/releases/0.24.nApHQHxO/abi-029f63.portable032e.dmnojyqx/abi-033e-noah-execution.0vh8zntu/source/include/x86/vmx.h:64:14: note: expanded from macro 'VMCS_FIELD_ENTRIES'
+   64 |   VMCS_FIELD(VMCS_CTRL_CPU_BASED)                     \
+      |              ^
+/Users/fernando/.noah/releases/0.24.nApHQHxO/abi-029f63.portable032e.dmnojyqx/abi-033e-noah-execution.0vh8zntu/source/include/x86/vmx.h:180:3: error: use of undeclared identifier 'VMCS_CTRL_EXC_BITMAP'
+/Users/fernando/.noah/releases/0.24.nApHQHxO/abi-029f63.portable032e.dmnojyqx/abi-033e-noah-execution.0vh8zntu/source/include/x86/vmx.h:65:14: note: expanded from macro 'VMCS_FIELD_ENTRIES'
+   65 |   VMCS_FIELD(VMCS_CTRL_EXC_BITMAP)                    \
+      |              ^
+/Users/fernando/.noah/releases/0.24.nApHQHxO/abi-029f63.portable032e.dmnojyqx/abi-033e-noah-execution.0vh8zntu/source/include/x86/vmx.h:180:3: error: use of undeclared identifier 'VMCS_CTRL_PF_ERROR_MASK'
+/Users/fernando/.noah/releases/0.24.nApHQHxO/abi-029f63.portable032e.dmnojyqx/abi-033e-noah-execution.0vh8zntu/source/include/x86/vmx.h:66:14: note: expanded from macro 'VMCS_FIELD_ENTRIES'
+   66 |   VMCS_FIELD(VMCS_CTRL_PF_ERROR_MASK)                 \
+      |              ^
+/Users/fernando/.noah/releases/0.24.nApHQHxO/abi-029f63.portable032e.dmnojyqx/abi-033e-noah-execution.0vh8zntu/source/include/x86/vmx.h:180:3: error: use of undeclared identifier 'VMCS_CTRL_PF_ERROR_MATCH'
+/Users/fernando/.noah/releases/0.24.nApHQHxO/abi-029f63.portable032e.dmnojyqx/abi-033e-noah-execution.0vh8zntu/source/include/x86/vmx.h:67:14: note: expanded from macro 'VMCS_FIELD_ENTRIES'
+   67 |   VMCS_FIELD(VMCS_CTRL_PF_ERROR_MATCH)                \
+      |              ^
+/Users/fernando/.noah/releases/0.24.nApHQHxO/abi-029f63.portable032e.dmnojyqx/abi-033e-noah-execution.0vh8zntu/source/include/x86/vmx.h:180:3: error: use of undeclared identifier 'VMCS_CTRL_CR3_COUNT'
+/Users/fernando/.noah/releases/0.24.nApHQHxO/abi-029f63.portable032e.dmnojyqx/abi-033e-noah-execution.0vh8zntu/source/include/x86/vmx.h:68:14: note: expanded from macro 'VMCS_FIELD_ENTRIES'
+   68 |   VMCS_FIELD(VMCS_CTRL_CR3_COUNT)                     \
+      |              ^
+/Users/fernando/.noah/releases/0.24.nApHQHxO/abi-029f63.portable032e.dmnojyqx/abi-033e-noah-execution.0vh8zntu/source/include/x86/vmx.h:180:3: error: use of undeclared identifier 'VMCS_CTRL_VMEXIT_CONTROLS'
+/Users/fernando/.noah/releases/0.24.nApHQHxO/abi-029f63.portable032e.dmnojyqx/abi-033e-noah-execution.0vh8zntu/source/include/x86/vmx.h:69:14: note: expanded from macro 'VMCS_FIELD_ENTRIES'
+   69 |   VMCS_FIELD(VMCS_CTRL_VMEXIT_CONTROLS)               \
+      |              ^
+/Users/fernando/.noah/releases/0.24.nApHQHxO/abi-029f63.portable032e.dmnojyqx/abi-033e-noah-execution.0vh8zntu/source/include/x86/vmx.h:180:3: error: use of undeclared identifier 'VMCS_CTRL_VMENTRY_CONTROLS'
+/Users/fernando/.noah/releases/0.24.nApHQHxO/abi-029f63.portable032e.dmnojyqx/abi-033e-noah-execution.0vh8zntu/source/include/x86/vmx.h:72:14: note: expanded from macro 'VMCS_FIELD_ENTRIES'
+   72 |   VMCS_FIELD(VMCS_CTRL_VMENTRY_CONTROLS)              \
+      |              ^
+/Users/fernando/.noah/releases/0.24.nApHQHxO/abi-029f63.portable032e.dmnojyqx/abi-033e-noah-execution.0vh8zntu/source/include/x86/vmx.h:180:3: error: use of undeclared identifier 'VMCS_CTRL_VMENTRY_IRQ_INFO'
+/Users/fernando/.noah/releases/0.24.nApHQHxO/abi-029f63.portable032e.dmnojyqx/abi-033e-noah-execution.0vh8zntu/source/include/x86/vmx.h:74:14: note: expanded from macro 'VMCS_FIELD_ENTRIES'
+   74 |   VMCS_FIELD(VMCS_CTRL_VMENTRY_IRQ_INFO)              \
+      |              ^
+/Users/fernando/.noah/releases/0.24.nApHQHxO/abi-029f63.portable032e.dmnojyqx/abi-033e-noah-execution.0vh8zntu/source/include/x86/vmx.h:180:3: error: use of undeclared identifier 'VMCS_CTRL_VMENTRY_EXC_ERROR'
+/Users/fernando/.noah/releases/0.24.nApHQHxO/abi-029f63.portable032e.dmnojyqx/abi-033e-noah-execution.0vh8zntu/source/include/x86/vmx.h:75:14: note: expanded from macro 'VMCS_FIELD_ENTRIES'
+   75 |   VMCS_FIELD(VMCS_CTRL_VMENTRY_EXC_ERROR)             \
+      |              ^
+/Users/fernando/.noah/releases/0.24.nApHQHxO/abi-029f63.portable032e.dmnojyqx/abi-033e-noah-execution.0vh8zntu/source/include/x86/vmx.h:180:3: error: use of undeclared identifier 'VMCS_CTRL_VMENTRY_INSTR_LEN'
+/Users/fernando/.noah/releases/0.24.nApHQHxO/abi-029f63.portable032e.dmnojyqx/abi-033e-noah-execution.0vh8zntu/source/include/x86/vmx.h:76:14: note: expanded from macro 'VMCS_FIELD_ENTRIES'
+   76 |   VMCS_FIELD(VMCS_CTRL_VMENTRY_INSTR_LEN)             \
+      |              ^
+/Users/fernando/.noah/releases/0.24.nApHQHxO/abi-029f63.portable032e.dmnojyqx/abi-033e-noah-execution.0vh8zntu/source/include/x86/vmx.h:180:3: error: use of undeclared identifier 'VMCS_CTRL_TPR_THRESHOLD'
+/Users/fernando/.noah/releases/0.24.nApHQHxO/abi-029f63.portable032e.dmnojyqx/abi-033e-noah-execution.0vh8zntu/source/include/x86/vmx.h:77:14: note: expanded from macro 'VMCS_FIELD_ENTRIES'
+   77 |   VMCS_FIELD(VMCS_CTRL_TPR_THRESHOLD)                 \
+      |              ^
+/Users/fernando/.noah/releases/0.24.nApHQHxO/abi-029f63.portable032e.dmnojyqx/abi-033e-noah-execution.0vh8zntu/source/include/x86/vmx.h:180:3: error: use of undeclared identifier 'VMCS_CTRL_CPU_BASED2'
+/Users/fernando/.noah/releases/0.24.nApHQHxO/abi-029f63.portable032e.dmnojyqx/abi-033e-noah-execution.0vh8zntu/source/include/x86/vmx.h:78:14: note: expanded from macro 'VMCS_FIELD_ENTRIES'
+   78 |   VMCS_FIELD(VMCS_CTRL_CPU_BASED2)                    \
+      |              ^
+/Users/fernando/.noah/releases/0.24.nApHQHxO/abi-029f63.portable032e.dmnojyqx/abi-033e-noah-execution.0vh8zntu/source/include/x86/vmx.h:180:3: error: use of undeclared identifier 'VMCS_CTRL_PLE_GAP'
+/Users/fernando/.noah/releases/0.24.nApHQHxO/abi-029f63.portable032e.dmnojyqx/abi-033e-noah-execution.0vh8zntu/source/include/x86/vmx.h:79:14: note: expanded from macro 'VMCS_FIELD_ENTRIES'
+   79 |   VMCS_FIELD(VMCS_CTRL_PLE_GAP)                       \
+      |              ^
+/Users/fernando/.noah/releases/0.24.nApHQHxO/abi-029f63.portable032e.dmnojyqx/abi-033e-noah-execution.0vh8zntu/source/include/x86/vmx.h:180:3: error: use of undeclared identifier 'VMCS_CTRL_PLE_WINDOW'
+/Users/fernando/.noah/releases/0.24.nApHQHxO/abi-029f63.portable032e.dmnojyqx/abi-033e-noah-execution.0vh8zntu/source/include/x86/vmx.h:80:14: note: expanded from macro 'VMCS_FIELD_ENTRIES'
+   80 |   VMCS_FIELD(VMCS_CTRL_PLE_WINDOW)                    \
+      |              ^
+/Users/fernando/.noah/releases/0.24.nApHQHxO/abi-029f63.portable032e.dmnojyqx/abi-033e-noah-execution.0vh8zntu/source/include/x86/vmx.h:180:3: error: use of undeclared identifier 'VMCS_GUEST_ES_LIMIT'
+/Users/fernando/.noah/releases/0.24.nApHQHxO/abi-029f63.portable032e.dmnojyqx/abi-033e-noah-execution.0vh8zntu/source/include/x86/vmx.h:89:14: note: expanded from macro 'VMCS_FIELD_ENTRIES'
+   89 |   VMCS_FIELD(VMCS_GUEST_ES_LIMIT)                     \
+      |              ^
+/Users/fernando/.noah/releases/0.24.nApHQHxO/abi-029f63.portable032e.dmnojyqx/abi-033e-noah-execution.0vh8zntu/source/include/x86/vmx.h:180:3: error: use of undeclared identifier 'VMCS_GUEST_CS_LIMIT'
+/Users/fernando/.noah/releases/0.24.nApHQHxO/abi-029f63.portable032e.dmnojyqx/abi-033e-noah-execution.0vh8zntu/source/include/x86/vmx.h:90:14: note: expanded from macro 'VMCS_FIELD_ENTRIES'
+   90 |   VMCS_FIELD(VMCS_GUEST_CS_LIMIT)                     \
+      |              ^
+/Users/fernando/.noah/releases/0.24.nApHQHxO/abi-029f63.portable032e.dmnojyqx/abi-033e-noah-execution.0vh8zntu/source/include/x86/vmx.h:180:3: error: use of undeclared identifier 'VMCS_GUEST_SS_LIMIT'
+/Users/fernando/.noah/releases/0.24.nApHQHxO/abi-029f63.portable032e.dmnojyqx/abi-033e-noah-execution.0vh8zntu/source/include/x86/vmx.h:91:14: note: expanded from macro 'VMCS_FIELD_ENTRIES'
+   91 |   VMCS_FIELD(VMCS_GUEST_SS_LIMIT)                     \
+      |              ^
+/Users/fernando/.noah/releases/0.24.nApHQHxO/abi-029f63.portable032e.dmnojyqx/abi-033e-noah-execution.0vh8zntu/source/include/x86/vmx.h:180:3: error: use of undeclared identifier 'VMCS_GUEST_DS_LIMIT'
+/Users/fernando/.noah/releases/0.24.nApHQHxO/abi-029f63.portable032e.dmnojyqx/abi-033e-noah-execution.0vh8zntu/source/include/x86/vmx.h:92:14: note: expanded from macro 'VMCS_FIELD_ENTRIES'
+   92 |   VMCS_FIELD(VMCS_GUEST_DS_LIMIT)                     \
+      |              ^
+/Users/fernando/.noah/releases/0.24.nApHQHxO/abi-029f63.portable032e.dmnojyqx/abi-033e-noah-execution.0vh8zntu/source/include/x86/vmx.h:180:3: error: use of undeclared identifier 'VMCS_GUEST_FS_LIMIT'
+/Users/fernando/.noah/releases/0.24.nApHQHxO/abi-029f63.portable032e.dmnojyqx/abi-033e-noah-execution.0vh8zntu/source/include/x86/vmx.h:93:14: note: expanded from macro 'VMCS_FIELD_ENTRIES'
+   93 |   VMCS_FIELD(VMCS_GUEST_FS_LIMIT)                     \
+      |              ^
+/Users/fernando/.noah/releases/0.24.nApHQHxO/abi-029f63.portable032e.dmnojyqx/abi-033e-noah-execution.0vh8zntu/source/include/x86/vmx.h:180:3: error: use of undeclared identifier 'VMCS_GUEST_GS_LIMIT'
+/Users/fernando/.noah/releases/0.24.nApHQHxO/abi-029f63.portable032e.dmnojyqx/abi-033e-noah-execution.0vh8zntu/source/include/x86/vmx.h:94:14: note: expanded from macro 'VMCS_FIELD_ENTRIES'
+   94 |   VMCS_FIELD(VMCS_GUEST_GS_LIMIT)                     \
+      |              ^
+/Users/fernando/.noah/releases/0.24.nApHQHxO/abi-029f63.portable032e.dmnojyqx/abi-033e-noah-execution.0vh8zntu/source/include/x86/vmx.h:180:3: error: use of undeclared identifier 'VMCS_GUEST_LDTR_LIMIT'
+/Users/fernando/.noah/releases/0.24.nApHQHxO/abi-029f63.portable032e.dmnojyqx/abi-033e-noah-execution.0vh8zntu/source/include/x86/vmx.h:95:14: note: expanded from macro 'VMCS_FIELD_ENTRIES'
+   95 |   VMCS_FIELD(VMCS_GUEST_LDTR_LIMIT)                   \
+      |              ^
+/Users/fernando/.noah/releases/0.24.nApHQHxO/abi-029f63.portable032e.dmnojyqx/abi-033e-noah-execution.0vh8zntu/source/include/x86/vmx.h:180:3: error: use of undeclared identifier 'VMCS_GUEST_TR_LIMIT'
+/Users/fernando/.noah/releases/0.24.nApHQHxO/abi-029f63.portable032e.dmnojyqx/abi-033e-noah-execution.0vh8zntu/source/include/x86/vmx.h:96:14: note: expanded from macro 'VMCS_FIELD_ENTRIES'
+   96 |   VMCS_FIELD(VMCS_GUEST_TR_LIMIT)                     \
+      |              ^
+/Users/fernando/.noah/releases/0.24.nApHQHxO/abi-029f63.portable032e.dmnojyqx/abi-033e-noah-execution.0vh8zntu/source/include/x86/vmx.h:180:3: error: use of undeclared identifier 'VMCS_GUEST_GDTR_LIMIT'
+/Users/fernando/.noah/releases/0.24.nApHQHxO/abi-029f63.portable032e.dmnojyqx/abi-033e-noah-execution.0vh8zntu/source/include/x86/vmx.h:97:14: note: expanded from macro 'VMCS_FIELD_ENTRIES'
+   97 |   VMCS_FIELD(VMCS_GUEST_GDTR_LIMIT)                   \
+      |              ^
+/Users/fernando/.noah/releases/0.24.nApHQHxO/abi-029f63.portable032e.dmnojyqx/abi-033e-noah-execution.0vh8zntu/source/include/x86/vmx.h:180:3: error: use of undeclared identifier 'VMCS_GUEST_IDTR_LIMIT'
+/Users/fernando/.noah/releases/0.24.nApHQHxO/abi-029f63.portable032e.dmnojyqx/abi-033e-noah-execution.0vh8zntu/source/include/x86/vmx.h:98:14: note: expanded from macro 'VMCS_FIELD_ENTRIES'
+   98 |   VMCS_FIELD(VMCS_GUEST_IDTR_LIMIT)                   \
+      |              ^
+/Users/fernando/.noah/releases/0.24.nApHQHxO/abi-029f63.portable032e.dmnojyqx/abi-033e-noah-execution.0vh8zntu/source/include/x86/vmx.h:180:3: error: use of undeclared identifier 'VMCS_GUEST_ES_AR'
+/Users/fernando/.noah/releases/0.24.nApHQHxO/abi-029f63.portable032e.dmnojyqx/abi-033e-noah-execution.0vh8zntu/source/include/x86/vmx.h:99:14: note: expanded from macro 'VMCS_FIELD_ENTRIES'
+   99 |   VMCS_FIELD(VMCS_GUEST_ES_AR)                        \
+      |              ^
+/Users/fernando/.noah/releases/0.24.nApHQHxO/abi-029f63.portable032e.dmnojyqx/abi-033e-noah-execution.0vh8zntu/source/include/x86/vmx.h:180:3: error: use of undeclared identifier 'VMCS_GUEST_CS_AR'
+/Users/fernando/.noah/releases/0.24.nApHQHxO/abi-029f63.portable032e.dmnojyqx/abi-033e-noah-execution.0vh8zntu/source/include/x86/vmx.h:100:14: note: expanded from macro 'VMCS_FIELD_ENTRIES'
+  100 |   VMCS_FIELD(VMCS_GUEST_CS_AR)                        \
+      |              ^
+/Users/fernando/.noah/releases/0.24.nApHQHxO/abi-029f63.portable032e.dmnojyqx/abi-033e-noah-execution.0vh8zntu/source/include/x86/vmx.h:180:3: error: use of undeclared identifier 'VMCS_GUEST_SS_AR'
+/Users/fernando/.noah/releases/0.24.nApHQHxO/abi-029f63.portable032e.dmnojyqx/abi-033e-noah-execution.0vh8zntu/source/include/x86/vmx.h:101:14: note: expanded from macro 'VMCS_FIELD_ENTRIES'
+  101 |   VMCS_FIELD(VMCS_GUEST_SS_AR)                        \
+      |              ^
+/Users/fernando/.noah/releases/0.24.nApHQHxO/abi-029f63.portable032e.dmnojyqx/abi-033e-noah-execution.0vh8zntu/source/include/x86/vmx.h:180:3: error: use of undeclared identifier 'VMCS_GUEST_DS_AR'
+/Users/fernando/.noah/releases/0.24.nApHQHxO/abi-029f63.portable032e.dmnojyqx/abi-033e-noah-execution.0vh8zntu/source/include/x86/vmx.h:102:14: note: expanded from macro 'VMCS_FIELD_ENTRIES'
+  102 |   VMCS_FIELD(VMCS_GUEST_DS_AR)                        \
+      |              ^
+/Users/fernando/.noah/releases/0.24.nApHQHxO/abi-029f63.portable032e.dmnojyqx/abi-033e-noah-execution.0vh8zntu/source/include/x86/vmx.h:180:3: error: use of undeclared identifier 'VMCS_GUEST_FS_AR'
+/Users/fernando/.noah/releases/0.24.nApHQHxO/abi-029f63.portable032e.dmnojyqx/abi-033e-noah-execution.0vh8zntu/source/include/x86/vmx.h:103:14: note: expanded from macro 'VMCS_FIELD_ENTRIES'
+  103 |   VMCS_FIELD(VMCS_GUEST_FS_AR)                        \
+      |              ^
+/Users/fernando/.noah/releases/0.24.nApHQHxO/abi-029f63.portable032e.dmnojyqx/abi-033e-noah-execution.0vh8zntu/source/include/x86/vmx.h:180:3: error: use of undeclared identifier 'VMCS_GUEST_GS_AR'
+/Users/fernando/.noah/releases/0.24.nApHQHxO/abi-029f63.portable032e.dmnojyqx/abi-033e-noah-execution.0vh8zntu/source/include/x86/vmx.h:104:14: note: expanded from macro 'VMCS_FIELD_ENTRIES'
+  104 |   VMCS_FIELD(VMCS_GUEST_GS_AR)                        \
+      |              ^
+/Users/fernando/.noah/releases/0.24.nApHQHxO/abi-029f63.portable032e.dmnojyqx/abi-033e-noah-execution.0vh8zntu/source/include/x86/vmx.h:180:3: error: use of undeclared identifier 'VMCS_GUEST_LDTR_AR'
+/Users/fernando/.noah/releases/0.24.nApHQHxO/abi-029f63.portable032e.dmnojyqx/abi-033e-noah-execution.0vh8zntu/source/include/x86/vmx.h:105:14: note: expanded from macro 'VMCS_FIELD_ENTRIES'
+  105 |   VMCS_FIELD(VMCS_GUEST_LDTR_AR)                      \
+      |              ^
+/Users/fernando/.noah/releases/0.24.nApHQHxO/abi-029f63.portable032e.dmnojyqx/abi-033e-noah-execution.0vh8zntu/source/include/x86/vmx.h:180:3: error: use of undeclared identifier 'VMCS_GUEST_TR_AR'
+/Users/fernando/.noah/releases/0.24.nApHQHxO/abi-029f63.portable032e.dmnojyqx/abi-033e-noah-execution.0vh8zntu/source/include/x86/vmx.h:106:14: note: expanded from macro 'VMCS_FIELD_ENTRIES'
+  106 |   VMCS_FIELD(VMCS_GUEST_TR_AR)                        \
+      |              ^
+/Users/fernando/.noah/releases/0.24.nApHQHxO/abi-029f63.portable032e.dmnojyqx/abi-033e-noah-execution.0vh8zntu/source/include/x86/vmx.h:180:3: error: use of undeclared identifier 'VMCS_GUEST_IGNORE_IRQ'
+/Users/fernando/.noah/releases/0.24.nApHQHxO/abi-029f63.portable032e.dmnojyqx/abi-033e-noah-execution.0vh8zntu/source/include/x86/vmx.h:107:14: note: expanded from macro 'VMCS_FIELD_ENTRIES'
+  107 |   VMCS_FIELD(VMCS_GUEST_IGNORE_IRQ)                   \
+      |              ^
+/Users/fernando/.noah/releases/0.24.nApHQHxO/abi-029f63.portable032e.dmnojyqx/abi-033e-noah-execution.0vh8zntu/source/include/x86/vmx.h:180:3: error: use of undeclared identifier 'VMCS_GUEST_ACTIVITY_STATE'
+/Users/fernando/.noah/releases/0.24.nApHQHxO/abi-029f63.portable032e.dmnojyqx/abi-033e-noah-execution.0vh8zntu/source/include/x86/vmx.h:108:14: note: expanded from macro 'VMCS_FIELD_ENTRIES'
+  108 |   VMCS_FIELD(VMCS_GUEST_ACTIVITY_STATE)               \
+      |              ^
+/Users/fernando/.noah/releases/0.24.nApHQHxO/abi-029f63.portable032e.dmnojyqx/abi-033e-noah-execution.0vh8zntu/source/include/x86/vmx.h:180:3: error: use of undeclared identifier 'VMCS_GUEST_IA32_SYSENTER_CS'
+/Users/fernando/.noah/releases/0.24.nApHQHxO/abi-029f63.portable032e.dmnojyqx/abi-033e-noah-execution.0vh8zntu/source/include/x86/vmx.h:110:14: note: expanded from macro 'VMCS_FIELD_ENTRIES'
+  110 |   VMCS_FIELD(VMCS_GUEST_IA32_SYSENTER_CS)             \
+      |              ^
+/Users/fernando/.noah/releases/0.24.nApHQHxO/abi-029f63.portable032e.dmnojyqx/abi-033e-noah-execution.0vh8zntu/source/include/x86/vmx.h:180:3: error: use of undeclared identifier 'VMCS_GUEST_VMX_TIMER_VALUE'
+/Users/fernando/.noah/releases/0.24.nApHQHxO/abi-029f63.portable032e.dmnojyqx/abi-033e-noah-execution.0vh8zntu/source/include/x86/vmx.h:111:14: note: expanded from macro 'VMCS_FIELD_ENTRIES'
+  111 |   VMCS_FIELD(VMCS_GUEST_VMX_TIMER_VALUE)              \
+      |              ^
+/Users/fernando/.noah/releases/0.24.nApHQHxO/abi-029f63.portable032e.dmnojyqx/abi-033e-noah-execution.0vh8zntu/source/include/x86/vmx.h:180:3: error: use of undeclared identifier 'VMCS_CTRL_CR0_MASK'
+/Users/fernando/.noah/releases/0.24.nApHQHxO/abi-029f63.portable032e.dmnojyqx/abi-033e-noah-execution.0vh8zntu/source/include/x86/vmx.h:113:14: note: expanded from macro 'VMCS_FIELD_ENTRIES'
+  113 |   VMCS_FIELD(VMCS_CTRL_CR0_MASK)                      \
+      |              ^
+/Users/fernando/.noah/releases/0.24.nApHQHxO/abi-029f63.portable032e.dmnojyqx/abi-033e-noah-execution.0vh8zntu/source/include/x86/vmx.h:180:3: error: use of undeclared identifier 'VMCS_CTRL_CR4_MASK'
+/Users/fernando/.noah/releases/0.24.nApHQHxO/abi-029f63.portable032e.dmnojyqx/abi-033e-noah-execution.0vh8zntu/source/include/x86/vmx.h:114:14: note: expanded from macro 'VMCS_FIELD_ENTRIES'
+  114 |   VMCS_FIELD(VMCS_CTRL_CR4_MASK)                      \
+      |              ^
+/Users/fernando/.noah/releases/0.24.nApHQHxO/abi-029f63.portable032e.dmnojyqx/abi-033e-noah-execution.0vh8zntu/source/include/x86/vmx.h:180:3: error: use of undeclared identifier 'VMCS_CTRL_CR0_SHADOW'
+/Users/fernando/.noah/releases/0.24.nApHQHxO/abi-029f63.portable032e.dmnojyqx/abi-033e-noah-execution.0vh8zntu/source/include/x86/vmx.h:115:14: note: expanded from macro 'VMCS_FIELD_ENTRIES'
+  115 |   VMCS_FIELD(VMCS_CTRL_CR0_SHADOW)                    \
+      |              ^
+/Users/fernando/.noah/releases/0.24.nApHQHxO/abi-029f63.portable032e.dmnojyqx/abi-033e-noah-execution.0vh8zntu/source/include/x86/vmx.h:180:3: error: use of undeclared identifier 'VMCS_CTRL_CR4_SHADOW'
+/Users/fernando/.noah/releases/0.24.nApHQHxO/abi-029f63.portable032e.dmnojyqx/abi-033e-noah-execution.0vh8zntu/source/include/x86/vmx.h:116:14: note: expanded from macro 'VMCS_FIELD_ENTRIES'
+  116 |   VMCS_FIELD(VMCS_CTRL_CR4_SHADOW)                    \
+      |              ^
+/Users/fernando/.noah/releases/0.24.nApHQHxO/abi-029f63.portable032e.dmnojyqx/abi-033e-noah-execution.0vh8zntu/source/include/x86/vmx.h:180:3: error: use of undeclared identifier 'VMCS_CTRL_CR3_VALUE0'
+/Users/fernando/.noah/releases/0.24.nApHQHxO/abi-029f63.portable032e.dmnojyqx/abi-033e-noah-execution.0vh8zntu/source/include/x86/vmx.h:117:14: note: expanded from macro 'VMCS_FIELD_ENTRIES'
+  117 |   VMCS_FIELD(VMCS_CTRL_CR3_VALUE0)                    \
+      |              ^
+/Users/fernando/.noah/releases/0.24.nApHQHxO/abi-029f63.portable032e.dmnojyqx/abi-033e-noah-execution.0vh8zntu/source/include/x86/vmx.h:180:3: error: use of undeclared identifier 'VMCS_CTRL_CR3_VALUE1'
+/Users/fernando/.noah/releases/0.24.nApHQHxO/abi-029f63.portable032e.dmnojyqx/abi-033e-noah-execution.0vh8zntu/source/include/x86/vmx.h:118:14: note: expanded from macro 'VMCS_FIELD_ENTRIES'
+  118 |   VMCS_FIELD(VMCS_CTRL_CR3_VALUE1)                    \
+      |              ^
+/Users/fernando/.noah/releases/0.24.nApHQHxO/abi-029f63.portable032e.dmnojyqx/abi-033e-noah-execution.0vh8zntu/source/include/x86/vmx.h:180:3: error: use of undeclared identifier 'VMCS_CTRL_CR3_VALUE2'
+/Users/fernando/.noah/releases/0.24.nApHQHxO/abi-029f63.portable032e.dmnojyqx/abi-033e-noah-execution.0vh8zntu/source/include/x86/vmx.h:119:14: note: expanded from macro 'VMCS_FIELD_ENTRIES'
+  119 |   VMCS_FIELD(VMCS_CTRL_CR3_VALUE2)                    \
+      |              ^
+/Users/fernando/.noah/releases/0.24.nApHQHxO/abi-029f63.portable032e.dmnojyqx/abi-033e-noah-execution.0vh8zntu/source/include/x86/vmx.h:180:3: error: use of undeclared identifier 'VMCS_CTRL_CR3_VALUE3'
+/Users/fernando/.noah/releases/0.24.nApHQHxO/abi-029f63.portable032e.dmnojyqx/abi-033e-noah-execution.0vh8zntu/source/include/x86/vmx.h:120:14: note: expanded from macro 'VMCS_FIELD_ENTRIES'
+  120 |   VMCS_FIELD(VMCS_CTRL_CR3_VALUE3)                    \
+      |              ^
+/Users/fernando/.noah/releases/0.24.nApHQHxO/abi-029f63.portable032e.dmnojyqx/abi-033e-noah-execution.0vh8zntu/source/include/x86/vmx.h:180:3: error: use of undeclared identifier 'VMCS_GUEST_CR0'
+/Users/fernando/.noah/releases/0.24.nApHQHxO/abi-029f63.portable032e.dmnojyqx/abi-033e-noah-execution.0vh8zntu/source/include/x86/vmx.h:127:14: note: expanded from macro 'VMCS_FIELD_ENTRIES'
+  127 |   VMCS_FIELD(VMCS_GUEST_CR0)                          \
+      |              ^
+/Users/fernando/.noah/releases/0.24.nApHQHxO/abi-029f63.portable032e.dmnojyqx/abi-033e-noah-execution.0vh8zntu/source/include/x86/vmx.h:180:3: error: use of undeclared identifier 'VMCS_GUEST_CR3'
+/Users/fernando/.noah/releases/0.24.nApHQHxO/abi-029f63.portable032e.dmnojyqx/abi-033e-noah-execution.0vh8zntu/source/include/x86/vmx.h:128:14: note: expanded from macro 'VMCS_FIELD_ENTRIES'
+  128 |   VMCS_FIELD(VMCS_GUEST_CR3)                          \
+      |              ^
+/Users/fernando/.noah/releases/0.24.nApHQHxO/abi-029f63.portable032e.dmnojyqx/abi-033e-noah-execution.0vh8zntu/source/include/x86/vmx.h:180:3: error: use of undeclared identifier 'VMCS_GUEST_CR4'
+/Users/fernando/.noah/releases/0.24.nApHQHxO/abi-029f63.portable032e.dmnojyqx/abi-033e-noah-execution.0vh8zntu/source/include/x86/vmx.h:129:14: note: expanded from macro 'VMCS_FIELD_ENTRIES'
+  129 |   VMCS_FIELD(VMCS_GUEST_CR4)                          \
+      |              ^
+/Users/fernando/.noah/releases/0.24.nApHQHxO/abi-029f63.portable032e.dmnojyqx/abi-033e-noah-execution.0vh8zntu/source/include/x86/vmx.h:180:3: error: use of undeclared identifier 'VMCS_GUEST_ES_BASE'
+/Users/fernando/.noah/releases/0.24.nApHQHxO/abi-029f63.portable032e.dmnojyqx/abi-033e-noah-execution.0vh8zntu/source/include/x86/vmx.h:130:14: note: expanded from macro 'VMCS_FIELD_ENTRIES'
+  130 |   VMCS_FIELD(VMCS_GUEST_ES_BASE)                      \
+      |              ^
+/Users/fernando/.noah/releases/0.24.nApHQHxO/abi-029f63.portable032e.dmnojyqx/abi-033e-noah-execution.0vh8zntu/source/include/x86/vmx.h:180:3: error: use of undeclared identifier 'VMCS_GUEST_CS_BASE'
+/Users/fernando/.noah/releases/0.24.nApHQHxO/abi-029f63.portable032e.dmnojyqx/abi-033e-noah-execution.0vh8zntu/source/include/x86/vmx.h:131:14: note: expanded from macro 'VMCS_FIELD_ENTRIES'
+  131 |   VMCS_FIELD(VMCS_GUEST_CS_BASE)                      \
+      |              ^
+/Users/fernando/.noah/releases/0.24.nApHQHxO/abi-029f63.portable032e.dmnojyqx/abi-033e-noah-execution.0vh8zntu/source/include/x86/vmx.h:180:3: error: use of undeclared identifier 'VMCS_GUEST_SS_BASE'
+/Users/fernando/.noah/releases/0.24.nApHQHxO/abi-029f63.portable032e.dmnojyqx/abi-033e-noah-execution.0vh8zntu/source/include/x86/vmx.h:132:14: note: expanded from macro 'VMCS_FIELD_ENTRIES'
+  132 |   VMCS_FIELD(VMCS_GUEST_SS_BASE)                      \
+      |              ^
+/Users/fernando/.noah/releases/0.24.nApHQHxO/abi-029f63.portable032e.dmnojyqx/abi-033e-noah-execution.0vh8zntu/source/include/x86/vmx.h:180:3: error: use of undeclared identifier 'VMCS_GUEST_DS_BASE'
+/Users/fernando/.noah/releases/0.24.nApHQHxO/abi-029f63.portable032e.dmnojyqx/abi-033e-noah-execution.0vh8zntu/source/include/x86/vmx.h:133:14: note: expanded from macro 'VMCS_FIELD_ENTRIES'
+  133 |   VMCS_FIELD(VMCS_GUEST_DS_BASE)                      \
+      |              ^
+/Users/fernando/.noah/releases/0.24.nApHQHxO/abi-029f63.portable032e.dmnojyqx/abi-033e-noah-execution.0vh8zntu/source/include/x86/vmx.h:180:3: error: use of undeclared identifier 'VMCS_GUEST_FS_BASE'
+/Users/fernando/.noah/releases/0.24.nApHQHxO/abi-029f63.portable032e.dmnojyqx/abi-033e-noah-execution.0vh8zntu/source/include/x86/vmx.h:134:14: note: expanded from macro 'VMCS_FIELD_ENTRIES'
+  134 |   VMCS_FIELD(VMCS_GUEST_FS_BASE)                      \
+      |              ^
+/Users/fernando/.noah/releases/0.24.nApHQHxO/abi-029f63.portable032e.dmnojyqx/abi-033e-noah-execution.0vh8zntu/source/include/x86/vmx.h:180:3: error: use of undeclared identifier 'VMCS_GUEST_GS_BASE'
+/Users/fernando/.noah/releases/0.24.nApHQHxO/abi-029f63.portable032e.dmnojyqx/abi-033e-noah-execution.0vh8zntu/source/include/x86/vmx.h:135:14: note: expanded from macro 'VMCS_FIELD_ENTRIES'
+  135 |   VMCS_FIELD(VMCS_GUEST_GS_BASE)                      \
+      |              ^
+/Users/fernando/.noah/releases/0.24.nApHQHxO/abi-029f63.portable032e.dmnojyqx/abi-033e-noah-execution.0vh8zntu/source/include/x86/vmx.h:180:3: error: use of undeclared identifier 'VMCS_GUEST_LDTR_BASE'
+/Users/fernando/.noah/releases/0.24.nApHQHxO/abi-029f63.portable032e.dmnojyqx/abi-033e-noah-execution.0vh8zntu/source/include/x86/vmx.h:136:14: note: expanded from macro 'VMCS_FIELD_ENTRIES'
+  136 |   VMCS_FIELD(VMCS_GUEST_LDTR_BASE)                    \
+      |              ^
+/Users/fernando/.noah/releases/0.24.nApHQHxO/abi-029f63.portable032e.dmnojyqx/abi-033e-noah-execution.0vh8zntu/source/include/x86/vmx.h:180:3: error: use of undeclared identifier 'VMCS_GUEST_TR_BASE'
+/Users/fernando/.noah/releases/0.24.nApHQHxO/abi-029f63.portable032e.dmnojyqx/abi-033e-noah-execution.0vh8zntu/source/include/x86/vmx.h:137:14: note: expanded from macro 'VMCS_FIELD_ENTRIES'
+  137 |   VMCS_FIELD(VMCS_GUEST_TR_BASE)                      \
+      |              ^
+/Users/fernando/.noah/releases/0.24.nApHQHxO/abi-029f63.portable032e.dmnojyqx/abi-033e-noah-execution.0vh8zntu/source/include/x86/vmx.h:180:3: error: use of undeclared identifier 'VMCS_GUEST_GDTR_BASE'
+/Users/fernando/.noah/releases/0.24.nApHQHxO/abi-029f63.portable032e.dmnojyqx/abi-033e-noah-execution.0vh8zntu/source/include/x86/vmx.h:138:14: note: expanded from macro 'VMCS_FIELD_ENTRIES'
+  138 |   VMCS_FIELD(VMCS_GUEST_GDTR_BASE)                    \
+      |              ^
+/Users/fernando/.noah/releases/0.24.nApHQHxO/abi-029f63.portable032e.dmnojyqx/abi-033e-noah-execution.0vh8zntu/source/include/x86/vmx.h:180:3: error: use of undeclared identifier 'VMCS_GUEST_IDTR_BASE'
+/Users/fernando/.noah/releases/0.24.nApHQHxO/abi-029f63.portable032e.dmnojyqx/abi-033e-noah-execution.0vh8zntu/source/include/x86/vmx.h:139:14: note: expanded from macro 'VMCS_FIELD_ENTRIES'
+  139 |   VMCS_FIELD(VMCS_GUEST_IDTR_BASE)                    \
+      |              ^
+/Users/fernando/.noah/releases/0.24.nApHQHxO/abi-029f63.portable032e.dmnojyqx/abi-033e-noah-execution.0vh8zntu/source/include/x86/vmx.h:180:3: error: use of undeclared identifier 'VMCS_GUEST_DR7'
+/Users/fernando/.noah/releases/0.24.nApHQHxO/abi-029f63.portable032e.dmnojyqx/abi-033e-noah-execution.0vh8zntu/source/include/x86/vmx.h:140:14: note: expanded from macro 'VMCS_FIELD_ENTRIES'
+  140 |   VMCS_FIELD(VMCS_GUEST_DR7)                          \
+      |              ^
+/Users/fernando/.noah/releases/0.24.nApHQHxO/abi-029f63.portable032e.dmnojyqx/abi-033e-noah-execution.0vh8zntu/source/include/x86/vmx.h:180:3: error: use of undeclared identifier 'VMCS_GUEST_RSP'
+/Users/fernando/.noah/releases/0.24.nApHQHxO/abi-029f63.portable032e.dmnojyqx/abi-033e-noah-execution.0vh8zntu/source/include/x86/vmx.h:141:14: note: expanded from macro 'VMCS_FIELD_ENTRIES'
+  141 |   VMCS_FIELD(VMCS_GUEST_RSP)                          \
+      |              ^
+/Users/fernando/.noah/releases/0.24.nApHQHxO/abi-029f63.portable032e.dmnojyqx/abi-033e-noah-execution.0vh8zntu/source/include/x86/vmx.h:180:3: error: use of undeclared identifier 'VMCS_GUEST_RIP'
+/Users/fernando/.noah/releases/0.24.nApHQHxO/abi-029f63.portable032e.dmnojyqx/abi-033e-noah-execution.0vh8zntu/source/include/x86/vmx.h:142:14: note: expanded from macro 'VMCS_FIELD_ENTRIES'
+  142 |   VMCS_FIELD(VMCS_GUEST_RIP)                          \
+      |              ^
+/Users/fernando/.noah/releases/0.24.nApHQHxO/abi-029f63.portable032e.dmnojyqx/abi-033e-noah-execution.0vh8zntu/source/include/x86/vmx.h:180:3: error: use of undeclared identifier 'VMCS_GUEST_RFLAGS'
+/Users/fernando/.noah/releases/0.24.nApHQHxO/abi-029f63.portable032e.dmnojyqx/abi-033e-noah-execution.0vh8zntu/source/include/x86/vmx.h:143:14: note: expanded from macro 'VMCS_FIELD_ENTRIES'
+  143 |   VMCS_FIELD(VMCS_GUEST_RFLAGS)                       \
+      |              ^
+/Users/fernando/.noah/releases/0.24.nApHQHxO/abi-029f63.portable032e.dmnojyqx/abi-033e-noah-execution.0vh8zntu/source/include/x86/vmx.h:180:3: error: use of undeclared identifier 'VMCS_GUEST_DEBUG_EXC'
+/Users/fernando/.noah/releases/0.24.nApHQHxO/abi-029f63.portable032e.dmnojyqx/abi-033e-noah-execution.0vh8zntu/source/include/x86/vmx.h:144:14: note: expanded from macro 'VMCS_FIELD_ENTRIES'
+  144 |   VMCS_FIELD(VMCS_GUEST_DEBUG_EXC)                    \
+      |              ^
+/Users/fernando/.noah/releases/0.24.nApHQHxO/abi-029f63.portable032e.dmnojyqx/abi-033e-noah-execution.0vh8zntu/source/include/x86/vmx.h:180:3: error: use of undeclared identifier 'VMCS_GUEST_SYSENTER_ESP'
+/Users/fernando/.noah/releases/0.24.nApHQHxO/abi-029f63.portable032e.dmnojyqx/abi-033e-noah-execution.0vh8zntu/source/include/x86/vmx.h:145:14: note: expanded from macro 'VMCS_FIELD_ENTRIES'
+  145 |   VMCS_FIELD(VMCS_GUEST_SYSENTER_ESP)                 \
+      |              ^
+/Users/fernando/.noah/releases/0.24.nApHQHxO/abi-029f63.portable032e.dmnojyqx/abi-033e-noah-execution.0vh8zntu/source/include/x86/vmx.h:180:3: error: use of undeclared identifier 'VMCS_GUEST_SYSENTER_EIP'
+/Users/fernando/.noah/releases/0.24.nApHQHxO/abi-029f63.portable032e.dmnojyqx/abi-033e-noah-execution.0vh8zntu/source/include/x86/vmx.h:146:14: note: expanded from macro 'VMCS_FIELD_ENTRIES'
+  146 |   VMCS_FIELD(VMCS_GUEST_SYSENTER_EIP)                 \
+      |              ^
+/Users/fernando/.noah/releases/0.24.nApHQHxO/abi-029f63.portable032e.dmnojyqx/abi-033e-noah-execution.0vh8zntu/source/include/x86/vmx.h:180:3: error: use of undeclared identifier 'VMCS_MAX'
+/Users/fernando/.noah/releases/0.24.nApHQHxO/abi-029f63.portable032e.dmnojyqx/abi-033e-noah-execution.0vh8zntu/source/include/x86/vmx.h:159:14: note: expanded from macro 'VMCS_FIELD_ENTRIES'
+  159 |   VMCS_FIELD(VMCS_MAX)
+      |              ^
+/Users/fernando/.noah/releases/0.24.nApHQHxO/abi-029f63.portable032e.dmnojyqx/abi-033e-noah-execution.0vh8zntu/source/include/x86/vmx.h:243:3: error: use of undeclared identifier 'HV_X86_RIP'
+  243 |   X86_REG_ENTRIES
+      |   ^
+/Users/fernando/.noah/releases/0.24.nApHQHxO/abi-029f63.portable032e.dmnojyqx/abi-033e-noah-execution.0vh8zntu/source/include/x86/vmx.h:188:11: note: expanded from macro 'X86_REG_ENTRIES'
+  188 |   X86_REG(HV_X86_RIP)                               \
+      |           ^
+/Users/fernando/.noah/releases/0.24.nApHQHxO/abi-029f63.portable032e.dmnojyqx/abi-033e-noah-execution.0vh8zntu/source/include/x86/vmx.h:243:3: error: use of undeclared identifier 'HV_X86_RFLAGS'
+/Users/fernando/.noah/releases/0.24.nApHQHxO/abi-029f63.portable032e.dmnojyqx/abi-033e-noah-execution.0vh8zntu/source/include/x86/vmx.h:189:11: note: expanded from macro 'X86_REG_ENTRIES'
+  189 |   X86_REG(HV_X86_RFLAGS)                            \
+      |           ^
+/Users/fernando/.noah/releases/0.24.nApHQHxO/abi-029f63.portable032e.dmnojyqx/abi-033e-noah-execution.0vh8zntu/source/include/x86/vmx.h:243:3: error: use of undeclared identifier 'HV_X86_RAX'
+/Users/fernando/.noah/releases/0.24.nApHQHxO/abi-029f63.portable032e.dmnojyqx/abi-033e-noah-execution.0vh8zntu/source/include/x86/vmx.h:190:11: note: expanded from macro 'X86_REG_ENTRIES'
+  190 |   X86_REG(HV_X86_RAX)                               \
+      |           ^
+/Users/fernando/.noah/releases/0.24.nApHQHxO/abi-029f63.portable032e.dmnojyqx/abi-033e-noah-execution.0vh8zntu/source/include/x86/vmx.h:243:3: error: use of undeclared identifier 'HV_X86_RCX'
+/Users/fernando/.noah/releases/0.24.nApHQHxO/abi-029f63.portable032e.dmnojyqx/abi-033e-noah-execution.0vh8zntu/source/include/x86/vmx.h:191:11: note: expanded from macro 'X86_REG_ENTRIES'
+  191 |   X86_REG(HV_X86_RCX)                               \
+      |           ^
+/Users/fernando/.noah/releases/0.24.nApHQHxO/abi-029f63.portable032e.dmnojyqx/abi-033e-noah-execution.0vh8zntu/source/include/x86/vmx.h:243:3: error: use of undeclared identifier 'HV_X86_RDX'
+/Users/fernando/.noah/releases/0.24.nApHQHxO/abi-029f63.portable032e.dmnojyqx/abi-033e-noah-execution.0vh8zntu/source/include/x86/vmx.h:192:11: note: expanded from macro 'X86_REG_ENTRIES'
+  192 |   X86_REG(HV_X86_RDX)                               \
+      |           ^
+/Users/fernando/.noah/releases/0.24.nApHQHxO/abi-029f63.portable032e.dmnojyqx/abi-033e-noah-execution.0vh8zntu/source/include/x86/vmx.h:243:3: error: use of undeclared identifier 'HV_X86_RBX'
+/Users/fernando/.noah/releases/0.24.nApHQHxO/abi-029f63.portable032e.dmnojyqx/abi-033e-noah-execution.0vh8zntu/source/include/x86/vmx.h:193:11: note: expanded from macro 'X86_REG_ENTRIES'
+  193 |   X86_REG(HV_X86_RBX)                               \
+      |           ^
+/Users/fernando/.noah/releases/0.24.nApHQHxO/abi-029f63.portable032e.dmnojyqx/abi-033e-noah-execution.0vh8zntu/source/include/x86/vmx.h:243:3: error: use of undeclared identifier 'HV_X86_RSI'
+/Users/fernando/.noah/releases/0.24.nApHQHxO/abi-029f63.portable032e.dmnojyqx/abi-033e-noah-execution.0vh8zntu/source/include/x86/vmx.h:194:11: note: expanded from macro 'X86_REG_ENTRIES'
+  194 |   X86_REG(HV_X86_RSI)                               \
+      |           ^
+/Users/fernando/.noah/releases/0.24.nApHQHxO/abi-029f63.portable032e.dmnojyqx/abi-033e-noah-execution.0vh8zntu/source/include/x86/vmx.h:243:3: error: use of undeclared identifier 'HV_X86_RDI'
+/Users/fernando/.noah/releases/0.24.nApHQHxO/abi-029f63.portable032e.dmnojyqx/abi-033e-noah-execution.0vh8zntu/source/include/x86/vmx.h:195:11: note: expanded from macro 'X86_REG_ENTRIES'
+  195 |   X86_REG(HV_X86_RDI)                               \
+      |           ^
+/Users/fernando/.noah/releases/0.24.nApHQHxO/abi-029f63.portable032e.dmnojyqx/abi-033e-noah-execution.0vh8zntu/source/include/x86/vmx.h:243:3: error: use of undeclared identifier 'HV_X86_RSP'
+/Users/fernando/.noah/releases/0.24.nApHQHxO/abi-029f63.portable032e.dmnojyqx/abi-033e-noah-execution.0vh8zntu/source/include/x86/vmx.h:196:11: note: expanded from macro 'X86_REG_ENTRIES'
+  196 |   X86_REG(HV_X86_RSP)                               \
+      |           ^
+/Users/fernando/.noah/releases/0.24.nApHQHxO/abi-029f63.portable032e.dmnojyqx/abi-033e-noah-execution.0vh8zntu/source/include/x86/vmx.h:243:3: error: use of undeclared identifier 'HV_X86_RBP'
+/Users/fernando/.noah/releases/0.24.nApHQHxO/abi-029f63.portable032e.dmnojyqx/abi-033e-noah-execution.0vh8zntu/source/include/x86/vmx.h:197:11: note: expanded from macro 'X86_REG_ENTRIES'
+  197 |   X86_REG(HV_X86_RBP)                               \
+      |           ^
+/Users/fernando/.noah/releases/0.24.nApHQHxO/abi-029f63.portable032e.dmnojyqx/abi-033e-noah-execution.0vh8zntu/source/include/x86/vmx.h:243:3: error: use of undeclared identifier 'HV_X86_R8'
+/Users/fernando/.noah/releases/0.24.nApHQHxO/abi-029f63.portable032e.dmnojyqx/abi-033e-noah-execution.0vh8zntu/source/include/x86/vmx.h:198:11: note: expanded from macro 'X86_REG_ENTRIES'
+  198 |   X86_REG(HV_X86_R8)                                \
+      |           ^
+/Users/fernando/.noah/releases/0.24.nApHQHxO/abi-029f63.portable032e.dmnojyqx/abi-033e-noah-execution.0vh8zntu/source/include/x86/vmx.h:243:3: error: use of undeclared identifier 'HV_X86_R9'
+/Users/fernando/.noah/releases/0.24.nApHQHxO/abi-029f63.portable032e.dmnojyqx/abi-033e-noah-execution.0vh8zntu/source/include/x86/vmx.h:199:11: note: expanded from macro 'X86_REG_ENTRIES'
+  199 |   X86_REG(HV_X86_R9)                                \
+      |           ^
+/Users/fernando/.noah/releases/0.24.nApHQHxO/abi-029f63.portable032e.dmnojyqx/abi-033e-noah-execution.0vh8zntu/source/include/x86/vmx.h:243:3: error: use of undeclared identifier 'HV_X86_R10'
+/Users/fernando/.noah/releases/0.24.nApHQHxO/abi-029f63.portable032e.dmnojyqx/abi-033e-noah-execution.0vh8zntu/source/include/x86/vmx.h:200:11: note: expanded from macro 'X86_REG_ENTRIES'
+  200 |   X86_REG(HV_X86_R10)                               \
+      |           ^
+/Users/fernando/.noah/releases/0.24.nApHQHxO/abi-029f63.portable032e.dmnojyqx/abi-033e-noah-execution.0vh8zntu/source/include/x86/vmx.h:243:3: error: use of undeclared identifier 'HV_X86_R11'
+/Users/fernando/.noah/releases/0.24.nApHQHxO/abi-029f63.portable032e.dmnojyqx/abi-033e-noah-execution.0vh8zntu/source/include/x86/vmx.h:201:11: note: expanded from macro 'X86_REG_ENTRIES'
+  201 |   X86_REG(HV_X86_R11)                               \
+      |           ^
+/Users/fernando/.noah/releases/0.24.nApHQHxO/abi-029f63.portable032e.dmnojyqx/abi-033e-noah-execution.0vh8zntu/source/include/x86/vmx.h:243:3: error: use of undeclared identifier 'HV_X86_R12'
+/Users/fernando/.noah/releases/0.24.nApHQHxO/abi-029f63.portable032e.dmnojyqx/abi-033e-noah-execution.0vh8zntu/source/include/x86/vmx.h:202:11: note: expanded from macro 'X86_REG_ENTRIES'
+  202 |   X86_REG(HV_X86_R12)                               \
+      |           ^
+/Users/fernando/.noah/releases/0.24.nApHQHxO/abi-029f63.portable032e.dmnojyqx/abi-033e-noah-execution.0vh8zntu/source/include/x86/vmx.h:243:3: error: use of undeclared identifier 'HV_X86_R13'
+/Users/fernando/.noah/releases/0.24.nApHQHxO/abi-029f63.portable032e.dmnojyqx/abi-033e-noah-execution.0vh8zntu/source/include/x86/vmx.h:203:11: note: expanded from macro 'X86_REG_ENTRIES'
+  203 |   X86_REG(HV_X86_R13)                               \
+      |           ^
+/Users/fernando/.noah/releases/0.24.nApHQHxO/abi-029f63.portable032e.dmnojyqx/abi-033e-noah-execution.0vh8zntu/source/include/x86/vmx.h:243:3: error: use of undeclared identifier 'HV_X86_R14'
+/Users/fernando/.noah/releases/0.24.nApHQHxO/abi-029f63.portable032e.dmnojyqx/abi-033e-noah-execution.0vh8zntu/source/include/x86/vmx.h:204:11: note: expanded from macro 'X86_REG_ENTRIES'
+  204 |   X86_REG(HV_X86_R14)                               \
+      |           ^
+/Users/fernando/.noah/releases/0.24.nApHQHxO/abi-029f63.portable032e.dmnojyqx/abi-033e-noah-execution.0vh8zntu/source/include/x86/vmx.h:243:3: error: use of undeclared identifier 'HV_X86_R15'
+/Users/fernando/.noah/releases/0.24.nApHQHxO/abi-029f63.portable032e.dmnojyqx/abi-033e-noah-execution.0vh8zntu/source/include/x86/vmx.h:205:11: note: expanded from macro 'X86_REG_ENTRIES'
+  205 |   X86_REG(HV_X86_R15)                               \
+      |           ^
+/Users/fernando/.noah/releases/0.24.nApHQHxO/abi-029f63.portable032e.dmnojyqx/abi-033e-noah-execution.0vh8zntu/source/include/x86/vmx.h:243:3: error: use of undeclared identifier 'HV_X86_CS'
+/Users/fernando/.noah/releases/0.24.nApHQHxO/abi-029f63.portable032e.dmnojyqx/abi-033e-noah-execution.0vh8zntu/source/include/x86/vmx.h:206:11: note: expanded from macro 'X86_REG_ENTRIES'
+  206 |   X86_REG(HV_X86_CS)                                \
+      |           ^
+/Users/fernando/.noah/releases/0.24.nApHQHxO/abi-029f63.portable032e.dmnojyqx/abi-033e-noah-execution.0vh8zntu/source/include/x86/vmx.h:243:3: error: use of undeclared identifier 'HV_X86_SS'
+/Users/fernando/.noah/releases/0.24.nApHQHxO/abi-029f63.portable032e.dmnojyqx/abi-033e-noah-execution.0vh8zntu/source/include/x86/vmx.h:207:11: note: expanded from macro 'X86_REG_ENTRIES'
+  207 |   X86_REG(HV_X86_SS)                                \
+      |           ^
+/Users/fernando/.noah/releases/0.24.nApHQHxO/abi-029f63.portable032e.dmnojyqx/abi-033e-noah-execution.0vh8zntu/source/include/x86/vmx.h:243:3: error: use of undeclared identifier 'HV_X86_DS'
+/Users/fernando/.noah/releases/0.24.nApHQHxO/abi-029f63.portable032e.dmnojyqx/abi-033e-noah-execution.0vh8zntu/source/include/x86/vmx.h:208:11: note: expanded from macro 'X86_REG_ENTRIES'
+  208 |   X86_REG(HV_X86_DS)                                \
+      |           ^
+/Users/fernando/.noah/releases/0.24.nApHQHxO/abi-029f63.portable032e.dmnojyqx/abi-033e-noah-execution.0vh8zntu/source/include/x86/vmx.h:243:3: error: use of undeclared identifier 'HV_X86_ES'
+/Users/fernando/.noah/releases/0.24.nApHQHxO/abi-029f63.portable032e.dmnojyqx/abi-033e-noah-execution.0vh8zntu/source/include/x86/vmx.h:209:11: note: expanded from macro 'X86_REG_ENTRIES'
+  209 |   X86_REG(HV_X86_ES)                                \
+      |           ^
+/Users/fernando/.noah/releases/0.24.nApHQHxO/abi-029f63.portable032e.dmnojyqx/abi-033e-noah-execution.0vh8zntu/source/include/x86/vmx.h:243:3: error: use of undeclared identifier 'HV_X86_FS'
+/Users/fernando/.noah/releases/0.24.nApHQHxO/abi-029f63.portable032e.dmnojyqx/abi-033e-noah-execution.0vh8zntu/source/include/x86/vmx.h:210:11: note: expanded from macro 'X86_REG_ENTRIES'
+  210 |   X86_REG(HV_X86_FS)                                \
+      |           ^
+/Users/fernando/.noah/releases/0.24.nApHQHxO/abi-029f63.portable032e.dmnojyqx/abi-033e-noah-execution.0vh8zntu/source/include/x86/vmx.h:243:3: error: use of undeclared identifier 'HV_X86_GS'
+/Users/fernando/.noah/releases/0.24.nApHQHxO/abi-029f63.portable032e.dmnojyqx/abi-033e-noah-execution.0vh8zntu/source/include/x86/vmx.h:211:11: note: expanded from macro 'X86_REG_ENTRIES'
+  211 |   X86_REG(HV_X86_GS)                                \
+      |           ^
+/Users/fernando/.noah/releases/0.24.nApHQHxO/abi-029f63.portable032e.dmnojyqx/abi-033e-noah-execution.0vh8zntu/source/include/x86/vmx.h:243:3: error: use of undeclared identifier 'HV_X86_IDT_BASE'
+/Users/fernando/.noah/releases/0.24.nApHQHxO/abi-029f63.portable032e.dmnojyqx/abi-033e-noah-execution.0vh8zntu/source/include/x86/vmx.h:212:11: note: expanded from macro 'X86_REG_ENTRIES'
+  212 |   X86_REG(HV_X86_IDT_BASE)                          \
+      |           ^
+/Users/fernando/.noah/releases/0.24.nApHQHxO/abi-029f63.portable032e.dmnojyqx/abi-033e-noah-execution.0vh8zntu/source/include/x86/vmx.h:243:3: error: use of undeclared identifier 'HV_X86_IDT_LIMIT'
+/Users/fernando/.noah/releases/0.24.nApHQHxO/abi-029f63.portable032e.dmnojyqx/abi-033e-noah-execution.0vh8zntu/source/include/x86/vmx.h:213:11: note: expanded from macro 'X86_REG_ENTRIES'
+  213 |   X86_REG(HV_X86_IDT_LIMIT)                         \
+      |           ^
+/Users/fernando/.noah/releases/0.24.nApHQHxO/abi-029f63.portable032e.dmnojyqx/abi-033e-noah-execution.0vh8zntu/source/include/x86/vmx.h:243:3: error: use of undeclared identifier 'HV_X86_GDT_BASE'
+/Users/fernando/.noah/releases/0.24.nApHQHxO/abi-029f63.portable032e.dmnojyqx/abi-033e-noah-execution.0vh8zntu/source/include/x86/vmx.h:214:11: note: expanded from macro 'X86_REG_ENTRIES'
+  214 |   X86_REG(HV_X86_GDT_BASE)                          \
+      |           ^
+/Users/fernando/.noah/releases/0.24.nApHQHxO/abi-029f63.portable032e.dmnojyqx/abi-033e-noah-execution.0vh8zntu/source/include/x86/vmx.h:243:3: error: use of undeclared identifier 'HV_X86_GDT_LIMIT'
+/Users/fernando/.noah/releases/0.24.nApHQHxO/abi-029f63.portable032e.dmnojyqx/abi-033e-noah-execution.0vh8zntu/source/include/x86/vmx.h:215:11: note: expanded from macro 'X86_REG_ENTRIES'
+  215 |   X86_REG(HV_X86_GDT_LIMIT)                         \
+      |           ^
+/Users/fernando/.noah/releases/0.24.nApHQHxO/abi-029f63.portable032e.dmnojyqx/abi-033e-noah-execution.0vh8zntu/source/include/x86/vmx.h:243:3: error: use of undeclared identifier 'HV_X86_LDTR'
+/Users/fernando/.noah/releases/0.24.nApHQHxO/abi-029f63.portable032e.dmnojyqx/abi-033e-noah-execution.0vh8zntu/source/include/x86/vmx.h:216:11: note: expanded from macro 'X86_REG_ENTRIES'
+  216 |   X86_REG(HV_X86_LDTR)                              \
+      |           ^
+/Users/fernando/.noah/releases/0.24.nApHQHxO/abi-029f63.portable032e.dmnojyqx/abi-033e-noah-execution.0vh8zntu/source/include/x86/vmx.h:243:3: error: use of undeclared identifier 'HV_X86_LDT_BASE'
+/Users/fernando/.noah/releases/0.24.nApHQHxO/abi-029f63.portable032e.dmnojyqx/abi-033e-noah-execution.0vh8zntu/source/include/x86/vmx.h:217:11: note: expanded from macro 'X86_REG_ENTRIES'
+  217 |   X86_REG(HV_X86_LDT_BASE)                          \
+      |           ^
+/Users/fernando/.noah/releases/0.24.nApHQHxO/abi-029f63.portable032e.dmnojyqx/abi-033e-noah-execution.0vh8zntu/source/include/x86/vmx.h:243:3: error: use of undeclared identifier 'HV_X86_LDT_LIMIT'
+/Users/fernando/.noah/releases/0.24.nApHQHxO/abi-029f63.portable032e.dmnojyqx/abi-033e-noah-execution.0vh8zntu/source/include/x86/vmx.h:218:11: note: expanded from macro 'X86_REG_ENTRIES'
+  218 |   X86_REG(HV_X86_LDT_LIMIT)                         \
+      |           ^
+/Users/fernando/.noah/releases/0.24.nApHQHxO/abi-029f63.portable032e.dmnojyqx/abi-033e-noah-execution.0vh8zntu/source/include/x86/vmx.h:243:3: error: use of undeclared identifier 'HV_X86_LDT_AR'
+/Users/fernando/.noah/releases/0.24.nApHQHxO/abi-029f63.portable032e.dmnojyqx/abi-033e-noah-execution.0vh8zntu/source/include/x86/vmx.h:219:11: note: expanded from macro 'X86_REG_ENTRIES'
+  219 |   X86_REG(HV_X86_LDT_AR)                            \
+      |           ^
+/Users/fernando/.noah/releases/0.24.nApHQHxO/abi-029f63.portable032e.dmnojyqx/abi-033e-noah-execution.0vh8zntu/source/include/x86/vmx.h:243:3: error: use of undeclared identifier 'HV_X86_TR'
+/Users/fernando/.noah/releases/0.24.nApHQHxO/abi-029f63.portable032e.dmnojyqx/abi-033e-noah-execution.0vh8zntu/source/include/x86/vmx.h:220:11: note: expanded from macro 'X86_REG_ENTRIES'
+  220 |   X86_REG(HV_X86_TR)                                \
+      |           ^
+/Users/fernando/.noah/releases/0.24.nApHQHxO/abi-029f63.portable032e.dmnojyqx/abi-033e-noah-execution.0vh8zntu/source/include/x86/vmx.h:243:3: error: use of undeclared identifier 'HV_X86_TSS_BASE'
+/Users/fernando/.noah/releases/0.24.nApHQHxO/abi-029f63.portable032e.dmnojyqx/abi-033e-noah-execution.0vh8zntu/source/include/x86/vmx.h:221:11: note: expanded from macro 'X86_REG_ENTRIES'
+  221 |   X86_REG(HV_X86_TSS_BASE)                          \
+      |           ^
+/Users/fernando/.noah/releases/0.24.nApHQHxO/abi-029f63.portable032e.dmnojyqx/abi-033e-noah-execution.0vh8zntu/source/include/x86/vmx.h:243:3: error: use of undeclared identifier 'HV_X86_TSS_LIMIT'
+/Users/fernando/.noah/releases/0.24.nApHQHxO/abi-029f63.portable032e.dmnojyqx/abi-033e-noah-execution.0vh8zntu/source/include/x86/vmx.h:222:11: note: expanded from macro 'X86_REG_ENTRIES'
+  222 |   X86_REG(HV_X86_TSS_LIMIT)                         \
+      |           ^
+/Users/fernando/.noah/releases/0.24.nApHQHxO/abi-029f63.portable032e.dmnojyqx/abi-033e-noah-execution.0vh8zntu/source/include/x86/vmx.h:243:3: error: use of undeclared identifier 'HV_X86_TSS_AR'
+/Users/fernando/.noah/releases/0.24.nApHQHxO/abi-029f63.portable032e.dmnojyqx/abi-033e-noah-execution.0vh8zntu/source/include/x86/vmx.h:223:11: note: expanded from macro 'X86_REG_ENTRIES'
+  223 |   X86_REG(HV_X86_TSS_AR)                            \
+      |           ^
+/Users/fernando/.noah/releases/0.24.nApHQHxO/abi-029f63.portable032e.dmnojyqx/abi-033e-noah-execution.0vh8zntu/source/include/x86/vmx.h:243:3: error: use of undeclared identifier 'HV_X86_CR0'
+/Users/fernando/.noah/releases/0.24.nApHQHxO/abi-029f63.portable032e.dmnojyqx/abi-033e-noah-execution.0vh8zntu/source/include/x86/vmx.h:224:11: note: expanded from macro 'X86_REG_ENTRIES'
+  224 |   X86_REG(HV_X86_CR0)                               \
+      |           ^
+/Users/fernando/.noah/releases/0.24.nApHQHxO/abi-029f63.portable032e.dmnojyqx/abi-033e-noah-execution.0vh8zntu/source/include/x86/vmx.h:243:3: error: use of undeclared identifier 'HV_X86_CR1'
+/Users/fernando/.noah/releases/0.24.nApHQHxO/abi-029f63.portable032e.dmnojyqx/abi-033e-noah-execution.0vh8zntu/source/include/x86/vmx.h:225:11: note: expanded from macro 'X86_REG_ENTRIES'
+  225 |   X86_REG(HV_X86_CR1)                               \
+      |           ^
+/Users/fernando/.noah/releases/0.24.nApHQHxO/abi-029f63.portable032e.dmnojyqx/abi-033e-noah-execution.0vh8zntu/source/include/x86/vmx.h:243:3: error: use of undeclared identifier 'HV_X86_CR2'
+/Users/fernando/.noah/releases/0.24.nApHQHxO/abi-029f63.portable032e.dmnojyqx/abi-033e-noah-execution.0vh8zntu/source/include/x86/vmx.h:226:11: note: expanded from macro 'X86_REG_ENTRIES'
+  226 |   X86_REG(HV_X86_CR2)                               \
+      |           ^
+/Users/fernando/.noah/releases/0.24.nApHQHxO/abi-029f63.portable032e.dmnojyqx/abi-033e-noah-execution.0vh8zntu/source/include/x86/vmx.h:243:3: error: use of undeclared identifier 'HV_X86_CR3'
+/Users/fernando/.noah/releases/0.24.nApHQHxO/abi-029f63.portable032e.dmnojyqx/abi-033e-noah-execution.0vh8zntu/source/include/x86/vmx.h:227:11: note: expanded from macro 'X86_REG_ENTRIES'
+  227 |   X86_REG(HV_X86_CR3)                               \
+      |           ^
+/Users/fernando/.noah/releases/0.24.nApHQHxO/abi-029f63.portable032e.dmnojyqx/abi-033e-noah-execution.0vh8zntu/source/include/x86/vmx.h:243:3: error: use of undeclared identifier 'HV_X86_CR4'
+/Users/fernando/.noah/releases/0.24.nApHQHxO/abi-029f63.portable032e.dmnojyqx/abi-033e-noah-execution.0vh8zntu/source/include/x86/vmx.h:228:11: note: expanded from macro 'X86_REG_ENTRIES'
+  228 |   X86_REG(HV_X86_CR4)                               \
+      |           ^
+/Users/fernando/.noah/releases/0.24.nApHQHxO/abi-029f63.portable032e.dmnojyqx/abi-033e-noah-execution.0vh8zntu/source/include/x86/vmx.h:243:3: error: use of undeclared identifier 'HV_X86_DR0'
+/Users/fernando/.noah/releases/0.24.nApHQHxO/abi-029f63.portable032e.dmnojyqx/abi-033e-noah-execution.0vh8zntu/source/include/x86/vmx.h:229:11: note: expanded from macro 'X86_REG_ENTRIES'
+  229 |   X86_REG(HV_X86_DR0)                               \
+      |           ^
+/Users/fernando/.noah/releases/0.24.nApHQHxO/abi-029f63.portable032e.dmnojyqx/abi-033e-noah-execution.0vh8zntu/source/include/x86/vmx.h:243:3: error: use of undeclared identifier 'HV_X86_DR1'
+/Users/fernando/.noah/releases/0.24.nApHQHxO/abi-029f63.portable032e.dmnojyqx/abi-033e-noah-execution.0vh8zntu/source/include/x86/vmx.h:230:11: note: expanded from macro 'X86_REG_ENTRIES'
+  230 |   X86_REG(HV_X86_DR1)                               \
+      |           ^
+/Users/fernando/.noah/releases/0.24.nApHQHxO/abi-029f63.portable032e.dmnojyqx/abi-033e-noah-execution.0vh8zntu/source/include/x86/vmx.h:243:3: error: use of undeclared identifier 'HV_X86_DR2'
+/Users/fernando/.noah/releases/0.24.nApHQHxO/abi-029f63.portable032e.dmnojyqx/abi-033e-noah-execution.0vh8zntu/source/include/x86/vmx.h:231:11: note: expanded from macro 'X86_REG_ENTRIES'
+  231 |   X86_REG(HV_X86_DR2)                               \
+      |           ^
+/Users/fernando/.noah/releases/0.24.nApHQHxO/abi-029f63.portable032e.dmnojyqx/abi-033e-noah-execution.0vh8zntu/source/include/x86/vmx.h:243:3: error: use of undeclared identifier 'HV_X86_DR3'
+/Users/fernando/.noah/releases/0.24.nApHQHxO/abi-029f63.portable032e.dmnojyqx/abi-033e-noah-execution.0vh8zntu/source/include/x86/vmx.h:232:11: note: expanded from macro 'X86_REG_ENTRIES'
+  232 |   X86_REG(HV_X86_DR3)                               \
+      |           ^
+/Users/fernando/.noah/releases/0.24.nApHQHxO/abi-029f63.portable032e.dmnojyqx/abi-033e-noah-execution.0vh8zntu/source/include/x86/vmx.h:243:3: error: use of undeclared identifier 'HV_X86_DR4'
+/Users/fernando/.noah/releases/0.24.nApHQHxO/abi-029f63.portable032e.dmnojyqx/abi-033e-noah-execution.0vh8zntu/source/include/x86/vmx.h:233:11: note: expanded from macro 'X86_REG_ENTRIES'
+  233 |   X86_REG(HV_X86_DR4)                               \
+      |           ^
+/Users/fernando/.noah/releases/0.24.nApHQHxO/abi-029f63.portable032e.dmnojyqx/abi-033e-noah-execution.0vh8zntu/source/include/x86/vmx.h:243:3: error: use of undeclared identifier 'HV_X86_DR5'
+/Users/fernando/.noah/releases/0.24.nApHQHxO/abi-029f63.portable032e.dmnojyqx/abi-033e-noah-execution.0vh8zntu/source/include/x86/vmx.h:234:11: note: expanded from macro 'X86_REG_ENTRIES'
+  234 |   X86_REG(HV_X86_DR5)                               \
+      |           ^
+/Users/fernando/.noah/releases/0.24.nApHQHxO/abi-029f63.portable032e.dmnojyqx/abi-033e-noah-execution.0vh8zntu/source/include/x86/vmx.h:243:3: error: use of undeclared identifier 'HV_X86_DR6'
+/Users/fernando/.noah/releases/0.24.nApHQHxO/abi-029f63.portable032e.dmnojyqx/abi-033e-noah-execution.0vh8zntu/source/include/x86/vmx.h:235:11: note: expanded from macro 'X86_REG_ENTRIES'
+  235 |   X86_REG(HV_X86_DR6)                               \
+      |           ^
+/Users/fernando/.noah/releases/0.24.nApHQHxO/abi-029f63.portable032e.dmnojyqx/abi-033e-noah-execution.0vh8zntu/source/include/x86/vmx.h:243:3: error: use of undeclared identifier 'HV_X86_DR7'
+/Users/fernando/.noah/releases/0.24.nApHQHxO/abi-029f63.portable032e.dmnojyqx/abi-033e-noah-execution.0vh8zntu/source/include/x86/vmx.h:236:11: note: expanded from macro 'X86_REG_ENTRIES'
+  236 |   X86_REG(HV_X86_DR7)                               \
+      |           ^
+/Users/fernando/.noah/releases/0.24.nApHQHxO/abi-029f63.portable032e.dmnojyqx/abi-033e-noah-execution.0vh8zntu/source/include/x86/vmx.h:243:3: error: use of undeclared identifier 'HV_X86_TPR'
+/Users/fernando/.noah/releases/0.24.nApHQHxO/abi-029f63.portable032e.dmnojyqx/abi-033e-noah-execution.0vh8zntu/source/include/x86/vmx.h:237:11: note: expanded from macro 'X86_REG_ENTRIES'
+  237 |   X86_REG(HV_X86_TPR)                               \
+      |           ^
+/Users/fernando/.noah/releases/0.24.nApHQHxO/abi-029f63.portable032e.dmnojyqx/abi-033e-noah-execution.0vh8zntu/source/include/x86/vmx.h:243:3: error: use of undeclared identifier 'HV_X86_XCR0'
+/Users/fernando/.noah/releases/0.24.nApHQHxO/abi-029f63.portable032e.dmnojyqx/abi-033e-noah-execution.0vh8zntu/source/include/x86/vmx.h:238:11: note: expanded from macro 'X86_REG_ENTRIES'
+  238 |   X86_REG(HV_X86_XCR0)                              \
+      |           ^
+/Users/fernando/.noah/releases/0.24.nApHQHxO/abi-029f63.portable032e.dmnojyqx/abi-033e-noah-execution.0vh8zntu/source/include/x86/vmx.h:243:3: error: use of undeclared identifier 'HV_X86_REGISTERS_MAX'
+/Users/fernando/.noah/releases/0.24.nApHQHxO/abi-029f63.portable032e.dmnojyqx/abi-033e-noah-execution.0vh8zntu/source/include/x86/vmx.h:239:11: note: expanded from macro 'X86_REG_ENTRIES'
+  239 |   X86_REG(HV_X86_REGISTERS_MAX)
+      |           ^
+In file included from /Users/fernando/.noah/releases/0.24.nApHQHxO/abi-029f63.portable032e.dmnojyqx/abi-033e-noah-execution.0vh8zntu/source/lib/vmm.c:22:
+/Users/fernando/.noah/releases/0.24.nApHQHxO/abi-029f63.portable032e.dmnojyqx/abi-033e-noah-execution.0vh8zntu/source/include/vmm.h:13:80: error: invalid application of 'sizeof' to an incomplete type 'const uint32_t[]' (aka 'const unsigned int[]')
+   13 | _Static_assert(sizeof(((struct vcpu_snapshot *)0)->vcpu_reg)/sizeof(uint64_t)==NR_X86_REG_LIST,"Intel register snapshot layout");
+      |                                                                                ^~~~~~~~~~~~~~~
+/Users/fernando/.noah/releases/0.24.nApHQHxO/abi-029f63.portable032e.dmnojyqx/abi-033e-noah-execution.0vh8zntu/source/include/x86/vmx.h:185:32: note: expanded from macro 'NR_X86_REG_LIST'
+  185 | #define NR_X86_REG_LIST (sizeof(x86_reg_list) / sizeof(uint32_t) - 1)
+      |                                ^~~~~~~~~~~~~~
+In file included from /Users/fernando/.noah/releases/0.24.nApHQHxO/abi-029f63.portable032e.dmnojyqx/abi-033e-noah-execution.0vh8zntu/source/lib/vmm.c:22:
+/Users/fernando/.noah/releases/0.24.nApHQHxO/abi-029f63.portable032e.dmnojyqx/abi-033e-noah-execution.0vh8zntu/source/include/vmm.h:14:76: error: invalid application of 'sizeof' to an incomplete type 'const uint32_t[]' (aka 'const unsigned int[]')
+   14 | _Static_assert(sizeof(((struct vcpu_snapshot *)0)->vmcs)/sizeof(uint64_t)==NR_VMCS_FIELD_MASKED,"Intel VMCS snapshot layout");
+      |                                                                            ^~~~~~~~~~~~~~~~~~~~
+/Users/fernando/.noah/releases/0.24.nApHQHxO/abi-029f63.portable032e.dmnojyqx/abi-033e-noah-execution.0vh8zntu/source/include/x86/vmx.h:6:31: note: expanded from macro 'NR_VMCS_FIELD_MASKED'
+    6 | #define NR_VMCS_FIELD_MASKED (elementsof(vmcs_field_masked_list) - 1)
+      |                               ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+/Users/fernando/.noah/releases/0.24.nApHQHxO/abi-029f63.portable032e.dmnojyqx/abi-033e-noah-execution.0vh8zntu/source/include/x86/vmx.h:4:35: note: expanded from macro 'elementsof'
+    4 | #define elementsof(array) ( sizeof(array) / sizeof((array)[0]) )
+      |                                   ^~~~~~~
+In file included from /Users/fernando/.noah/releases/0.24.nApHQHxO/abi-029f63.portable032e.dmnojyqx/abi-033e-noah-execution.0vh8zntu/source/lib/vmm.c:22:
+/Users/fernando/.noah/releases/0.24.nApHQHxO/abi-029f63.portable032e.dmnojyqx/abi-033e-noah-execution.0vh8zntu/source/include/vmm.h:17:38: error: unexpected type name 'uint64_t': expected identifier
+   17 | void vmm_read_register(hv_x86_reg_t, uint64_t *);
+      |                                      ^
+/Users/fernando/.noah/releases/0.24.nApHQHxO/abi-029f63.portable032e.dmnojyqx/abi-033e-noah-execution.0vh8zntu/source/include/vmm.h:17:47: error: expected ')'
+   17 | void vmm_read_register(hv_x86_reg_t, uint64_t *);
+      |                                               ^
+/Users/fernando/.noah/releases/0.24.nApHQHxO/abi-029f63.portable032e.dmnojyqx/abi-033e-noah-execution.0vh8zntu/source/include/vmm.h:17:23: note: to match this '('
+   17 | void vmm_read_register(hv_x86_reg_t, uint64_t *);
+      |                       ^
+/Users/fernando/.noah/releases/0.24.nApHQHxO/abi-029f63.portable032e.dmnojyqx/abi-033e-noah-execution.0vh8zntu/source/include/vmm.h:17:24: error: a parameter list without types is only allowed in a function definition
+   17 | void vmm_read_register(hv_x86_reg_t, uint64_t *);
+      |                        ^
+/Users/fernando/.noah/releases/0.24.nApHQHxO/abi-029f63.portable032e.dmnojyqx/abi-033e-noah-execution.0vh8zntu/source/include/vmm.h:18:39: error: unexpected type name 'uint64_t': expected identifier
+   18 | void vmm_write_register(hv_x86_reg_t, uint64_t);
+      |                                       ^
+/Users/fernando/.noah/releases/0.24.nApHQHxO/abi-029f63.portable032e.dmnojyqx/abi-033e-noah-execution.0vh8zntu/source/include/vmm.h:18:25: error: a parameter list without types is only allowed in a function definition
+   18 | void vmm_write_register(hv_x86_reg_t, uint64_t);
+      |                         ^
+In file included from /Users/fernando/.noah/releases/0.24.nApHQHxO/abi-029f63.portable032e.dmnojyqx/abi-033e-noah-execution.0vh8zntu/source/lib/vmm.c:24:
+/Users/fernando/.noah/releases/0.24.nApHQHxO/abi-029f63.portable032e.dmnojyqx/abi-033e-noah-execution.0vh8zntu/source/include/mm-intel-033c.h:5:2: error: Intel VMM memory adapter requires an x86-64 host
+    5 | #error Intel VMM memory adapter requires an x86-64 host
+      |  ^
+/Users/fernando/.noah/releases/0.24.nApHQHxO/abi-029f63.portable032e.dmnojyqx/abi-033e-noah-execution.0vh8zntu/source/include/mm-intel-033c.h:9:38: error: unknown type name 'hv_memory_flags_t'
+    9 | gaddr_t kmap(void *ptr, size_t size, hv_memory_flags_t flags);
+      |                                      ^
+/Users/fernando/.noah/releases/0.24.nApHQHxO/abi-029f63.portable032e.dmnojyqx/abi-033e-noah-execution.0vh8zntu/source/include/mm-intel-033c.h:10:29: error: unknown type name 'hv_memory_flags_t'
+   10 | int hv_mflag_to_linux_mprot(hv_memory_flags_t mflag);
+      |                             ^
+/Users/fernando/.noah/releases/0.24.nApHQHxO/abi-029f63.portable032e.dmnojyqx/abi-033e-noah-execution.0vh8zntu/source/include/mm-intel-033c.h:11:1: error: unknown type name 'hv_memory_flags_t'
+   11 | hv_memory_flags_t linux_mprot_to_hv_mflag(int mprot);
+      | ^
+/Users/fernando/.noah/releases/0.24.nApHQHxO/abi-029f63.portable032e.dmnojyqx/abi-033e-noah-execution.0vh8zntu/source/lib/vmm.c:36:3: error: unknown type name 'hv_vcpuid_t'
+   36 |   hv_vcpuid_t vcpuid;
+      |   ^
+/Users/fernando/.noah/releases/0.24.nApHQHxO/abi-029f63.portable032e.dmnojyqx/abi-033e-noah-execution.0vh8zntu/source/lib/vmm.c:50:8: error: unknown type name 'hv_return_t'
+   50 | static hv_return_t
+      |        ^
+/Users/fernando/.noah/releases/0.24.nApHQHxO/abi-029f63.portable032e.dmnojyqx/abi-033e-noah-execution.0vh8zntu/source/lib/vmm.c:54:11: error: unknown type name 'hv_memory_flags_t'
+   54 |           hv_memory_flags_t flags)
+      |           ^
+/Users/fernando/.noah/releases/0.24.nApHQHxO/abi-029f63.portable032e.dmnojyqx/abi-033e-noah-execution.0vh8zntu/source/lib/vmm.c:56:5: error: use of undeclared identifier 'hv_return_t'
+   56 |     hv_return_t rc =
+      |     ^
+/Users/fernando/.noah/releases/0.24.nApHQHxO/abi-029f63.portable032e.dmnojyqx/abi-033e-noah-execution.0vh8zntu/source/lib/vmm.c:59:9: error: use of undeclared identifier 'rc'
+   59 |     if (rc != HV_SUCCESS) {
+      |         ^
+/Users/fernando/.noah/releases/0.24.nApHQHxO/abi-029f63.portable032e.dmnojyqx/abi-033e-noah-execution.0vh8zntu/source/lib/vmm.c:59:15: error: use of undeclared identifier 'HV_SUCCESS'
+   59 |     if (rc != HV_SUCCESS) {
+      |               ^
+/Users/fernando/.noah/releases/0.24.nApHQHxO/abi-029f63.portable032e.dmnojyqx/abi-033e-noah-execution.0vh8zntu/source/lib/vmm.c:65:27: error: use of undeclared identifier 'rc'
+   65 |             (unsigned int)rc,
+      |                           ^
+/Users/fernando/.noah/releases/0.24.nApHQHxO/abi-029f63.portable032e.dmnojyqx/abi-033e-noah-execution.0vh8zntu/source/lib/vmm.c:72:12: error: use of undeclared identifier 'rc'
+   72 |     return rc;
+      |            ^
+/Users/fernando/.noah/releases/0.24.nApHQHxO/abi-029f63.portable032e.dmnojyqx/abi-033e-noah-execution.0vh8zntu/source/lib/vmm.c:75:8: error: unknown type name 'hv_return_t'
+   75 | static hv_return_t
+      |        ^
+/Users/fernando/.noah/releases/0.24.nApHQHxO/abi-029f63.portable032e.dmnojyqx/abi-033e-noah-execution.0vh8zntu/source/lib/vmm.c:78:5: error: use of undeclared identifier 'hv_return_t'
+   78 |     hv_return_t rc =
+      |     ^
+/Users/fernando/.noah/releases/0.24.nApHQHxO/abi-029f63.portable032e.dmnojyqx/abi-033e-noah-execution.0vh8zntu/source/lib/vmm.c:81:9: error: use of undeclared identifier 'rc'
+   81 |     if (rc != HV_SUCCESS) {
+      |         ^
+/Users/fernando/.noah/releases/0.24.nApHQHxO/abi-029f63.portable032e.dmnojyqx/abi-033e-noah-execution.0vh8zntu/source/lib/vmm.c:81:15: error: use of undeclared identifier 'HV_SUCCESS'
+   81 |     if (rc != HV_SUCCESS) {
+      |               ^
+/Users/fernando/.noah/releases/0.24.nApHQHxO/abi-029f63.portable032e.dmnojyqx/abi-033e-noah-execution.0vh8zntu/source/lib/vmm.c:86:27: error: use of undeclared identifier 'rc'
+   86 |             (unsigned int)rc,
+      |                           ^
+/Users/fernando/.noah/releases/0.24.nApHQHxO/abi-029f63.portable032e.dmnojyqx/abi-033e-noah-execution.0vh8zntu/source/lib/vmm.c:91:12: error: use of undeclared identifier 'rc'
+   91 |     return rc;
+      |            ^
+/Users/fernando/.noah/releases/0.24.nApHQHxO/abi-029f63.portable032e.dmnojyqx/abi-033e-noah-execution.0vh8zntu/source/lib/vmm.c:102:46: error: use of undeclared identifier 'HV_SUCCESS'
+  102 |   if (dw_hv_map(haddr, gaddr, size, prot) != HV_SUCCESS) {
+      |                                              ^
+/Users/fernando/.noah/releases/0.24.nApHQHxO/abi-029f63.portable032e.dmnojyqx/abi-033e-noah-execution.0vh8zntu/source/lib/vmm.c:117:7: error: call to undeclared function 'hv_vcpu_write_fpstate'; ISO C99 and later do not support implicit function declarations [-Wimplicit-function-declaration]
+  117 |   if (hv_vcpu_write_fpstate(vcpu->vcpuid, buffer, size) != HV_SUCCESS) {
+      |       ^
+/Users/fernando/.noah/releases/0.24.nApHQHxO/abi-029f63.portable032e.dmnojyqx/abi-033e-noah-execution.0vh8zntu/source/lib/vmm.c:117:60: error: use of undeclared identifier 'HV_SUCCESS'
+  117 |   if (hv_vcpu_write_fpstate(vcpu->vcpuid, buffer, size) != HV_SUCCESS) {
+      |                                                            ^
+/Users/fernando/.noah/releases/0.24.nApHQHxO/abi-029f63.portable032e.dmnojyqx/abi-033e-noah-execution.0vh8zntu/source/lib/vmm.c:126:7: error: call to undeclared function 'hv_vcpu_enable_native_msr'; ISO C99 and later do not support implicit function declarations [-Wimplicit-function-declaration]
+  126 |   if (hv_vcpu_enable_native_msr(vcpu->vcpuid, msr, enable) != HV_SUCCESS) {
+      |       ^
+/Users/fernando/.noah/releases/0.24.nApHQHxO/abi-029f63.portable032e.dmnojyqx/abi-033e-noah-execution.0vh8zntu/source/lib/vmm.c:126:63: error: use of undeclared identifier 'HV_SUCCESS'
+  126 |   if (hv_vcpu_enable_native_msr(vcpu->vcpuid, msr, enable) != HV_SUCCESS) {
+      |                                                               ^
+/Users/fernando/.noah/releases/0.24.nApHQHxO/abi-029f63.portable032e.dmnojyqx/abi-033e-noah-execution.0vh8zntu/source/lib/vmm.c:135:3: error: use of undeclared identifier 'hv_return_t'
+  135 |   hv_return_t ret;
+      |   ^
+/Users/fernando/.noah/releases/0.24.nApHQHxO/abi-029f63.portable032e.dmnojyqx/abi-033e-noah-execution.0vh8zntu/source/lib/vmm.c:143:3: error: use of undeclared identifier 'ret'
+  143 |   ret = hv_vm_create(HV_VM_DEFAULT);
+      |   ^
+/Users/fernando/.noah/releases/0.24.nApHQHxO/abi-029f63.portable032e.dmnojyqx/abi-033e-noah-execution.0vh8zntu/source/lib/vmm.c:143:9: error: call to undeclared function 'hv_vm_create'; ISO C99 and later do not support implicit function declarations [-Wimplicit-function-declaration]
+  143 |   ret = hv_vm_create(HV_VM_DEFAULT);
+      |         ^
+/Users/fernando/.noah/releases/0.24.nApHQHxO/abi-029f63.portable032e.dmnojyqx/abi-033e-noah-execution.0vh8zntu/source/lib/vmm.c:143:22: error: use of undeclared identifier 'HV_VM_DEFAULT'
+  143 |   ret = hv_vm_create(HV_VM_DEFAULT);
+      |                      ^
+/Users/fernando/.noah/releases/0.24.nApHQHxO/abi-029f63.portable032e.dmnojyqx/abi-033e-noah-execution.0vh8zntu/source/lib/vmm.c:144:7: error: use of undeclared identifier 'ret'
+  144 |   if (ret != HV_SUCCESS) {
+      |       ^
+/Users/fernando/.noah/releases/0.24.nApHQHxO/abi-029f63.portable032e.dmnojyqx/abi-033e-noah-execution.0vh8zntu/source/lib/vmm.c:144:14: error: use of undeclared identifier 'HV_SUCCESS'
+  144 |   if (ret != HV_SUCCESS) {
+      |              ^
+/Users/fernando/.noah/releases/0.24.nApHQHxO/abi-029f63.portable032e.dmnojyqx/abi-033e-noah-execution.0vh8zntu/source/lib/vmm.c:145:53: error: use of undeclared identifier 'ret'
+  145 |     panic("could not create the vm: error code %x", ret);
+      |                                                     ^
+/Users/fernando/.noah/releases/0.24.nApHQHxO/abi-029f63.portable032e.dmnojyqx/abi-033e-noah-execution.0vh8zntu/source/lib/vmm.c:159:3: error: use of undeclared identifier 'hv_return_t'
+  159 |   hv_return_t ret;
+      |   ^
+/Users/fernando/.noah/releases/0.24.nApHQHxO/abi-029f63.portable032e.dmnojyqx/abi-033e-noah-execution.0vh8zntu/source/lib/vmm.c:163:5: error: use of undeclared identifier 'ret'
+  163 |     ret = hv_vcpu_destroy(vcpu->vcpuid);
+      |     ^
+/Users/fernando/.noah/releases/0.24.nApHQHxO/abi-029f63.portable032e.dmnojyqx/abi-033e-noah-execution.0vh8zntu/source/lib/vmm.c:163:11: error: call to undeclared function 'hv_vcpu_destroy'; ISO C99 and later do not support implicit function declarations [-Wimplicit-function-declaration]
+  163 |     ret = hv_vcpu_destroy(vcpu->vcpuid);
+      |           ^
+/Users/fernando/.noah/releases/0.24.nApHQHxO/abi-029f63.portable032e.dmnojyqx/abi-033e-noah-execution.0vh8zntu/source/lib/vmm.c:164:9: error: use of undeclared identifier 'ret'
+  164 |     if (ret != HV_SUCCESS) {
+      |         ^
+/Users/fernando/.noah/releases/0.24.nApHQHxO/abi-029f63.portable032e.dmnojyqx/abi-033e-noah-execution.0vh8zntu/source/lib/vmm.c:164:16: error: use of undeclared identifier 'HV_SUCCESS'
+  164 |     if (ret != HV_SUCCESS) {
+      |                ^
+/Users/fernando/.noah/releases/0.24.nApHQHxO/abi-029f63.portable032e.dmnojyqx/abi-033e-noah-execution.0vh8zntu/source/lib/vmm.c:165:58: error: use of undeclared identifier 'ret'
+  165 |       panic("could not destroy the vcpu: error code %x", ret);
+      |                                                          ^
+/Users/fernando/.noah/releases/0.24.nApHQHxO/abi-029f63.portable032e.dmnojyqx/abi-033e-noah-execution.0vh8zntu/source/lib/vmm.c:172:3: error: use of undeclared identifier 'ret'
+  172 |   ret = hv_vm_destroy();
+      |   ^
+/Users/fernando/.noah/releases/0.24.nApHQHxO/abi-029f63.portable032e.dmnojyqx/abi-033e-noah-execution.0vh8zntu/source/lib/vmm.c:172:9: error: call to undeclared function 'hv_vm_destroy'; ISO C99 and later do not support implicit function declarations [-Wimplicit-function-declaration]
+  172 |   ret = hv_vm_destroy();
+      |         ^
+/Users/fernando/.noah/releases/0.24.nApHQHxO/abi-029f63.portable032e.dmnojyqx/abi-033e-noah-execution.0vh8zntu/source/lib/vmm.c:173:7: error: use of undeclared identifier 'ret'
+  173 |   if (ret != HV_SUCCESS) {
+      |       ^
+/Users/fernando/.noah/releases/0.24.nApHQHxO/abi-029f63.portable032e.dmnojyqx/abi-033e-noah-execution.0vh8zntu/source/lib/vmm.c:173:14: error: use of undeclared identifier 'HV_SUCCESS'
+  173 |   if (ret != HV_SUCCESS) {
+      |              ^
+/Users/fernando/.noah/releases/0.24.nApHQHxO/abi-029f63.portable032e.dmnojyqx/abi-033e-noah-execution.0vh8zntu/source/lib/vmm.c:174:54: error: use of undeclared identifier 'ret'
+  174 |     panic("could not destroy the vm: error code %x", ret);
+      |                                                      ^
+/Users/fernando/.noah/releases/0.24.nApHQHxO/abi-029f63.portable032e.dmnojyqx/abi-033e-noah-execution.0vh8zntu/source/lib/vmm.c:184:3: error: use of undeclared identifier 'hv_return_t'
+  184 |   hv_return_t ret;
+      |   ^
+/Users/fernando/.noah/releases/0.24.nApHQHxO/abi-029f63.portable032e.dmnojyqx/abi-033e-noah-execution.0vh8zntu/source/lib/vmm.c:185:3: error: use of undeclared identifier 'hv_vcpuid_t'
+  185 |   hv_vcpuid_t vcpuid;
+      |   ^
+/Users/fernando/.noah/releases/0.24.nApHQHxO/abi-029f63.portable032e.dmnojyqx/abi-033e-noah-execution.0vh8zntu/source/lib/vmm.c:187:3: error: use of undeclared identifier 'ret'
+  187 |   ret = hv_vcpu_create(&vcpuid, HV_VCPU_DEFAULT);
+      |   ^
+/Users/fernando/.noah/releases/0.24.nApHQHxO/abi-029f63.portable032e.dmnojyqx/abi-033e-noah-execution.0vh8zntu/source/lib/vmm.c:187:9: error: call to undeclared function 'hv_vcpu_create'; ISO C99 and later do not support implicit function declarations [-Wimplicit-function-declaration]
+  187 |   ret = hv_vcpu_create(&vcpuid, HV_VCPU_DEFAULT);
+      |         ^
+/Users/fernando/.noah/releases/0.24.nApHQHxO/abi-029f63.portable032e.dmnojyqx/abi-033e-noah-execution.0vh8zntu/source/lib/vmm.c:187:25: error: use of undeclared identifier 'vcpuid'
+  187 |   ret = hv_vcpu_create(&vcpuid, HV_VCPU_DEFAULT);
+      |                         ^
+/Users/fernando/.noah/releases/0.24.nApHQHxO/abi-029f63.portable032e.dmnojyqx/abi-033e-noah-execution.0vh8zntu/source/lib/vmm.c:187:33: error: use of undeclared identifier 'HV_VCPU_DEFAULT'
+  187 |   ret = hv_vcpu_create(&vcpuid, HV_VCPU_DEFAULT);
+      |                                 ^
+/Users/fernando/.noah/releases/0.24.nApHQHxO/abi-029f63.portable032e.dmnojyqx/abi-033e-noah-execution.0vh8zntu/source/lib/vmm.c:188:7: error: use of undeclared identifier 'ret'
+  188 |   if (ret != HV_SUCCESS) {
+      |       ^
+/Users/fernando/.noah/releases/0.24.nApHQHxO/abi-029f63.portable032e.dmnojyqx/abi-033e-noah-execution.0vh8zntu/source/lib/vmm.c:188:14: error: use of undeclared identifier 'HV_SUCCESS'
+  188 |   if (ret != HV_SUCCESS) {
+      |              ^
+/Users/fernando/.noah/releases/0.24.nApHQHxO/abi-029f63.portable032e.dmnojyqx/abi-033e-noah-execution.0vh8zntu/source/lib/vmm.c:189:53: error: use of undeclared identifier 'ret'
+  189 |     panic("could not create a vcpu: error code %x", ret);
+      |                                                     ^
+/Users/fernando/.noah/releases/0.24.nApHQHxO/abi-029f63.portable032e.dmnojyqx/abi-033e-noah-execution.0vh8zntu/source/lib/vmm.c:196:18: error: use of undeclared identifier 'vcpuid'
+  196 |   vcpu->vcpuid = vcpuid;
+      |                  ^
+/Users/fernando/.noah/releases/0.24.nApHQHxO/abi-029f63.portable032e.dmnojyqx/abi-033e-noah-execution.0vh8zntu/source/lib/vmm.c:223:3: error: use of undeclared identifier 'hv_return_t'
+  223 |   hv_return_t destroy_rc =
+      |   ^
+/Users/fernando/.noah/releases/0.24.nApHQHxO/abi-029f63.portable032e.dmnojyqx/abi-033e-noah-execution.0vh8zntu/source/lib/vmm.c:227:7: error: use of undeclared identifier 'destroy_rc'
+  227 |       destroy_rc != HV_SUCCESS)
+      |       ^
+/Users/fernando/.noah/releases/0.24.nApHQHxO/abi-029f63.portable032e.dmnojyqx/abi-033e-noah-execution.0vh8zntu/source/lib/vmm.c:227:21: error: use of undeclared identifier 'HV_SUCCESS'
+  227 |       destroy_rc != HV_SUCCESS)
+      |                     ^
+/Users/fernando/.noah/releases/0.24.nApHQHxO/abi-029f63.portable032e.dmnojyqx/abi-033e-noah-execution.0vh8zntu/source/lib/vmm.c:231:23: error: use of undeclared identifier 'destroy_rc'
+  231 |         (unsigned int)destroy_rc);
+      |                       ^
+/Users/fernando/.noah/releases/0.24.nApHQHxO/abi-029f63.portable032e.dmnojyqx/abi-033e-noah-execution.0vh8zntu/source/lib/vmm.c:243:21: error: use of undeclared identifier 'HV_X86_RIP'
+  243 |   vmm_read_register(HV_X86_RIP, &value);
+      |                     ^
+/Users/fernando/.noah/releases/0.24.nApHQHxO/abi-029f63.portable032e.dmnojyqx/abi-033e-noah-execution.0vh8zntu/source/lib/vmm.c:245:21: error: use of undeclared identifier 'HV_X86_RAX'
+  245 |   vmm_read_register(HV_X86_RAX, &value);
+      |                     ^
+/Users/fernando/.noah/releases/0.24.nApHQHxO/abi-029f63.portable032e.dmnojyqx/abi-033e-noah-execution.0vh8zntu/source/lib/vmm.c:247:21: error: use of undeclared identifier 'HV_X86_RBX'
+  247 |   vmm_read_register(HV_X86_RBX, &value);
+      |                     ^
+/Users/fernando/.noah/releases/0.24.nApHQHxO/abi-029f63.portable032e.dmnojyqx/abi-033e-noah-execution.0vh8zntu/source/lib/vmm.c:249:21: error: use of undeclared identifier 'HV_X86_RCX'
+  249 |   vmm_read_register(HV_X86_RCX, &value);
+      |                     ^
+/Users/fernando/.noah/releases/0.24.nApHQHxO/abi-029f63.portable032e.dmnojyqx/abi-033e-noah-execution.0vh8zntu/source/lib/vmm.c:251:21: error: use of undeclared identifier 'HV_X86_RDX'
+  251 |   vmm_read_register(HV_X86_RDX, &value);
+      |                     ^
+/Users/fernando/.noah/releases/0.24.nApHQHxO/abi-029f63.portable032e.dmnojyqx/abi-033e-noah-execution.0vh8zntu/source/lib/vmm.c:253:21: error: use of undeclared identifier 'HV_X86_RDI'
+  253 |   vmm_read_register(HV_X86_RDI, &value);
+      |                     ^
+/Users/fernando/.noah/releases/0.24.nApHQHxO/abi-029f63.portable032e.dmnojyqx/abi-033e-noah-execution.0vh8zntu/source/lib/vmm.c:255:21: error: use of undeclared identifier 'HV_X86_RSI'
+  255 |   vmm_read_register(HV_X86_RSI, &value);
+      |                     ^
+/Users/fernando/.noah/releases/0.24.nApHQHxO/abi-029f63.portable032e.dmnojyqx/abi-033e-noah-execution.0vh8zntu/source/lib/vmm.c:257:21: error: use of undeclared identifier 'HV_X86_RBP'
+  257 |   vmm_read_register(HV_X86_RBP, &value);
+      |                     ^
+/Users/fernando/.noah/releases/0.24.nApHQHxO/abi-029f63.portable032e.dmnojyqx/abi-033e-noah-execution.0vh8zntu/source/lib/vmm.c:265:17: error: use of undeclared identifier 'VMCS_RO_VMEXIT_INSTR_LEN'
+  265 |   vmm_read_vmcs(VMCS_RO_VMEXIT_INSTR_LEN, &instlen);
+      |                 ^
+/Users/fernando/.noah/releases/0.24.nApHQHxO/abi-029f63.portable032e.dmnojyqx/abi-033e-noah-execution.0vh8zntu/source/lib/vmm.c:266:21: error: use of undeclared identifier 'HV_X86_RIP'
+  266 |   vmm_read_register(HV_X86_RIP, &rip);
+      |                     ^
+/Users/fernando/.noah/releases/0.24.nApHQHxO/abi-029f63.portable032e.dmnojyqx/abi-033e-noah-execution.0vh8zntu/source/lib/vmm.c:286:28: error: invalid application of 'sizeof' to an incomplete type 'const uint32_t[]' (aka 'const unsigned int[]')
+  286 |   for (uint64_t i = 0; i < NR_X86_REG_LIST; i++) {
+      |                            ^~~~~~~~~~~~~~~
+/Users/fernando/.noah/releases/0.24.nApHQHxO/abi-029f63.portable032e.dmnojyqx/abi-033e-noah-execution.0vh8zntu/source/include/x86/vmx.h:185:32: note: expanded from macro 'NR_X86_REG_LIST'
+  185 | #define NR_X86_REG_LIST (sizeof(x86_reg_list) / sizeof(uint32_t) - 1)
+      |                                ^~~~~~~~~~~~~~
+/Users/fernando/.noah/releases/0.24.nApHQHxO/abi-029f63.portable032e.dmnojyqx/abi-033e-noah-execution.0vh8zntu/source/lib/vmm.c:292:17: error: use of undeclared identifier 'VMCS_CTRL_PIN_BASED'
+  292 |   vmm_read_vmcs(VMCS_CTRL_PIN_BASED, &pinbased);
+      |                 ^
+/Users/fernando/.noah/releases/0.24.nApHQHxO/abi-029f63.portable032e.dmnojyqx/abi-033e-noah-execution.0vh8zntu/source/lib/vmm.c:302:28: error: invalid application of 'sizeof' to an incomplete type 'const uint32_t[]' (aka 'const unsigned int[]')
+  302 |   for (uint64_t i = 0; i < NR_VMCS_FIELD_MASKED; i++) {
+      |                            ^~~~~~~~~~~~~~~~~~~~
+/Users/fernando/.noah/releases/0.24.nApHQHxO/abi-029f63.portable032e.dmnojyqx/abi-033e-noah-execution.0vh8zntu/source/include/x86/vmx.h:6:31: note: expanded from macro 'NR_VMCS_FIELD_MASKED'
+    6 | #define NR_VMCS_FIELD_MASKED (elementsof(vmcs_field_masked_list) - 1)
+      |                               ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+/Users/fernando/.noah/releases/0.24.nApHQHxO/abi-029f63.portable032e.dmnojyqx/abi-033e-noah-execution.0vh8zntu/source/include/x86/vmx.h:4:35: note: expanded from macro 'elementsof'
+    4 | #define elementsof(array) ( sizeof(array) / sizeof((array)[0]) )
+      |                                   ^~~~~~~
+/Users/fernando/.noah/releases/0.24.nApHQHxO/abi-029f63.portable032e.dmnojyqx/abi-033e-noah-execution.0vh8zntu/source/lib/vmm.c:305:5: error: use of undeclared identifier 'hv_return_t'
+  305 |     hv_return_t ret = hv_vmx_vcpu_read_vmcs(
+      |     ^
+/Users/fernando/.noah/releases/0.24.nApHQHxO/abi-029f63.portable032e.dmnojyqx/abi-033e-noah-execution.0vh8zntu/source/lib/vmm.c:308:9: error: use of undeclared identifier 'ret'
+  308 |     if (ret != HV_SUCCESS) {
+      |         ^
+/Users/fernando/.noah/releases/0.24.nApHQHxO/abi-029f63.portable032e.dmnojyqx/abi-033e-noah-execution.0vh8zntu/source/lib/vmm.c:308:16: error: use of undeclared identifier 'HV_SUCCESS'
+  308 |     if (ret != HV_SUCCESS) {
+      |                ^
+/Users/fernando/.noah/releases/0.24.nApHQHxO/abi-029f63.portable032e.dmnojyqx/abi-033e-noah-execution.0vh8zntu/source/lib/vmm.c:312:25: error: use of undeclared identifier 'ret'
+  312 |           (unsigned int)ret);
+      |                         ^
+/Users/fernando/.noah/releases/0.24.nApHQHxO/abi-029f63.portable032e.dmnojyqx/abi-033e-noah-execution.0vh8zntu/source/lib/vmm.c:322:3: error: call to undeclared function 'hv_vcpu_read_fpstate'; ISO C99 and later do not support implicit function declarations [-Wimplicit-function-declaration]
+  322 |   hv_vcpu_read_fpstate(vcpu->vcpuid, snapshot->fpu_states, sizeof snapshot->fpu_states);
+      |   ^
+/Users/fernando/.noah/releases/0.24.nApHQHxO/abi-029f63.portable032e.dmnojyqx/abi-033e-noah-execution.0vh8zntu/source/lib/vmm.c:348:28: error: invalid application of 'sizeof' to an incomplete type 'const uint32_t[]' (aka 'const unsigned int[]')
+  348 |   for (uint64_t i = 0; i < NR_VMCS_FIELD_MASKED; i++) {
+      |                            ^~~~~~~~~~~~~~~~~~~~
+/Users/fernando/.noah/releases/0.24.nApHQHxO/abi-029f63.portable032e.dmnojyqx/abi-033e-noah-execution.0vh8zntu/source/include/x86/vmx.h:6:31: note: expanded from macro 'NR_VMCS_FIELD_MASKED'
+    6 | #define NR_VMCS_FIELD_MASKED (elementsof(vmcs_field_masked_list) - 1)
+      |                               ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+/Users/fernando/.noah/releases/0.24.nApHQHxO/abi-029f63.portable032e.dmnojyqx/abi-033e-noah-execution.0vh8zntu/source/include/x86/vmx.h:4:35: note: expanded from macro 'elementsof'
+    4 | #define elementsof(array) ( sizeof(array) / sizeof((array)[0]) )
+      |                                   ^~~~~~~
+/Users/fernando/.noah/releases/0.24.nApHQHxO/abi-029f63.portable032e.dmnojyqx/abi-033e-noah-execution.0vh8zntu/source/lib/vmm.c:353:5: error: use of undeclared identifier 'hv_return_t'
+  353 |     hv_return_t ret = hv_vmx_vcpu_write_vmcs(
+      |     ^
+/Users/fernando/.noah/releases/0.24.nApHQHxO/abi-029f63.portable032e.dmnojyqx/abi-033e-noah-execution.0vh8zntu/source/lib/vmm.c:356:9: error: use of undeclared identifier 'ret'
+  356 |     if (ret != HV_SUCCESS) {
+      |         ^
+/Users/fernando/.noah/releases/0.24.nApHQHxO/abi-029f63.portable032e.dmnojyqx/abi-033e-noah-execution.0vh8zntu/source/lib/vmm.c:356:16: error: use of undeclared identifier 'HV_SUCCESS'
+  356 |     if (ret != HV_SUCCESS) {
+      |                ^
+/Users/fernando/.noah/releases/0.24.nApHQHxO/abi-029f63.portable032e.dmnojyqx/abi-033e-noah-execution.0vh8zntu/source/lib/vmm.c:359:7: error: use of undeclared identifier 'hv_return_t'
+  359 |       hv_return_t rd = hv_vmx_vcpu_read_vmcs(
+      |       ^
+/Users/fernando/.noah/releases/0.24.nApHQHxO/abi-029f63.portable032e.dmnojyqx/abi-033e-noah-execution.0vh8zntu/source/lib/vmm.c:362:11: error: use of undeclared identifier 'rd'
+  362 |       if (rd != HV_SUCCESS || actual != value) {
+      |           ^
+/Users/fernando/.noah/releases/0.24.nApHQHxO/abi-029f63.portable032e.dmnojyqx/abi-033e-noah-execution.0vh8zntu/source/lib/vmm.c:362:17: error: use of undeclared identifier 'HV_SUCCESS'
+  362 |       if (rd != HV_SUCCESS || actual != value) {
+      |                 ^
+/Users/fernando/.noah/releases/0.24.nApHQHxO/abi-029f63.portable032e.dmnojyqx/abi-033e-noah-execution.0vh8zntu/source/lib/vmm.c:366:27: error: use of undeclared identifier 'ret'
+  366 |             (unsigned int)ret);
+      |                           ^
+/Users/fernando/.noah/releases/0.24.nApHQHxO/abi-029f63.portable032e.dmnojyqx/abi-033e-noah-execution.0vh8zntu/source/lib/vmm.c:374:28: error: invalid application of 'sizeof' to an incomplete type 'const uint32_t[]' (aka 'const unsigned int[]')
+  374 |   for (uint64_t i = 0; i < NR_X86_REG_LIST; i++) {
+      |                            ^~~~~~~~~~~~~~~
+/Users/fernando/.noah/releases/0.24.nApHQHxO/abi-029f63.portable032e.dmnojyqx/abi-033e-noah-execution.0vh8zntu/source/include/x86/vmx.h:185:32: note: expanded from macro 'NR_X86_REG_LIST'
+  185 | #define NR_X86_REG_LIST (sizeof(x86_reg_list) / sizeof(uint32_t) - 1)
+      |                                ^~~~~~~~~~~~~~
+/Users/fernando/.noah/releases/0.24.nApHQHxO/abi-029f63.portable032e.dmnojyqx/abi-033e-noah-execution.0vh8zntu/source/lib/vmm.c:379:3: error: call to undeclared function 'hv_vcpu_write_fpstate'; ISO C99 and later do not support implicit function declarations [-Wimplicit-function-declaration]
+  379 |   hv_vcpu_write_fpstate(vcpu->vcpuid, snapshot->fpu_states, sizeof snapshot->fpu_states);
+      |   ^
+/Users/fernando/.noah/releases/0.24.nApHQHxO/abi-029f63.portable032e.dmnojyqx/abi-033e-noah-execution.0vh8zntu/source/lib/vmm.c:394:85: error: use of undeclared identifier 'HV_SUCCESS'
+  394 |     if (dw_hv_map(p->haddr, p->gaddr, p->size, linux_mprot_to_hv_mflag(p->prot)) != HV_SUCCESS)
+      |                                                                                     ^
+/Users/fernando/.noah/releases/0.24.nApHQHxO/abi-029f63.portable032e.dmnojyqx/abi-033e-noah-execution.0vh8zntu/source/lib/vmm.c:399:85: error: use of undeclared identifier 'HV_SUCCESS'
+  399 |     if (dw_hv_map(p->haddr, p->gaddr, p->size, linux_mprot_to_hv_mflag(p->prot)) != HV_SUCCESS)
+      |                                                                                     ^
+/Users/fernando/.noah/releases/0.24.nApHQHxO/abi-029f63.portable032e.dmnojyqx/abi-033e-noah-execution.0vh8zntu/source/lib/vmm.c:408:3: error: use of undeclared identifier 'hv_return_t'
+  408 |   hv_return_t ret;
+      |   ^
+/Users/fernando/.noah/releases/0.24.nApHQHxO/abi-029f63.portable032e.dmnojyqx/abi-033e-noah-execution.0vh8zntu/source/lib/vmm.c:413:3: error: use of undeclared identifier 'ret'
+  413 |   ret = hv_vm_create(HV_VM_DEFAULT);
+      |   ^
+/Users/fernando/.noah/releases/0.24.nApHQHxO/abi-029f63.portable032e.dmnojyqx/abi-033e-noah-execution.0vh8zntu/source/lib/vmm.c:413:9: error: call to undeclared function 'hv_vm_create'; ISO C99 and later do not support implicit function declarations [-Wimplicit-function-declaration]
+  413 |   ret = hv_vm_create(HV_VM_DEFAULT);
+      |         ^
+/Users/fernando/.noah/releases/0.24.nApHQHxO/abi-029f63.portable032e.dmnojyqx/abi-033e-noah-execution.0vh8zntu/source/lib/vmm.c:413:22: error: use of undeclared identifier 'HV_VM_DEFAULT'
+  413 |   ret = hv_vm_create(HV_VM_DEFAULT);
+      |                      ^
+/Users/fernando/.noah/releases/0.24.nApHQHxO/abi-029f63.portable032e.dmnojyqx/abi-033e-noah-execution.0vh8zntu/source/lib/vmm.c:414:7: error: use of undeclared identifier 'ret'
+  414 |   if (ret != HV_SUCCESS) {
+      |       ^
+/Users/fernando/.noah/releases/0.24.nApHQHxO/abi-029f63.portable032e.dmnojyqx/abi-033e-noah-execution.0vh8zntu/source/lib/vmm.c:414:14: error: use of undeclared identifier 'HV_SUCCESS'
+  414 |   if (ret != HV_SUCCESS) {
+      |              ^
+/Users/fernando/.noah/releases/0.24.nApHQHxO/abi-029f63.portable032e.dmnojyqx/abi-033e-noah-execution.0vh8zntu/source/lib/vmm.c:415:21: error: use of undeclared identifier 'ret'
+  415 |     if (!retried && ret == HV_NO_DEVICE) {
+      |                     ^
+/Users/fernando/.noah/releases/0.24.nApHQHxO/abi-029f63.portable032e.dmnojyqx/abi-033e-noah-execution.0vh8zntu/source/lib/vmm.c:415:28: error: use of undeclared identifier 'HV_NO_DEVICE'
+  415 |     if (!retried && ret == HV_NO_DEVICE) {
+      |                            ^
+/Users/fernando/.noah/releases/0.24.nApHQHxO/abi-029f63.portable032e.dmnojyqx/abi-033e-noah-execution.0vh8zntu/source/lib/vmm.c:421:53: error: use of undeclared identifier 'ret'
+  421 |     panic("could not create the vm: error code %x", ret);
+      |                                                     ^
+/Users/fernando/.noah/releases/0.24.nApHQHxO/abi-029f63.portable032e.dmnojyqx/abi-033e-noah-execution.0vh8zntu/source/lib/vmm.c:433:3: error: use of undeclared identifier 'ret'
+  433 |   ret = hv_vcpu_create(&vcpu->vcpuid, HV_VCPU_DEFAULT);
+      |   ^
+/Users/fernando/.noah/releases/0.24.nApHQHxO/abi-029f63.portable032e.dmnojyqx/abi-033e-noah-execution.0vh8zntu/source/lib/vmm.c:433:9: error: call to undeclared function 'hv_vcpu_create'; ISO C99 and later do not support implicit function declarations [-Wimplicit-function-declaration]
+  433 |   ret = hv_vcpu_create(&vcpu->vcpuid, HV_VCPU_DEFAULT);
+      |         ^
+/Users/fernando/.noah/releases/0.24.nApHQHxO/abi-029f63.portable032e.dmnojyqx/abi-033e-noah-execution.0vh8zntu/source/lib/vmm.c:433:39: error: use of undeclared identifier 'HV_VCPU_DEFAULT'
+  433 |   ret = hv_vcpu_create(&vcpu->vcpuid, HV_VCPU_DEFAULT);
+      |                                       ^
+/Users/fernando/.noah/releases/0.24.nApHQHxO/abi-029f63.portable032e.dmnojyqx/abi-033e-noah-execution.0vh8zntu/source/lib/vmm.c:434:7: error: use of undeclared identifier 'ret'
+  434 |   if (ret != HV_SUCCESS) {
+      |       ^
+/Users/fernando/.noah/releases/0.24.nApHQHxO/abi-029f63.portable032e.dmnojyqx/abi-033e-noah-execution.0vh8zntu/source/lib/vmm.c:434:14: error: use of undeclared identifier 'HV_SUCCESS'
+  434 |   if (ret != HV_SUCCESS) {
+      |              ^
+/Users/fernando/.noah/releases/0.24.nApHQHxO/abi-029f63.portable032e.dmnojyqx/abi-033e-noah-execution.0vh8zntu/source/lib/vmm.c:435:53: error: use of undeclared identifier 'ret'
+  435 |     panic("could not create a vcpu: error code %x", ret);
+      |                                                     ^
+/Users/fernando/.noah/releases/0.24.nApHQHxO/abi-029f63.portable032e.dmnojyqx/abi-033e-noah-execution.0vh8zntu/source/lib/vmm.c:456:19: error: unknown type name 'hv_x86_reg_t'
+  456 | vmm_read_register(hv_x86_reg_t reg, uint64_t *val)
+      |                   ^
+/Users/fernando/.noah/releases/0.24.nApHQHxO/abi-029f63.portable032e.dmnojyqx/abi-033e-noah-execution.0vh8zntu/source/lib/vmm.c:458:7: error: call to undeclared function 'hv_vcpu_read_register'; ISO C99 and later do not support implicit function declarations [-Wimplicit-function-declaration]
+  458 |   if (hv_vcpu_read_register(vcpu->vcpuid, reg, val) != HV_SUCCESS) {
+      |       ^
+/Users/fernando/.noah/releases/0.24.nApHQHxO/abi-029f63.portable032e.dmnojyqx/abi-033e-noah-execution.0vh8zntu/source/lib/vmm.c:458:56: error: use of undeclared identifier 'HV_SUCCESS'
+  458 |   if (hv_vcpu_read_register(vcpu->vcpuid, reg, val) != HV_SUCCESS) {
+      |                                                        ^
+/Users/fernando/.noah/releases/0.24.nApHQHxO/abi-029f63.portable032e.dmnojyqx/abi-033e-noah-execution.0vh8zntu/source/lib/vmm.c:466:20: error: unknown type name 'hv_x86_reg_t'
+  466 | vmm_write_register(hv_x86_reg_t reg, uint64_t val) {
+      |                    ^
+/Users/fernando/.noah/releases/0.24.nApHQHxO/abi-029f63.portable032e.dmnojyqx/abi-033e-noah-execution.0vh8zntu/source/lib/vmm.c:467:7: error: call to undeclared function 'hv_vcpu_write_register'; ISO C99 and later do not support implicit function declarations [-Wimplicit-function-declaration]
+  467 |   if (hv_vcpu_write_register(vcpu->vcpuid, reg, val) != HV_SUCCESS) {
+      |       ^
+/Users/fernando/.noah/releases/0.24.nApHQHxO/abi-029f63.portable032e.dmnojyqx/abi-033e-noah-execution.0vh8zntu/source/lib/vmm.c:467:57: error: use of undeclared identifier 'HV_SUCCESS'
+  467 |   if (hv_vcpu_write_register(vcpu->vcpuid, reg, val) != HV_SUCCESS) {
+      |                                                         ^
+/Users/fernando/.noah/releases/0.24.nApHQHxO/abi-029f63.portable032e.dmnojyqx/abi-033e-noah-execution.0vh8zntu/source/lib/vmm.c:475:14: error: unknown type name 'hv_x86_reg_t'
+  475 | vmm_read_msr(hv_x86_reg_t reg, uint64_t *val)
+      |              ^
+/Users/fernando/.noah/releases/0.24.nApHQHxO/abi-029f63.portable032e.dmnojyqx/abi-033e-noah-execution.0vh8zntu/source/lib/vmm.c:477:7: error: call to undeclared function 'hv_vcpu_read_msr'; ISO C99 and later do not support implicit function declarations [-Wimplicit-function-declaration]
+  477 |   if (hv_vcpu_read_msr(vcpu->vcpuid, reg, val) != HV_SUCCESS) {
+      |       ^
+/Users/fernando/.noah/releases/0.24.nApHQHxO/abi-029f63.portable032e.dmnojyqx/abi-033e-noah-execution.0vh8zntu/source/lib/vmm.c:477:51: error: use of undeclared identifier 'HV_SUCCESS'
+  477 |   if (hv_vcpu_read_msr(vcpu->vcpuid, reg, val) != HV_SUCCESS) {
+      |                                                   ^
+/Users/fernando/.noah/releases/0.24.nApHQHxO/abi-029f63.portable032e.dmnojyqx/abi-033e-noah-execution.0vh8zntu/source/lib/vmm.c:485:15: error: unknown type name 'hv_x86_reg_t'
+  485 | vmm_write_msr(hv_x86_reg_t reg, uint64_t val) {
+      |               ^
+/Users/fernando/.noah/releases/0.24.nApHQHxO/abi-029f63.portable032e.dmnojyqx/abi-033e-noah-execution.0vh8zntu/source/lib/vmm.c:486:7: error: call to undeclared function 'hv_vcpu_write_msr'; ISO C99 and later do not support implicit function declarations [-Wimplicit-function-declaration]
+  486 |   if (hv_vcpu_write_msr(vcpu->vcpuid, reg, val) != HV_SUCCESS) {
+      |       ^
+/Users/fernando/.noah/releases/0.24.nApHQHxO/abi-029f63.portable032e.dmnojyqx/abi-033e-noah-execution.0vh8zntu/source/lib/vmm.c:486:52: error: use of undeclared identifier 'HV_SUCCESS'
+  486 |   if (hv_vcpu_write_msr(vcpu->vcpuid, reg, val) != HV_SUCCESS) {
+      |                                                    ^
+/Users/fernando/.noah/releases/0.24.nApHQHxO/abi-029f63.portable032e.dmnojyqx/abi-033e-noah-execution.0vh8zntu/source/lib/vmm.c:494:15: error: unknown type name 'hv_x86_reg_t'
+  494 | vmm_read_vmcs(hv_x86_reg_t field, uint64_t *val)
+      |               ^
+/Users/fernando/.noah/releases/0.24.nApHQHxO/abi-029f63.portable032e.dmnojyqx/abi-033e-noah-execution.0vh8zntu/source/lib/vmm.c:497:3: error: use of undeclared identifier 'hv_return_t'
+  497 |   hv_return_t ret = hv_vmx_vcpu_read_vmcs(vcpu->vcpuid, field, val);
+      |   ^
+/Users/fernando/.noah/releases/0.24.nApHQHxO/abi-029f63.portable032e.dmnojyqx/abi-033e-noah-execution.0vh8zntu/source/lib/vmm.c:499:7: error: use of undeclared identifier 'ret'
+  499 |   if (ret != HV_SUCCESS) {
+      |       ^
+/Users/fernando/.noah/releases/0.24.nApHQHxO/abi-029f63.portable032e.dmnojyqx/abi-033e-noah-execution.0vh8zntu/source/lib/vmm.c:499:14: error: use of undeclared identifier 'HV_SUCCESS'
+  499 |   if (ret != HV_SUCCESS) {
+      |              ^
+/Users/fernando/.noah/releases/0.24.nApHQHxO/abi-029f63.portable032e.dmnojyqx/abi-033e-noah-execution.0vh8zntu/source/lib/vmm.c:503:23: error: use of undeclared identifier 'ret'
+  503 |         (unsigned int)ret);
+      |                       ^
+/Users/fernando/.noah/releases/0.24.nApHQHxO/abi-029f63.portable032e.dmnojyqx/abi-033e-noah-execution.0vh8zntu/source/lib/vmm.c:510:16: error: unknown type name 'hv_x86_reg_t'
+  510 | vmm_write_vmcs(hv_x86_reg_t field, uint64_t val) {
+      |                ^
+/Users/fernando/.noah/releases/0.24.nApHQHxO/abi-029f63.portable032e.dmnojyqx/abi-033e-noah-execution.0vh8zntu/source/lib/vmm.c:511:7: error: call to undeclared function 'hv_vmx_vcpu_write_vmcs'; ISO C99 and later do not support implicit function declarations [-Wimplicit-function-declaration]
+  511 |   if (hv_vmx_vcpu_write_vmcs(vcpu->vcpuid, field, val) != HV_SUCCESS) {
+      |       ^
+/Users/fernando/.noah/releases/0.24.nApHQHxO/abi-029f63.portable032e.dmnojyqx/abi-033e-noah-execution.0vh8zntu/source/lib/vmm.c:511:59: error: use of undeclared identifier 'HV_SUCCESS'
+  511 |   if (hv_vmx_vcpu_write_vmcs(vcpu->vcpuid, field, val) != HV_SUCCESS) {
+      |                                                           ^
+/Users/fernando/.noah/releases/0.24.nApHQHxO/abi-029f63.portable032e.dmnojyqx/abi-033e-noah-execution.0vh8zntu/source/lib/vmm.c:523:3: error: use of undeclared identifier 'hv_return_t'
+  523 |   hv_return_t rc =
+      |   ^
+/Users/fernando/.noah/releases/0.24.nApHQHxO/abi-029f63.portable032e.dmnojyqx/abi-033e-noah-execution.0vh8zntu/source/lib/vmm.c:526:7: error: use of undeclared identifier 'rc'
+  526 |   if (rc != HV_SUCCESS)
+      |       ^
+/Users/fernando/.noah/releases/0.24.nApHQHxO/abi-029f63.portable032e.dmnojyqx/abi-033e-noah-execution.0vh8zntu/source/lib/vmm.c:526:13: error: use of undeclared identifier 'HV_SUCCESS'
+  526 |   if (rc != HV_SUCCESS)
+      |             ^
+/Users/fernando/.noah/releases/0.24.nApHQHxO/abi-029f63.portable032e.dmnojyqx/abi-033e-noah-execution.0vh8zntu/source/lib/vmm.c:529:23: error: use of undeclared identifier 'rc'
+  529 |         (unsigned int)rc);
+      |                       ^
+/Users/fernando/.noah/releases/0.24.nApHQHxO/abi-029f63.portable032e.dmnojyqx/abi-033e-noah-execution.0vh8zntu/source/lib/vmm.c:531:7: error: use of undeclared identifier 'rc'
+  531 |   if (rc == HV_SUCCESS) {
+      |       ^
+/Users/fernando/.noah/releases/0.24.nApHQHxO/abi-029f63.portable032e.dmnojyqx/abi-033e-noah-execution.0vh8zntu/source/lib/vmm.c:531:13: error: use of undeclared identifier 'HV_SUCCESS'
+  531 |   if (rc == HV_SUCCESS) {
+      |             ^
+417 errors generated.

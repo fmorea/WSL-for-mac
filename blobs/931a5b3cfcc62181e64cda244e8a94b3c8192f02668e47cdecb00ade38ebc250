@@ -1,0 +1,40 @@
+WSL034B> printf '\n'; /bin/cat /proc/mounts; printf '\nWSL034D_%s=%s\n' MOUNTS $?
+
+wsl-root / apfs rw 0 0
+
+WSL034D_MOUNTS=0
+WSL034B> /bin/df -h; printf '\nWSL034D_%s=%s\n' DF $?
+Filesystem      Size  Used Avail Use% Mounted on
+wsl-root         12G  756M   12G   7% /
+
+WSL034D_DF=0
+WSL034B> /bin/uname -v; printf '\nWSL034D_%s=%s\n' UNAME $?
+WSL for Mac 0.34d
+
+WSL034D_UNAME=0
+WSL034B> /usr/bin/apt-cache policy bash; printf '\nWSL034D_%s=%s\n' APT $?
+bash:
+  Installed: 4.3-14ubuntu1.4
+  Candidate: 4.3-14ubuntu1.4
+  Version table:
+ *** 4.3-14ubuntu1.4 100
+        100 /var/lib/dpkg/status
+
+WSL034D_APT=0
+WSL034B> printf '\n42\n' | /bin/cat
+
+42
+WSL034B> printf '\nWSL034D_%s=%s\n' PIPE "${PIPESTATUS[*]}"
+
+WSL034D_PIPE=0 0
+WSL034B> d=$(/bin/mktemp -d /tmp/wsl034d.XXXXXX) || exit 97
+WSL034B> printf 'int main(void){return 42;}\n' | gcc -Wall -x c -o "$d/probe" - || exit 96
+WSL034B> printf '\nWSL034D_%s=%s\n' GCC 0
+
+WSL034D_GCC=0
+WSL034B> "$d/probe"; printf '\nWSL034D_%s=%s\n' ELF $?
+
+WSL034D_ELF=42
+WSL034B> /bin/rm -f "$d/probe" && /bin/rmdir "$d" || exit 95
+WSL034B> exit 0
+exit

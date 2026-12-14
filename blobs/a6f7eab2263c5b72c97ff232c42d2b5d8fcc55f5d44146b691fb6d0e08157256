@@ -1,0 +1,100 @@
+#!/usr/bin/env python3
+"""Read-only source and persisted trace handoff for 035e3c. No engine execution."""
+import argparse
+import hashlib
+import json
+import os
+from pathlib import Path
+import re
+import tempfile
+
+BASE = Path.home()/'.noah/releases/0.24.nApHQHxO/abi-029f63.portable032e.dmnojyqx'
+CP = BASE/'abi-035e2b-nested-clone.adhk3s1o'
+DL = Path.home()/'Downloads'
+DIAG = DL/'wsl-for-mac-035e3b-report-1t4ayqbd.json'
+PAT = re.compile(r'mac_wait_single_task|dw035e_threads|dw035e2_admission|dw033w_dynamic|dw033w_count|dw033v_frozen_maps|dw033v_child|proc\.nr_tasks|NOAH035E_THREAD_MODE_ACTIVE|pthread_atfork|\b(?:sys_fork|sys_vfork|sys_clone|mac_fork|mac_clone)\b')
+TRACE = re.compile(r'fork|clone|exec|reject|refus|ENOTSUP|EOPNOTSUPP|(?:ret|rc|result)[=: ]+-?95\b|(?:syscall|nr)[=: ]+(?:56|57|58|59)\b|thread.*(?:destroy|exit|ready|drain|mode)|admission', re.I)
+
+def sha(p):
+    h=hashlib.sha256()
+    with p.open('rb') as f:
+        for b in iter(lambda:f.read(1024*1024),b''): h.update(b)
+    return h.hexdigest()
+
+def load(p):
+    if p.is_symlink() or not p.is_file(): raise RuntimeError('Missing regular file: '+str(p))
+    return json.loads(p.read_text())
+
+def ranges(lines, matches, before=20, after=30):
+    out=[]
+    for i in sorted(set(matches)):
+        a,b=max(0,i-before),min(len(lines),i+after+1)
+        if out and a<=out[-1][1]: out[-1]=(out[-1][0],max(out[-1][1],b))
+        else: out.append((a,b))
+    return out
+
+def excerpt(p, whole=False):
+    if p.is_symlink() or not p.is_file() or p.stat().st_size>4*1024**2: return None
+    lines=p.read_text(errors='replace').splitlines()
+    m=[i for i,l in enumerate(lines) if PAT.search(l)]
+    if not whole and not m: return None
+    spans=[(0,len(lines))] if whole else ranges(lines,m)
+    return {'path':str(p),'sha256':sha(p),'line_count':len(lines),'matches':[i+1 for i in m],
+            'excerpts':[{'start':a+1,'end':b,'text':'\n'.join('%5d %s'%(i+1,lines[i]) for i in range(a,b))} for a,b in spans]}
+
+def main():
+    ap=argparse.ArgumentParser(description=__doc__); ap.add_argument('--run',action='store_true'); a=ap.parse_args()
+    if not a.run: ap.error('specify --run')
+    old=load(CP/'report.json'); diag=load(DIAG)
+    if old.get('verdict')!='NESTED_CLONE_PASS' or diag.get('verdict')!='LIFECYCLE_DIAGNOSTIC_COMPLETE' or not diag.get('baseline_unchanged') or diag.get('baseline')!=str(CP): raise RuntimeError('Unexpected baseline/diagnostic report')
+    engine=CP/'noah-x86_64'; image=CP/'full-xenial/xenial-case-sensitive.sparseimage'
+    for p,k in [(engine,'engine_sha256'),(image,'image_sha256')]:
+        if p.is_symlink() or not p.is_file() or sha(p)!=old[k]: raise RuntimeError('Artifact mismatch: '+str(p))
+    root=CP/'source'
+    if not root.is_dir() or root.is_symlink() or root.resolve()!=root: raise RuntimeError('Unexpected source location')
+    result={'checkpoint':str(CP),'engine_sha256':old['engine_sha256'],'image_sha256':old['image_sha256'],'diagnostic_report':str(DIAG),'cases':[], 'focused_traces':{}, 'session_traces':{},'sources':[], 'runner_excerpts':[], 'link_inputs':old.get('link_input_sha256',{}), 'profile_flags':{k:v for k,v in old.get('profile',{}).items() if k.startswith('DARWIN_WSL_') and str(v) in ('0','1')},'limitations':[]}
+    for case in diag.get('cases',[]):
+        name=case['name']; result['cases'].append({k:case[k] for k in ('name','ok','returncode') if k in case})
+        if name.startswith(('fork-','exec-','popen-')):
+            focus=diag.get('focused_traces',{}).get(name,{})
+            result['focused_traces'][name]=focus
+            result['session_traces'][name]=diag.get('session_traces',{}).get(name,{})
+            result['cases'][-1]['diagnostic_lines']=[l for l in case.get('output','').splitlines() if l.strip().startswith(('DIAG_','CASE_OK','NOAH033V_THREAD_CPU_DESTROYED'))]
+    # Read actual implementation, not just broad errno matches. Full process/fork files
+    # preserve lock and lifecycle context; other files get merged numbered windows.
+    candidates=[]
+    for directory,dirs,names in os.walk(root,followlinks=False):
+        dirs[:]=sorted(d for d in dirs if d not in ('.git','build','vendor','third_party','deps') and not (Path(directory)/d).is_symlink())
+        for name in sorted(names):
+            p=Path(directory)/name
+            if p.suffix not in ('.c','.h','.cc','.cpp'): continue
+            rel=str(p.relative_to(root))
+            whole=rel in ('src/proc/fork.c','src/proc/process.c','include/fork-cpu-033r.h','include/thread-cpu-033v.h','include/dw_threadstage.h','include/noah-execution-033e.h')
+            row=excerpt(p,whole)
+            if row:
+                row['relative_path']=rel; candidates.append(row)
+    result['sources']=candidates
+    # The CPU dispatcher may be synthesized by earlier runners. Capture the build
+    # lineage and exact string anchors without importing or executing them.
+    runner=DL/'wsl-for-mac-035e2b-resume-rolling.py'
+    if runner.is_file() and not runner.is_symlink():
+        lines=runner.read_text(errors='replace').splitlines()
+        p2=re.compile(r'dw035e_threads|dw035e2_admission|dw033w_dynamic|dw033w_count|dw033v_frozen_maps|dw033v_child|main-x86_64|patch_threads|patch_nested|main\.c|\b(?:donor|link_inputs|source_dir)\b')
+        hits=[i for i,l in enumerate(lines) if p2.search(l) and not l.startswith('C=')]
+        result['runner_excerpts']=[{'start':a+1,'end':b,'text':'\n'.join('%5d %s'%(i+1,lines[i]) for i in range(a,b) if not lines[i].startswith('C='))} for a,b in ranges(lines,hits,8,12)]
+    else: result['limitations'].append('035e2b runner missing')
+    if not any(any('dw035e_threads' in s['text'] for s in r['excerpts']) for r in candidates): result['limitations'].append('Active dispatcher source not found in checkpoint tree; inspect runner lineage.')
+    # Store only in Downloads; never touch checkpoint or disk image.
+    fd,name=tempfile.mkstemp(prefix='wsl-for-mac-035e3c-source-',suffix='.json',dir=DL)
+    with os.fdopen(fd,'w') as f:
+        json.dump(result,f,indent=2,ensure_ascii=False); f.write('\n'); f.flush(); os.fsync(f.fileno())
+    print('WSL035E3C_SOURCE_FILES',len(candidates))
+    for r in candidates: print('SOURCE',r['relative_path'],'matches',len(r['matches']))
+    for k,v in result['focused_traces'].items():
+        print('TRACE',k,'matches',v.get('matches',0))
+    for l in result['limitations']: print('REVIEW',l)
+    print('WSL035E3C_HANDOFF',name)
+    print('WSL035E3C_VERDICT SOURCE_HANDOFF_READY')
+    return 0
+
+if __name__=='__main__': raise SystemExit(main())

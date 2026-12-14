@@ -1,0 +1,14 @@
+NOAH033M_VERIFY_LOADER_OK rip=0x400c30 entry=0x400c30
+NOAH033M_PROGRAM_ENTRY rip=0x400c30
+NOAH033M_VERIFY_ENTER step=1 nr=12 rip=0x41a427 args=0,400c30,7fbfffff80,0,0,0
+NOAH033M_VERIFY_RETURN step=1 nr=12 ret=6455296
+NOAH033M_VERIFY_ENTER step=2 nr=2 rip=0x41b2d5 args=627168,80000,0,7fbfffffb5,20000000,7fbffff79f
+NOAH033M_VERIFY_RETURN step=2 nr=2 ret=3
+NOAH033M_VERIFY_ENTER step=3 nr=0 rip=0x41b2f5 args=3,7fbffff7b8,340,7fbfffffb5,20000000,7fbffff79f
+NOAH033M_VERIFY_RETURN step=3 nr=0 ret=832
+NOAH033M_VERIFY_ENTER step=4 nr=5 rip=0x41b262 args=3,7fbffff650,7fbffff650,10,627168,0
+NOAH033M_VERIFY_RETURN step=4 nr=5 ret=-5
+NOAH033M_VERIFY_ENTER step=5 nr=3 rip=0x41b3d5 args=3,3,7fbfffffb5,10,0,41fa6d
+NOAH033M_VERIFY_RETURN step=5 nr=3 ret=0
+NOAH033M_VERIFY_EXIT status=1 traps=5 entry=1
+033m VERIFY check line 652: f.arg[0]==0 && h.entered && traps>0

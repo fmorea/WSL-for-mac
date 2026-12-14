@@ -1,0 +1,37 @@
+{
+  "engine_version": "0.34d",
+  "engine_sha256": "0ec997de958e8aaf2e7903d99022efc8e67c1ad4fa71dd9121917e71a16cda01",
+  "unicorn_sha256": "51c4a6f3ce22628ecd3acd1c49b921a818ffb989ca2c473134cc7eb06094f256",
+  "engine_path": "/Users/fernando/.noah/releases/0.24.nApHQHxO/abi-029f63.portable032e.dmnojyqx/abi-034d-selective.7ca2eya8/noah-x86_64",
+  "prior_image_sha256": "42ddd445d4fcbcb546bf7c94881f8b454035e8756f22f0590bf58a56c6590fcd",
+  "tcp": true,
+  "dns": true,
+  "apt": false,
+  "created_dirs": [],
+  "dns_config": {
+    "servers": [
+      "8.8.8.8",
+      "8.8.4.4"
+    ],
+    "created": [
+      "etc/resolv.conf",
+      "etc/hosts"
+    ],
+    "nss_hosts": [
+      "files",
+      "dns"
+    ],
+    "source": "macOS default resolver"
+  },
+  "sources_created": true,
+  "localhost": true,
+  "apt_index_files": [
+    "archive.ubuntu.com_ubuntu_dists_xenial_InRelease",
+    "archive.ubuntu.com_ubuntu_dists_xenial_main_binary-amd64_Packages"
+  ],
+  "dpkg_status_unchanged": true,
+  "production_unchanged": true,
+  "source_unchanged": true,
+  "prior_image_unchanged": true,
+  "volume_detached": true
+}

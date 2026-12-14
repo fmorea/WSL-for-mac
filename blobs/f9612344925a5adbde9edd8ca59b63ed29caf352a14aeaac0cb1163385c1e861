@@ -1,0 +1,30 @@
+In file included from /Users/fernando/.noah/releases/0.24.nApHQHxO/abi-029f63.portable032e.dmnojyqx/source/src/debug.c:14:
+In file included from /Users/fernando/.noah/releases/0.24.nApHQHxO/abi-029f63.portable032e.dmnojyqx/source/include/vmm.h:10:
+/Users/fernando/.noah/releases/0.24.nApHQHxO/abi-029f63.portable032e.dmnojyqx/source/include/x86/vmx.h:164:3: error: use of undeclared identifier 'VMCS_VPID'
+  164 |   VMCS_FIELD_ENTRIES
+      |   ^
+/Users/fernando/.noah/releases/0.24.nApHQHxO/abi-029f63.portable032e.dmnojyqx/source/include/x86/vmx.h:9:20: note: expanded from macro 'VMCS_FIELD_ENTRIES'
+    9 |   MASK( VMCS_FIELD(VMCS_VPID) )                       \
+      |                    ^
+/Users/fernando/.noah/releases/0.24.nApHQHxO/abi-029f63.portable032e.dmnojyqx/source/include/x86/vmx.h:164:3: error: use of undeclared identifier 'VMCS_CTRL_POSTED_INT_N_VECTOR'
+/Users/fernando/.noah/releases/0.24.nApHQHxO/abi-029f63.portable032e.dmnojyqx/source/include/x86/vmx.h:10:20: note: expanded from macro 'VMCS_FIELD_ENTRIES'
+   10 |   MASK( VMCS_FIELD(VMCS_CTRL_POSTED_INT_N_VECTOR) )           \
+      |                    ^
+/Users/fernando/.noah/releases/0.24.nApHQHxO/abi-029f63.portable032e.dmnojyqx/source/include/x86/vmx.h:164:3: error: use of undeclared identifier 'VMCS_CTRL_EPTP_INDEX'
+/Users/fernando/.noah/releases/0.24.nApHQHxO/abi-029f63.portable032e.dmnojyqx/source/include/x86/vmx.h:11:20: note: expanded from macro 'VMCS_FIELD_ENTRIES'
+   11 |   MASK( VMCS_FIELD(VMCS_CTRL_EPTP_INDEX) )                    \
+      |                    ^
+/Users/fernando/.noah/releases/0.24.nApHQHxO/abi-029f63.portable032e.dmnojyqx/source/include/x86/vmx.h:164:3: error: use of undeclared identifier 'VMCS_GUEST_ES'
+/Users/fernando/.noah/releases/0.24.nApHQHxO/abi-029f63.portable032e.dmnojyqx/source/include/x86/vmx.h:12:14: note: expanded from macro 'VMCS_FIELD_ENTRIES'
+   12 |   VMCS_FIELD(VMCS_GUEST_ES)                           \
+      |              ^
+/Users/fernando/.noah/releases/0.24.nApHQHxO/abi-029f63.portable032e.dmnojyqx/source/include/x86/vmx.h:164:3: error: use of undeclared identifier 'VMCS_GUEST_CS'
+/Users/fernando/.noah/releases/0.24.nApHQHxO/abi-029f63.portable032e.dmnojyqx/source/include/x86/vmx.h:13:14: note: expanded from macro 'VMCS_FIELD_ENTRIES'
+   13 |   VMCS_FIELD(VMCS_GUEST_CS)                           \
+      |              ^
+/Users/fernando/.noah/releases/0.24.nApHQHxO/abi-029f63.portable032e.dmnojyqx/source/include/x86/vmx.h:164:3: error: use of undeclared identifier 'VMCS_GUEST_SS'
+/Users/fernando/.noah/releases/0.24.nApHQHxO/abi-029f63.portable032e.dmnojyqx/source/include/x86/vmx.h:14:14: note: expanded from macro 'VMCS_FIELD_ENTRIES'
+   14 |   VMCS_FIELD(VMCS_GUEST_SS)                           \
+      |              ^
+fatal error: too many errors emitted, stopping now [-ferror-limit=]
+7 errors generated.

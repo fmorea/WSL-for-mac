@@ -1,0 +1,10 @@
+/Users/fernando/.noah/releases/0.24.nApHQHxO/abi-029f63.portable032e.dmnojyqx/abi-033u1-macro-fix.x2ibu0dt/source/src/main.c:204:1: warning: function declared 'noreturn' should not return [-Winvalid-noreturn]
+  204 | }
+      | ^
+/Users/fernando/.noah/releases/0.24.nApHQHxO/abi-029f63.portable032e.dmnojyqx/abi-033u1-macro-fix.x2ibu0dt/source/src/main.c:549:16: warning: unknown attribute '_Noreturn' ignored [-Wunknown-attributes]
+  549 | __attribute__((noreturn))
+      |                ^~~~~~~~
+/Library/Developer/CommandLineTools/usr/lib/clang/17/include/stdnoreturn.h:17:18: note: expanded from macro 'noreturn'
+   17 | #define noreturn _Noreturn
+      |                  ^~~~~~~~~
+2 warnings generated.

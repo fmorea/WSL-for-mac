@@ -1,0 +1,1 @@
+WSL for Mac 0.40 PRIVATE development recovery archive. Do not publish this archive. File data are stored once by SHA-256. Use RESTORE.py --restore ARCHIVE --to DIRECTORY. Restores original paths relative to a new directory. No guest data or disk images are intended to be included. This is a recovery snapshot, not an independently verified clean source distribution.

@@ -1,0 +1,110 @@
+#!/opt/local/bin/python3.13
+"""One real APT update on the current WSL 0.40. No builds, wrappers, clones,
+rollback, security-policy changes or package installs. Existing trace hook only.
+60-second guest timeout; launcher handles normal shutdown/detach.
+"""
+import argparse, collections, fcntl, gzip, hashlib, json, os, pathlib, platform, plistlib, re, shutil, subprocess, sys, tempfile
+P=pathlib.Path
+HOME=P.home(); ACTIVE=HOME/'.noah/releases/0.40.dual.a96d801bb72c6cf1'; ENTRY=P('/opt/local/bin/wsl')
+PIN='d4370eae8e165c14c17cdcb4d13308e7b90903151c4e12490c71f09882a371a1'
+CMD=['--root','--timeout','60','--','/usr/bin/apt-get','-o','Debug::Acquire::gpgv=true','-o','Acquire::Retries=0','-o','Acquire::http::Timeout=8','-o','Acquire::https::Timeout=8','-o','Acquire::AllowInsecureRepositories=false','-o','APT::Get::AllowUnauthenticated=false','update']
+PID=re.compile(r'^pid=(\d+) (.*)$'); EX=re.compile(r'^EXEC_(BEGIN|READY) path=(\S+)'); EXIT=re.compile(r'^NOAH034A_EXIT status=(-?\d+)'); RET=re.compile(r'^NOAH033Y_RETURN nr=(\d+) ret=(-?\d+)'); DETAIL=re.compile(r'^NOAH035E3F_RETURN .*?\bnr=(\d+) .*?\bret=(-?\d+)'); BAD=re.compile(r'(?im)^(?:W:|E:|Err:)|Unknown error executing apt-key|NO_PUBKEY|BADSIG|ERRSIG|NODATA|EXPKEYSIG|REVKEYSIG|failed to fetch|some index files failed|gpgv exited with status [1-9]')
+# Ignore the routine EBADF sweep in fcntl/close in the short view, but count
+# it and keep a compressed original. Keep all other distinct errors per PID.
+NAMES={0:'read',1:'write',2:'open',3:'close',4:'stat',5:'fstat',6:'lstat',21:'access',22:'pipe',32:'dup',33:'dup2',56:'clone',57:'fork',58:'vfork',59:'execve',60:'exit',61:'wait4',72:'fcntl',76:'truncate',77:'ftruncate',82:'rename',83:'mkdir',87:'unlink',89:'readlink',90:'chmod',91:'fchmod',92:'chown',93:'fchown',105:'setuid',106:'setgid',113:'setreuid',114:'setregid',116:'setgroups',117:'setresuid',119:'setresgid',157:'prctl',231:'exit_group',257:'openat',258:'mkdirat',262:'newfstatat',263:'unlinkat',268:'fchmodat',269:'faccessat',292:'dup3',293:'pipe2',435:'clone3'}
+FOCUS=set(NAMES)-{0,1,3,72}
+def need(ok,msg):
+ if not ok: raise RuntimeError(msg)
+def owned(p,dir=False):
+ need(not p.is_symlink() and (p.is_dir() if dir else p.is_file()) and p.resolve()==p and p.stat().st_uid==os.getuid(),'Unsafe path: '+str(p));return p
+def parse(lines):
+ rows={}; malformed=0; count=0
+ def row(pid):return rows.setdefault(pid,{'exec':[],'children':set(),'exit':None,'negative':collections.Counter(),'samples':{},'last':collections.deque(maxlen=32),'events':collections.deque(maxlen=64)})
+ for raw in lines:
+  count+=1; m=PID.match(raw.rstrip('\n'))
+  if not m:malformed+=1;continue
+  pid=int(m[1]);s=m[2];r=row(pid)
+  e=EX.match(s)
+  if e:
+   item=[e[1],e[2]]
+   if len(r['exec'])<64:r['exec'].append(item)
+   r['events'].append(s[:500]);continue
+  e=EXIT.match(s)
+  if e:r['exit']=int(e[1]);r['events'].append(s);continue
+  d=DETAIL.match(s);t=RET.match(s)
+  if d or t:
+   v=d or t; nr,ret=map(int,v.groups());
+   if nr in {56,57,58,435} and ret>0:r['children'].add(ret);row(ret)
+   if d: r['events'].append(s[:500])
+   if t:
+    if ret<0:
+     key=f'{NAMES.get(nr,nr)}({nr})={ret}';r['negative'][key]+=1;r['samples'].setdefault(key,s[:500])
+    if nr in FOCUS or (ret<0 and not(nr in {3,72} and ret==-9)):
+     r['last'].append(s[:500])
+  elif re.search(r'REJECT|REFUS|CPU_ERROR|UNSUPPORTED|EXEC_FAIL|ASSERT|FORK_.*FAIL',s):r['events'].append(s[:500])
+ parent={}
+ for pid,r in rows.items():
+  for c in r['children']:
+   if c!=pid:parent.setdefault(c,pid)
+ def label(pid):
+  es=rows[pid]['exec'];return next((x[1] for x in reversed(es) if x[0]=='READY'),es[-1][1] if es else '(fork child)')
+ def ancestors(pid):
+  a=[];seen={pid}
+  while pid in parent and parent[pid] not in seen:
+   pid=parent[pid];a.append(pid);seen.add(pid)
+  return a
+ failures=[pid for pid,r in rows.items() if r['exit'] not in (0,None)]
+ keypids={pid for pid,r in rows.items() if any(re.search(r'/(?:apt-key|gpgv|gpgv2|gpg)$',x[1]) for x in r['exec'])}
+ relevant=set(failures)|keypids
+ for p in list(relevant):relevant.update(ancestors(p))
+ tree=[{'pid':pid,'parent':parent.get(pid),'program':label(pid),'exit':r['exit'],'exec':r['exec']} for pid,r in rows.items()]
+ focus=[]
+ for p in sorted(relevant):
+  r=rows[p];focus.append({'pid':p,'parent':parent.get(p),'program':label(p),'exit':r['exit'],'exec':r['exec'],'negative_counts':dict(r['negative']),'negative_samples':r['samples'],'recent_syscalls':list(r['last']),'events':list(r['events'])})
+ return {'lines':count,'unparsed':malformed,'process_tree':tree,'failure_pids':failures,'verifier_pids':sorted(keypids),'focus':focus}
+def valid(rc,s):return rc==0 and len(re.findall(r'(?m)^gpgv exited with status 0\s*$',s))>=4 and not BAD.search(s)
+def selftest():
+ sample=['pid=10 EXEC_READY path=/usr/bin/apt-get rip=0x1','pid=10 NOAH035E3F_RETURN hosttid=2 guesttid=10 seq=1 nr=56 a0=11 a1=0 a2=0 ret=11','pid=11 EXEC_READY path=/usr/bin/apt-key rip=0x2']+['pid=11 NOAH033Y_RETURN nr=72 ret=-9']*500+['pid=11 NOAH033Y_RETURN nr=257 ret=-13','pid=11 NOAH034A_EXIT status=2 parent=0','pid=10 NOAH034A_EXIT status=0 parent=1']
+ x=parse(sample);need(x['failure_pids']==[11],'exit detection');need(x['verifier_pids']==[11],'exec detection');need(x['process_tree'][1]['parent']==10,'parent detection');f=x['focus'][1];need(f['negative_counts']['fcntl(72)=-9']==500 and len(f['recent_syscalls'])==1,'dedup');need(f['negative_counts']['openat(257)=-13']==1,'meaningful errno retained');good='gpgv exited with status 0\n'*4;need(valid(0,good) and not valid(0,good+'W: Failed to fetch') and not valid(124,good),'strict signature gate');print('WSL040_APT_TRACE_LOCAL_OK 6/6',flush=True)
+def idle(q):
+ data=plistlib.loads(subprocess.check_output(['/usr/bin/hdiutil','info','-plist'],timeout=10));img=q/'rootfs.sparsebundle'
+ need(not os.path.ismount(q/'volume') and not any(P(x['image-path']).resolve()==img.resolve() for x in data.get('images',[]) if x.get('image-path')),'Current Ubuntu is still mounted; close WSL first')
+def main():
+ need(platform.system()=='Darwin' and platform.machine()=='x86_64' and os.getuid()!=0,'Run from Intel macOS, not from WSL or sudo');need(ENTRY.is_symlink() and ENTRY.resolve()==ACTIVE/'wsl','Expected current 0.40');owned(ACTIVE,True);engine=owned(ACTIVE/'wsl-engine');need(hashlib.sha256(engine.read_bytes()).hexdigest()==PIN,'Active engine differs');q=owned(ACTIVE/'state',True);owned(q/'proc-reg',True);need(owned(ACTIVE/'candidate-path').read_text().strip()==str(q),'State pointer mismatch');s=owned(ACTIVE/'launch.py').read_text();need("(D/'.promotion-trace').is_file()" in s and "str(Q/'proc-reg'/'promotion.trace')" in s,'Trace hook absent');marker=ACTIVE/'.promotion-trace';tr=q/'proc-reg/promotion.trace';need(not os.path.lexists(marker) and not os.path.lexists(tr),'Existing trace/marker: preserve it, do not overwrite');
+ fd,filename=tempfile.mkstemp(prefix='wsl-for-mac-040-apt-trace-',suffix='.json',dir=HOME/'Downloads');os.close(fd);report_path=P(filename);log=report_path.with_suffix('.log');report={'engine':PIN,'promotion':False,'status':'BLOCKED','timeout_guest_seconds':60};created=False;child=None;done=False
+ try:
+  with owned(q/'.wsl024.lock').open('a') as lock:
+   fcntl.flock(lock,fcntl.LOCK_EX|fcntl.LOCK_NB);idle(q)
+   with marker.open('x') as f:os.fchmod(f.fileno(),0o600)
+   created=True
+  print('WSL040_APT_TRACE_BEGIN (one update; no wrappers)',flush=True)
+  with log.open('xb') as f:
+   child=subprocess.Popen([str(ENTRY),*CMD],stdin=subprocess.DEVNULL,stdout=f,stderr=subprocess.STDOUT)
+   try:rc=child.wait(timeout=100);done=True
+   except (KeyboardInterrupt,subprocess.TimeoutExpired):
+    child.terminate()
+    try:rc=child.wait(timeout=25);done=True
+    except subprocess.TimeoutExpired:rc=None
+   report['guest_exit']=rc
+  output=log.read_text(errors='replace');print(output,flush=True);report['output']=output[-50000:];report['signed_update_pass']=valid(rc,output)
+  if tr.is_file() and not tr.is_symlink():
+   owned(tr)
+   with tr.open(errors='replace') as f:report['trace']=parse(f)
+   t=report['trace'];print('WSL040_APT_TRACE_PROCESSES',len(t['process_tree']),'VERIFIERS',t['verifier_pids'],'NONZERO_EXITS',t['failure_pids'],flush=True)
+   for r in t['focus']:
+    if r['exit'] not in (None,0) or r['pid'] in t['verifier_pids']:print('WSL040_APT_PROCESS',r['pid'],r['program'],'exit',r['exit'],'errors',json.dumps(r['negative_counts']),flush=True)
+   if done:
+    with owned(q/'.wsl024.lock').open('a') as lock:
+     fcntl.flock(lock,fcntl.LOCK_EX|fcntl.LOCK_NB);idle(q)
+     with tr.open('rb') as src,gzip.open(report_path.with_suffix('.trace.gz'),'xb') as dst:shutil.copyfileobj(src,dst)
+     tr.unlink();report['raw_trace']=str(report_path.with_suffix('.trace.gz'))
+  else:report['trace_missing']=True
+  report['status']='SIGNED_UPDATE_PASS' if report['signed_update_pass'] else 'TRACE_CAPTURED' if report.get('trace',{}).get('lines',0)>0 else 'BLOCKED'
+ except (Exception,KeyboardInterrupt) as e:report['error']=repr(e);print('WSL040_APT_TRACE_BLOCKED',repr(e),flush=True)
+ finally:
+  if created and marker.is_file() and not marker.is_symlink():marker.unlink()
+  report_path.write_text(json.dumps(report,indent=2)+'\n');print('WSL040_APT_TRACE_REPORT',report_path,flush=True);print('WSL040_APT_TRACE_VERDICT',report['status'],flush=True)
+ return 0 if report['status']=='SIGNED_UPDATE_PASS' else 2
+if __name__=='__main__':
+ a=argparse.ArgumentParser();g=a.add_mutually_exclusive_group(required=True);g.add_argument('--run',action='store_true');g.add_argument('--selftest',action='store_true');opts=a.parse_args();selftest()
+ if opts.run:sys.exit(main())

@@ -1,0 +1,23 @@
+#ifndef DW_SOFT_IO_POSIX_032_H
+#define DW_SOFT_IO_POSIX_032_H
+#include "soft-io-032.h"
+#include <unistd.h>
+#include <errno.h>
+/* Borrowed, caller-authorized descriptors. Caller handles lifetimes and SIGPIPE.
+ * Never expose arbitrary guest descriptor numbers to POSIX. */
+struct dw_io_posix { int input, output, error; };
+static inline int64_t dw_io_errno(int e){
+ switch(e){case EINTR:return -4;case EBADF:return -9;case EAGAIN:return -11;
+ case EINVAL:return -22;case ENOSPC:return -28;case EPIPE:return -32;
+ case EFBIG:return -27;case EFAULT:return -14;default:return -5;}
+}
+static inline int64_t dw_io_posix_read(void *ctx,unsigned char *p,size_t n){
+ struct dw_io_posix *s=ctx; if(s->input<0)return -9;
+ ssize_t r=read(s->input,p,n);return r<0?dw_io_errno(errno):r;
+}
+static inline int64_t dw_io_posix_write(void *ctx,unsigned fd,const unsigned char *p,size_t n){
+ struct dw_io_posix *s=ctx; int h=fd==1?s->output:fd==2?s->error:-1;
+ if(h<0)return -9;
+ ssize_t r=write(h,p,n);return r<0?dw_io_errno(errno):r;
+}
+#endif

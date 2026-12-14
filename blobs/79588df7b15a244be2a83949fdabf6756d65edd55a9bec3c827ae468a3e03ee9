@@ -1,0 +1,33 @@
+/Users/fernando/.noah/releases/0.24.nApHQHxO/abi-029f63.portable032e.dmnojyqx/abi-033e-noah-execution.0vh8zntu/source/src/base.c:19:20: warning: unknown attribute '_Noreturn' ignored [-Wunknown-attributes]
+   19 |     __attribute__((noreturn));
+      |                    ^~~~~~~~
+/Library/Developer/CommandLineTools/usr/lib/clang/17/include/stdnoreturn.h:17:18: note: expanded from macro 'noreturn'
+   17 | #define noreturn _Noreturn
+      |                  ^~~~~~~~~
+/Users/fernando/.noah/releases/0.24.nApHQHxO/abi-029f63.portable032e.dmnojyqx/abi-033e-noah-execution.0vh8zntu/source/src/base.c:187:1: warning: a function declaration without a prototype is deprecated in all versions of C and is treated as a zero-parameter prototype in C23, conflicting with a subsequent declaration [-Wdeprecated-non-prototype]
+  187 | DEFINE_SYSCALL(unimplemented)
+      | ^
+/Users/fernando/.noah/releases/0.24.nApHQHxO/abi-029f63.portable032e.dmnojyqx/abi-033e-noah-execution.0vh8zntu/source/include/common.h:38:3: note: expanded from macro 'DEFINE_SYSCALL'
+   38 |   DEFINE_SCWRAPPER(name, ##__VA_ARGS__)         \
+      |   ^
+/Users/fernando/.noah/releases/0.24.nApHQHxO/abi-029f63.portable032e.dmnojyqx/abi-033e-noah-execution.0vh8zntu/source/include/common.h:26:12: note: expanded from macro 'DEFINE_SCWRAPPER'
+   26 |   uint64_t _sys_##name(_MAP(MK_TEMP,__VA_ARGS__)) {                                 \
+      |            ^
+<scratch space>:218:1: note: expanded from here
+  218 | _sys_unimplemented
+      | ^
+/Users/fernando/.noah/releases/0.24.nApHQHxO/abi-029f63.portable032e.dmnojyqx/abi-033e-noah-execution.0vh8zntu/source/src/base.c:201:1: note: conflicting prototype is here
+  201 | SYSCALLS
+      | ^
+/Users/fernando/.noah/releases/0.24.nApHQHxO/abi-029f63.portable032e.dmnojyqx/abi-033e-noah-execution.0vh8zntu/source/include/syscall.h:160:3: note: expanded from macro 'SYSCALLS'
+  160 |   SYSCALL(156, unimplemented)                   \
+      |   ^
+/Users/fernando/.noah/releases/0.24.nApHQHxO/abi-029f63.portable032e.dmnojyqx/abi-033e-noah-execution.0vh8zntu/source/src/base.c:200:35: note: expanded from macro 'SYSCALL'
+  200 | #define SYSCALL(n, name) uint64_t _sys_##name(uint64_t, uint64_t, uint64_t, uint64_t, uint64_t, uint64_t);
+      |                                   ^
+<scratch space>:132:1: note: expanded from here
+  132 | _sys_unimplemented
+      | ^
+2 warnings generated.
+
+LIPO: 

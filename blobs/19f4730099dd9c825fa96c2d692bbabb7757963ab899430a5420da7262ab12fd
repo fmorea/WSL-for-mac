@@ -1,0 +1,127 @@
+{
+  "prior_checkpoint": "/Users/fernando/.noah/releases/0.24.nApHQHxO/abi-029f63.portable032e.dmnojyqx/abi-034a8-dpkg-layout.v6ai2m31",
+  "historical_regressions": 151,
+  "prior_focused_regressions": 26,
+  "smoke_only": false,
+  "arm64_runtime_executed": false,
+  "interactive_main_sha256": "f15a040b7dbf6524383f7ea2652d1723e20f53e59a1626483794651b2c748699",
+  "pure_intel": {
+    "arch": "x86_64",
+    "sha256": "e233e13caf8c8e4981721f10a8a138b7d9d2db22bf9eaf2c708a302af2d3ee1d",
+    "dependencies": "/Users/fernando/.noah/releases/0.24.nApHQHxO/abi-029f63.portable032e.dmnojyqx/abi-034b2-checkpoint-fix.7lkb03mv/noah-x86_64:\n\t/usr/lib/libsqlite3.dylib (compatibility version 9.0.0, current version 360.1.0)\n\t/usr/lib/libSystem.B.dylib (compatibility version 1.0.0, current version 1351.0.0)\n",
+    "hypervisor_free": true
+  },
+  "intel_test_executable": {
+    "path": "/Users/fernando/.noah/releases/0.24.nApHQHxO/abi-029f63.portable032e.dmnojyqx/abi-034b2-checkpoint-fix.7lkb03mv/noah-x86_64",
+    "sha256": "e233e13caf8c8e4981721f10a8a138b7d9d2db22bf9eaf2c708a302af2d3ee1d"
+  },
+  "unicorn_sha256": "51c4a6f3ce22628ecd3acd1c49b921a818ffb989ca2c473134cc7eb06094f256",
+  "interactive_bridge_sha256": "29e3b58fdbedee9c154846a1e73255530378ca84126b1c5cd4487c7c396f0679",
+  "new_dispatch_tests": 8,
+  "new_filesystem_tests": 18,
+  "full_root_volume": {
+    "image": "/Users/fernando/.noah/releases/0.24.nApHQHxO/abi-029f63.portable032e.dmnojyqx/abi-034b2-checkpoint-fix.7lkb03mv/full-xenial/xenial-case-sensitive.sparseimage",
+    "mountpoint": "/Users/fernando/.noah/releases/0.24.nApHQHxO/abi-029f63.portable032e.dmnojyqx/abi-034b2-checkpoint-fix.7lkb03mv/full-xenial/volume",
+    "format": "Case-sensitive APFS",
+    "mounted": false,
+    "case_sensitive": true,
+    "detached": true
+  },
+  "import_checkpoint": {
+    "path": "/Users/fernando/.noah/releases/0.24.nApHQHxO/abi-029f63.portable032e.dmnojyqx/abi-034a3-native-inode.n68x5xur",
+    "image_sha256": "d483abd6a8d59d2758f806637e3064747eea7b0f4a8904df54fa5df77f5d44ab",
+    "report_sha256": "87c8979c989e6ca0a87e7be09109512c6f9dc02b824a7bdc35cdafce98224dd7"
+  },
+  "native_inode_key_verified": true,
+  "reused_inode_records": 13081,
+  "full_rootfs": {
+    "source": "/Users/fernando/.noah/experimental/022s.yNaeNdi6/xenial-amd64.tgz",
+    "sha256": "e62cfaadc8221dfa1d6ddd0439a35e7e0b5b2a9840561a16156b257937b9c56c",
+    "entries": 13066,
+    "regular": 10864,
+    "directories": 1346,
+    "hardlinks": 0,
+    "symlinks": 863,
+    "bytes": 338322497,
+    "special_not_materialized": [],
+    "owner_records": 13081,
+    "passed": true,
+    "exit": 0,
+    "stdout": "Linux x86_64\nID=501\nHOME=/home/fernando\nID=ubuntu\nbash\nWSL034A_WRITE=42\nWSL034A_FULL_ROOT_OK\n",
+    "archive_unchanged": true
+  },
+  "identity_preflight": {
+    "created": [
+      "home",
+      "tmp"
+    ],
+    "records": {
+      ".": {
+        "uid": 0,
+        "gid": 0,
+        "mode": "0o755",
+        "host_mode": "0o700"
+      },
+      "etc": {
+        "uid": 0,
+        "gid": 0,
+        "mode": "0o755",
+        "host_mode": "0o700"
+      },
+      "etc/passwd": {
+        "uid": 0,
+        "gid": 0,
+        "mode": "0o644",
+        "host_mode": "0o600"
+      },
+      "etc/group": {
+        "uid": 0,
+        "gid": 0,
+        "mode": "0o644",
+        "host_mode": "0o600"
+      },
+      "home": {
+        "uid": 0,
+        "gid": 0,
+        "mode": "0o755",
+        "host_mode": "0o700"
+      },
+      "tmp": {
+        "uid": 0,
+        "gid": 0,
+        "mode": "0o1777",
+        "host_mode": "0o700"
+      }
+    },
+    "primary_gid_matches": 1,
+    "uid_matches": 1,
+    "legacy_home": true,
+    "name": "fernando"
+  },
+  "dpkg_preflight": {
+    "created": [
+      "var/lib/dpkg/updates"
+    ],
+    "status_sha256": "e2ae33d160173c942be858844bd20935d7bd16b00743b42048bdb32ef7442779"
+  },
+  "legacy_identity_migrated": true,
+  "dpkg_status_unchanged": true,
+  "pty_smoke": {
+    "ok": true,
+    "exit": 0,
+    "expected_lines": {
+      "WSL034B_TTY=1": true,
+      "WSL034B_UID=501": true,
+      "WSL034B_PWD=/home/fernando": true,
+      "Linux x86_64": true,
+      "42": true,
+      "WSL034B_PIPE=0 0": true
+    },
+    "status_unchanged": true,
+    "account_marker_unchanged": true,
+    "host_session_selected": true
+  },
+  "interactive_exit": 0,
+  "production_unchanged": true,
+  "source_unchanged": true
+}

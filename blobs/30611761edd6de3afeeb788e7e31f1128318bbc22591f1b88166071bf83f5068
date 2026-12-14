@@ -1,0 +1,66 @@
+/Users/fernando/.noah/releases/0.24.nApHQHxO/abi-029f63.portable032e.dmnojyqx/abi-034d-selective.7ca2eya8/source/src/fs/fs.c:136:20: warning: unknown attribute '_Noreturn' ignored [-Wunknown-attributes]
+  136 |     __attribute__((noreturn));
+      |                    ^~~~~~~~
+/Library/Developer/CommandLineTools/usr/lib/clang/17/include/stdnoreturn.h:17:18: note: expanded from macro 'noreturn'
+   17 | #define noreturn _Noreturn
+      |                  ^~~~~~~~~
+/Users/fernando/.noah/releases/0.24.nApHQHxO/abi-029f63.portable032e.dmnojyqx/abi-034d-selective.7ca2eya8/source/src/fs/fs.c:1431:13: warning: comparison of integers of different signs: 'int' and 'unsigned long' [-Wsign-compare]
+ 1430 |         if (snprintf(path, sizeof path, "%s", prefix)
+      |             ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+ 1431 |             >= sizeof path)
+      |             ^  ~~~~~~~~~~~
+/Users/fernando/.noah/releases/0.24.nApHQHxO/abi-029f63.portable032e.dmnojyqx/abi-034d-selective.7ca2eya8/source/src/fs/fs.c:1444:13: warning: comparison of integers of different signs: 'int' and 'unsigned long' [-Wsign-compare]
+ 1442 |         if (snprintf(path, sizeof path,
+      |             ~~~~~~~~~~~~~~~~~~~~~~~~~~~
+ 1443 |                      "%s/%s", base, prefix)
+      |                      ~~~~~~~~~~~~~~~~~~~~~~
+ 1444 |             >= sizeof path)
+      |             ^  ~~~~~~~~~~~
+/Users/fernando/.noah/releases/0.24.nApHQHxO/abi-029f63.portable032e.dmnojyqx/abi-034d-selective.7ca2eya8/source/src/fs/fs.c:7017:19: warning: comparison of integers of different signs: 'unsigned int' and 'int' [-Wsign-compare]
+ 7017 |       if (guestfd < proc.fileinfo.fdtable.size &&
+      |           ~~~~~~~ ^ ~~~~~~~~~~~~~~~~~~~~~~~~~~
+/Users/fernando/.noah/releases/0.24.nApHQHxO/abi-029f63.portable032e.dmnojyqx/abi-034d-selective.7ca2eya8/source/src/fs/fs.c:7394:13: warning: comparison of integers of different signs: 'unsigned int' and 'int' [-Wsign-compare]
+ 7394 |       newfd >= proc.fileinfo.vkern_fdtable.start)
+      |       ~~~~~ ^  ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+/Users/fernando/.noah/releases/0.24.nApHQHxO/abi-029f63.portable032e.dmnojyqx/abi-034d-selective.7ca2eya8/source/src/fs/fs.c:7393:13: warning: comparison of integers of different signs: 'unsigned int' and 'int' [-Wsign-compare]
+ 7393 |   if (oldfd >= proc.fileinfo.vkern_fdtable.start ||
+      |       ~~~~~ ^  ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+/Users/fernando/.noah/releases/0.24.nApHQHxO/abi-029f63.portable032e.dmnojyqx/abi-034d-selective.7ca2eya8/source/src/fs/fs.c:8880:19: warning: comparison of integers of different signs: 'int' and 'unsigned long' [-Wsign-compare]
+ 8880 |         maxevents > INT_MAX /
+      |         ~~~~~~~~~ ^ ~~~~~~~~~
+ 8881 |                     sizeof(struct dw_epoll_event))
+      |                     ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+/Users/fernando/.noah/releases/0.24.nApHQHxO/abi-029f63.portable032e.dmnojyqx/abi-034d-selective.7ca2eya8/source/src/fs/fs.c:12401:6: warning: comparison of integers of different signs: 'ssize_t' (aka 'long') and 'unsigned long' [-Wsign-compare]
+ 12401 |  if(n>=sizeof s)return -LINUX_ENAMETOOLONG;
+       |     ~^ ~~~~~~~~
+/Users/fernando/.noah/releases/0.24.nApHQHxO/abi-029f63.portable032e.dmnojyqx/abi-034d-selective.7ca2eya8/source/src/fs/fs.c:12602:34: warning: comparison of integers of different signs: 'ssize_t' (aka 'long') and 'unsigned long' [-Wsign-compare]
+ 12602 |  if(z<0)return -LINUX_EFAULT;if(z>=sizeof n)return -LINUX_ENAMETOOLONG;
+       |                                 ~^ ~~~~~~~~
+/Users/fernando/.noah/releases/0.24.nApHQHxO/abi-029f63.portable032e.dmnojyqx/abi-034d-selective.7ca2eya8/source/src/fs/fs.c:12728:6: warning: comparison of integers of different signs: 'ssize_t' (aka 'long') and 'unsigned long' [-Wsign-compare]
+ 12728 |  if(z>=sizeof name)return -LINUX_ENAMETOOLONG;
+       |     ~^ ~~~~~~~~~~~
+/Users/fernando/.noah/releases/0.24.nApHQHxO/abi-029f63.portable032e.dmnojyqx/abi-034d-selective.7ca2eya8/source/src/fs/fs.c:12815:24: warning: comparison of integers of different signs: 'int' and 'uint64_t' (aka 'unsigned long long') [-Wsign-compare]
+ 12815 |  if(which!=1||(who&&who!=do_gettid()&&!(proc.nr_tasks==1&&who==getpid())))return -LINUX_EOPNOTSUPP;
+       |                     ~~~^ ~~~~~~~~~~~
+/Users/fernando/.noah/releases/0.24.nApHQHxO/abi-029f63.portable032e.dmnojyqx/abi-034d-selective.7ca2eya8/source/src/fs/fs.c:12885:34: warning: comparison of integers of different signs: 'ssize_t' (aka 'long') and 'unsigned long' [-Wsign-compare]
+ 12885 |  if(n<0)return -LINUX_EFAULT;if(n>=sizeof p)return -LINUX_ENAMETOOLONG;
+       |                                 ~^ ~~~~~~~~
+/Users/fernando/.noah/releases/0.24.nApHQHxO/abi-029f63.portable032e.dmnojyqx/abi-034d-selective.7ca2eya8/source/src/fs/fs.c:13114:34: warning: comparison of integers of different signs: 'ssize_t' (aka 'long') and 'unsigned long' [-Wsign-compare]
+ 13114 |  if(n<0)return -LINUX_EFAULT;if(n>=sizeof name)return -LINUX_ENAMETOOLONG;
+       |                                 ~^ ~~~~~~~~~~~
+/Users/fernando/.noah/releases/0.24.nApHQHxO/abi-029f63.portable032e.dmnojyqx/abi-034d-selective.7ca2eya8/source/src/fs/fs.c:13226:10: warning: comparison of integers of different signs: 'ssize_t' (aka 'long') and 'unsigned long' [-Wsign-compare]
+ 13226 |  return n>=sizeof buf||strcmp(buf,s)?-LINUX_EINVAL:0;
+       |         ~^ ~~~~~~~~~~
+/Users/fernando/.noah/releases/0.24.nApHQHxO/abi-029f63.portable032e.dmnojyqx/abi-034d-selective.7ca2eya8/source/src/fs/fs.c:13398:6: warning: comparison of integers of different signs: 'ssize_t' (aka 'long') and 'unsigned long' [-Wsign-compare]
+ 13398 |  if(n>=sizeof name)return -LINUX_ENAMETOOLONG;
+       |     ~^ ~~~~~~~~~~~
+/Users/fernando/.noah/releases/0.24.nApHQHxO/abi-029f63.portable032e.dmnojyqx/abi-034d-selective.7ca2eya8/source/src/fs/fs.c:13833:6: warning: comparison of integers of different signs: 'ssize_t' (aka 'long') and 'unsigned long' [-Wsign-compare]
+ 13833 |  if(n>=sizeof path)return -LINUX_ENAMETOOLONG;
+       |     ~^ ~~~~~~~~~~~
+/Users/fernando/.noah/releases/0.24.nApHQHxO/abi-029f63.portable032e.dmnojyqx/abi-034d-selective.7ca2eya8/source/src/fs/fs.c:410:19: warning: unused function 'div_ceil' [-Wunused-function]
+  410 | static inline int div_ceil(int x, int y) { return (x + y - 1) / y; }
+      |                   ^~~~~~~~
+/Users/fernando/.noah/releases/0.24.nApHQHxO/abi-029f63.portable032e.dmnojyqx/abi-034d-selective.7ca2eya8/source/src/fs/fs.c:6184:1: warning: unused function 'do_open' [-Wunused-function]
+ 6184 | do_open(const char *path, int l_flags, int mode)
+      | ^~~~~~~
+18 warnings generated.

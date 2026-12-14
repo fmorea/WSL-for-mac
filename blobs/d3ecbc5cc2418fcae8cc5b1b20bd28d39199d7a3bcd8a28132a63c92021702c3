@@ -1,0 +1,890 @@
+{
+  "checkpoint": "/Users/fernando/.noah/releases/0.24.nApHQHxO/abi-029f63.portable032e.dmnojyqx/abi-035c5-pam-rlimit.z3frcbhj",
+  "status_after_sha256": "6dfbe7beec54878715db69f02f65976ac913128d589bbd5afe005e76c80b9526",
+  "engine_path": "/Users/fernando/.noah/releases/0.24.nApHQHxO/abi-029f63.portable032e.dmnojyqx/abi-035c2-clone-pty.zuwe2w_u/noah-x86_64",
+  "engine_sha256": "936c7f1f1417b557d2a1532624616df66ad280842e3b0050e5a405ab8369ffa4",
+  "unicorn_sha256": "51c4a6f3ce22628ecd3acd1c49b921a818ffb989ca2c473134cc7eb06094f256",
+  "apt_install_ok": true,
+  "sudo_authentication_verified": false,
+  "pam_no_password_denied": true,
+  "remaining_paths": [
+    "/etc/X11",
+    "/etc/X11/xinit",
+    "/etc/X11/xinit/xinitrc.d",
+    "/etc/modules-load.d/modules.conf",
+    "/usr/share/man/man7/PAM.7.gz"
+  ],
+  "profile": {
+    "DARWIN_WSL_SETID_EXEC_023E6": "1",
+    "DARWIN_WSL_EXEC_LEASE_023E5": "1",
+    "DARWIN_WSL_MODERN_ABI_EXPERIMENTAL": "1"
+  },
+  "pam_inventory": {
+    "/etc/pam.conf": {
+      "kind": "file",
+      "virtual": [
+        2,
+        0,
+        0,
+        420
+      ]
+    },
+    "/etc/pam.d/sudo": {
+      "kind": "file",
+      "virtual": [
+        2,
+        0,
+        0,
+        420
+      ],
+      "sha256": "f9d37f85df19215956be2e51934cc1e9013ae9d8ea6dcbd7f63bc142088451dc",
+      "includes": [
+        "common-auth",
+        "common-account",
+        "common-session-noninteractive"
+      ]
+    },
+    "/etc/pam.d/sudo-i": {
+      "kind": "missing"
+    },
+    "/etc/pam.d/other": {
+      "kind": "file",
+      "virtual": [
+        2,
+        0,
+        0,
+        420
+      ],
+      "sha256": "d13078e71d3351ef7f63a7265ddb50b710a2598b9febc78810fbb0130a02695a",
+      "includes": [
+        "common-auth",
+        "common-account",
+        "common-password",
+        "common-session"
+      ]
+    },
+    "/etc/pam.d/common-auth": {
+      "kind": "missing"
+    },
+    "/etc/pam.d/common-account": {
+      "kind": "missing"
+    },
+    "/etc/pam.d/common-password": {
+      "kind": "missing"
+    },
+    "/etc/pam.d/common-session": {
+      "kind": "missing"
+    },
+    "/etc/pam.d/common-session-noninteractive": {
+      "kind": "missing"
+    },
+    "/etc/passwd": {
+      "kind": "file",
+      "virtual": [
+        2,
+        0,
+        0,
+        420
+      ]
+    },
+    "/etc/group": {
+      "kind": "file",
+      "virtual": [
+        2,
+        0,
+        0,
+        420
+      ]
+    },
+    "/etc/shadow": {
+      "kind": "missing"
+    },
+    "/etc/gshadow": {
+      "kind": "missing"
+    },
+    "/etc/sudoers": {
+      "kind": "file",
+      "virtual": [
+        2,
+        0,
+        0,
+        288
+      ]
+    },
+    "/etc/nsswitch.conf": {
+      "kind": "file",
+      "virtual": [
+        2,
+        0,
+        0,
+        420
+      ]
+    },
+    "/usr/sbin/pam-auth-update": {
+      "kind": "file",
+      "virtual": [
+        2,
+        0,
+        0,
+        493
+      ]
+    },
+    "/usr/share/pam-configs/unix": {
+      "kind": "file",
+      "virtual": [
+        2,
+        0,
+        0,
+        420
+      ]
+    },
+    "/var/lib/pam": {
+      "kind": "directory",
+      "virtual": [
+        2,
+        0,
+        0,
+        493
+      ]
+    },
+    "/lib/x86_64-linux-gnu/security/pam_unix.so": {
+      "kind": "file",
+      "virtual": [
+        2,
+        0,
+        0,
+        420
+      ]
+    },
+    "/lib/x86_64-linux-gnu/security/pam_deny.so": {
+      "kind": "file",
+      "virtual": [
+        2,
+        0,
+        0,
+        420
+      ]
+    },
+    "/lib/x86_64-linux-gnu/security/pam_permit.so": {
+      "kind": "file",
+      "virtual": [
+        2,
+        0,
+        0,
+        420
+      ]
+    },
+    "/lib/x86_64-linux-gnu/security/pam_env.so": {
+      "kind": "file",
+      "virtual": [
+        2,
+        0,
+        0,
+        420
+      ]
+    },
+    "/lib/x86_64-linux-gnu/libpam.so.0": {
+      "kind": "symlink",
+      "target": "libpam.so.0.83.1",
+      "virtual": [
+        2,
+        0,
+        0,
+        4294967295
+      ]
+    },
+    "/usr/lib/sudo/sudoers.so": {
+      "kind": "file",
+      "virtual": [
+        2,
+        0,
+        0,
+        420
+      ]
+    }
+  },
+  "session_traces": {
+    "prepare": {
+      "present": true,
+      "lines": 22846,
+      "bytes": 777430,
+      "execs": {
+        "79961": "/bin/bash",
+        "79963": "/usr/bin/groups",
+        "79967": "/usr/bin/id",
+        "79968": "/usr/bin/id",
+        "79969": "/usr/bin/gcc",
+        "79970": "/usr/lib/gcc/x86_64-linux-gnu/5/cc1",
+        "79972": "/usr/bin/as",
+        "79973": "/usr/lib/gcc/x86_64-linux-gnu/5/collect2",
+        "79974": "/usr/bin/ld",
+        "79976": "/usr/bin/gcc",
+        "79977": "/usr/lib/gcc/x86_64-linux-gnu/5/cc1",
+        "79978": "/usr/bin/as",
+        "79980": "/usr/lib/gcc/x86_64-linux-gnu/5/collect2",
+        "79981": "/usr/bin/ld",
+        "79982": "/usr/bin/gcc",
+        "79983": "/usr/lib/gcc/x86_64-linux-gnu/5/cc1",
+        "79984": "/usr/bin/as",
+        "79985": "/usr/lib/gcc/x86_64-linux-gnu/5/collect2",
+        "79987": "/usr/bin/ld",
+        "79988": "/bin/cp",
+        "79989": "/bin/chown",
+        "79990": "/bin/chmod",
+        "79991": "/bin/chmod"
+      },
+      "last_per_pid": {
+        "79961": "NOAH034A_EXIT status=0 parent=1",
+        "79962": "NOAH034A_EXIT status=0 parent=0",
+        "79963": "NOAH034A_EXIT status=0 parent=0",
+        "79967": "NOAH034A_EXIT status=0 parent=0",
+        "79968": "NOAH034A_EXIT status=0 parent=0",
+        "79969": "NOAH034A_EXIT status=0 parent=0",
+        "79970": "NOAH034A_EXIT status=0 parent=0",
+        "79972": "NOAH034A_EXIT status=0 parent=0",
+        "79973": "NOAH034A_EXIT status=0 parent=0",
+        "79974": "NOAH034A_EXIT status=0 parent=0",
+        "79976": "NOAH034A_EXIT status=0 parent=0",
+        "79977": "NOAH034A_EXIT status=0 parent=0",
+        "79978": "NOAH034A_EXIT status=0 parent=0",
+        "79980": "NOAH034A_EXIT status=0 parent=0",
+        "79981": "NOAH034A_EXIT status=0 parent=0",
+        "79982": "NOAH034A_EXIT status=0 parent=0",
+        "79983": "NOAH034A_EXIT status=0 parent=0",
+        "79984": "NOAH034A_EXIT status=0 parent=0",
+        "79985": "NOAH034A_EXIT status=0 parent=0",
+        "79987": "NOAH034A_EXIT status=0 parent=0",
+        "79988": "NOAH034A_EXIT status=0 parent=0",
+        "79989": "NOAH034A_EXIT status=0 parent=0",
+        "79990": "NOAH034A_EXIT status=0 parent=0",
+        "79991": "NOAH034A_EXIT status=0 parent=0"
+      },
+      "unmatched_traps": {},
+      "tail": [
+        "pid=79961 NOAH033Y_TRAP nr=1",
+        "pid=79961 NOAH033Y_RETURN nr=1 ret=5",
+        "pid=79961 NOAH033Y_TRAP nr=13",
+        "pid=79961 NOAH033Y_RETURN nr=13 ret=0",
+        "pid=79961 NOAH033Y_TRAP nr=4",
+        "pid=79961 NOAH033Y_RETURN nr=4 ret=0",
+        "pid=79961 NOAH033Y_TRAP nr=2",
+        "pid=79961 NOAH033Y_RETURN nr=2 ret=3",
+        "pid=79961 NOAH033Y_TRAP nr=1",
+        "pid=79961 NOAH033Y_RETURN nr=1 ret=481",
+        "pid=79961 NOAH033Y_TRAP nr=3",
+        "pid=79961 NOAH033Y_RETURN nr=3 ret=0",
+        "pid=79961 NOAH033Y_TRAP nr=2",
+        "pid=79961 NOAH033Y_RETURN nr=2 ret=3",
+        "pid=79961 NOAH033Y_TRAP nr=5",
+        "pid=79961 NOAH033Y_RETURN nr=5 ret=0",
+        "pid=79961 NOAH033Y_TRAP nr=3",
+        "pid=79961 NOAH033Y_RETURN nr=3 ret=0",
+        "pid=79961 NOAH033Y_TRAP nr=14",
+        "pid=79961 NOAH033Y_RETURN nr=14 ret=0",
+        "pid=79961 NOAH033Y_TRAP nr=14",
+        "pid=79961 NOAH033Y_RETURN nr=14 ret=0",
+        "pid=79961 NOAH033Y_TRAP nr=14",
+        "pid=79961 NOAH033Y_RETURN nr=14 ret=0",
+        "pid=79961 NOAH033Y_TRAP nr=16",
+        "pid=79961 NOAH033Y_RETURN nr=16 ret=0",
+        "pid=79961 NOAH033Y_TRAP nr=14",
+        "pid=79961 NOAH033Y_RETURN nr=14 ret=0",
+        "pid=79961 NOAH033Y_TRAP nr=109",
+        "pid=79961 NOAH033Y_RETURN nr=109 ret=-1",
+        "pid=79961 NOAH033Y_TRAP nr=231",
+        "pid=79961 NOAH034A_EXIT status=0 parent=1"
+      ]
+    },
+    "credentials": {
+      "present": true,
+      "lines": 3616,
+      "bytes": 124365,
+      "execs": {
+        "79992": "/bin/bash",
+        "79994": "/usr/bin/groups",
+        "79996": "/usr/bin/id",
+        "79997": "/tmp/wsl035c6-ids/ids",
+        "79998": "/tmp/wsl035c6-ids/ids",
+        "79999": "/usr/bin/id",
+        "80000": "/usr/bin/id"
+      },
+      "last_per_pid": {
+        "79992": "NOAH034A_EXIT status=0 parent=1",
+        "79993": "NOAH034A_EXIT status=0 parent=0",
+        "79994": "NOAH034A_EXIT status=0 parent=0",
+        "79996": "NOAH034A_EXIT status=0 parent=0",
+        "79997": "NOAH034A_EXIT status=0 parent=0",
+        "79998": "NOAH034A_EXIT status=0 parent=0",
+        "79999": "NOAH034A_EXIT status=0 parent=0",
+        "80000": "NOAH034A_EXIT status=0 parent=0"
+      },
+      "unmatched_traps": {},
+      "tail": [
+        "pid=79992 NOAH033Y_TRAP nr=1",
+        "pid=79992 NOAH033Y_RETURN nr=1 ret=5",
+        "pid=79992 NOAH033Y_TRAP nr=13",
+        "pid=79992 NOAH033Y_RETURN nr=13 ret=0",
+        "pid=79992 NOAH033Y_TRAP nr=4",
+        "pid=79992 NOAH033Y_RETURN nr=4 ret=0",
+        "pid=79992 NOAH033Y_TRAP nr=2",
+        "pid=79992 NOAH033Y_RETURN nr=2 ret=3",
+        "pid=79992 NOAH033Y_TRAP nr=1",
+        "pid=79992 NOAH033Y_RETURN nr=1 ret=331",
+        "pid=79992 NOAH033Y_TRAP nr=3",
+        "pid=79992 NOAH033Y_RETURN nr=3 ret=0",
+        "pid=79992 NOAH033Y_TRAP nr=2",
+        "pid=79992 NOAH033Y_RETURN nr=2 ret=3",
+        "pid=79992 NOAH033Y_TRAP nr=5",
+        "pid=79992 NOAH033Y_RETURN nr=5 ret=0",
+        "pid=79992 NOAH033Y_TRAP nr=3",
+        "pid=79992 NOAH033Y_RETURN nr=3 ret=0",
+        "pid=79992 NOAH033Y_TRAP nr=14",
+        "pid=79992 NOAH033Y_RETURN nr=14 ret=0",
+        "pid=79992 NOAH033Y_TRAP nr=14",
+        "pid=79992 NOAH033Y_RETURN nr=14 ret=0",
+        "pid=79992 NOAH033Y_TRAP nr=14",
+        "pid=79992 NOAH033Y_RETURN nr=14 ret=0",
+        "pid=79992 NOAH033Y_TRAP nr=16",
+        "pid=79992 NOAH033Y_RETURN nr=16 ret=0",
+        "pid=79992 NOAH033Y_TRAP nr=14",
+        "pid=79992 NOAH033Y_RETURN nr=14 ret=0",
+        "pid=79992 NOAH033Y_TRAP nr=109",
+        "pid=79992 NOAH033Y_RETURN nr=109 ret=-1",
+        "pid=79992 NOAH033Y_TRAP nr=231",
+        "pid=79992 NOAH034A_EXIT status=0 parent=1"
+      ]
+    },
+    "limits": {
+      "present": true,
+      "lines": 1992,
+      "bytes": 68863,
+      "execs": {
+        "80001": "/bin/bash",
+        "80003": "/usr/bin/groups",
+        "80005": "/usr/bin/id",
+        "80006": "/tmp/wsl035c6-ids/limits"
+      },
+      "last_per_pid": {
+        "80001": "NOAH034A_EXIT status=0 parent=1",
+        "80002": "NOAH034A_EXIT status=0 parent=0",
+        "80003": "NOAH034A_EXIT status=0 parent=0",
+        "80005": "NOAH034A_EXIT status=0 parent=0",
+        "80006": "NOAH034A_EXIT status=0 parent=0"
+      },
+      "unmatched_traps": {},
+      "tail": [
+        "pid=80001 NOAH033Y_TRAP nr=1",
+        "pid=80001 NOAH033Y_RETURN nr=1 ret=5",
+        "pid=80001 NOAH033Y_TRAP nr=13",
+        "pid=80001 NOAH033Y_RETURN nr=13 ret=0",
+        "pid=80001 NOAH033Y_TRAP nr=4",
+        "pid=80001 NOAH033Y_RETURN nr=4 ret=0",
+        "pid=80001 NOAH033Y_TRAP nr=2",
+        "pid=80001 NOAH033Y_RETURN nr=2 ret=3",
+        "pid=80001 NOAH033Y_TRAP nr=1",
+        "pid=80001 NOAH033Y_RETURN nr=1 ret=128",
+        "pid=80001 NOAH033Y_TRAP nr=3",
+        "pid=80001 NOAH033Y_RETURN nr=3 ret=0",
+        "pid=80001 NOAH033Y_TRAP nr=2",
+        "pid=80001 NOAH033Y_RETURN nr=2 ret=3",
+        "pid=80001 NOAH033Y_TRAP nr=5",
+        "pid=80001 NOAH033Y_RETURN nr=5 ret=0",
+        "pid=80001 NOAH033Y_TRAP nr=3",
+        "pid=80001 NOAH033Y_RETURN nr=3 ret=0",
+        "pid=80001 NOAH033Y_TRAP nr=14",
+        "pid=80001 NOAH033Y_RETURN nr=14 ret=0",
+        "pid=80001 NOAH033Y_TRAP nr=14",
+        "pid=80001 NOAH033Y_RETURN nr=14 ret=0",
+        "pid=80001 NOAH033Y_TRAP nr=14",
+        "pid=80001 NOAH033Y_RETURN nr=14 ret=0",
+        "pid=80001 NOAH033Y_TRAP nr=16",
+        "pid=80001 NOAH033Y_RETURN nr=16 ret=0",
+        "pid=80001 NOAH033Y_TRAP nr=14",
+        "pid=80001 NOAH033Y_RETURN nr=14 ret=0",
+        "pid=80001 NOAH033Y_TRAP nr=109",
+        "pid=80001 NOAH033Y_RETURN nr=109 ret=-1",
+        "pid=80001 NOAH033Y_TRAP nr=231",
+        "pid=80001 NOAH034A_EXIT status=0 parent=1"
+      ]
+    },
+    "hostname": {
+      "present": true,
+      "lines": 1904,
+      "bytes": 65887,
+      "execs": {
+        "80007": "/bin/bash",
+        "80009": "/usr/bin/groups",
+        "80013": "/usr/bin/id",
+        "80014": "/bin/uname"
+      },
+      "last_per_pid": {
+        "80007": "NOAH034A_EXIT status=0 parent=1",
+        "80008": "NOAH034A_EXIT status=0 parent=0",
+        "80009": "NOAH034A_EXIT status=0 parent=0",
+        "80013": "NOAH034A_EXIT status=0 parent=0",
+        "80014": "NOAH034A_EXIT status=0 parent=0"
+      },
+      "unmatched_traps": {},
+      "tail": [
+        "pid=80007 NOAH033Y_TRAP nr=1",
+        "pid=80007 NOAH033Y_RETURN nr=1 ret=5",
+        "pid=80007 NOAH033Y_TRAP nr=13",
+        "pid=80007 NOAH033Y_RETURN nr=13 ret=0",
+        "pid=80007 NOAH033Y_TRAP nr=4",
+        "pid=80007 NOAH033Y_RETURN nr=4 ret=0",
+        "pid=80007 NOAH033Y_TRAP nr=2",
+        "pid=80007 NOAH033Y_RETURN nr=2 ret=3",
+        "pid=80007 NOAH033Y_TRAP nr=1",
+        "pid=80007 NOAH033Y_RETURN nr=1 ret=105",
+        "pid=80007 NOAH033Y_TRAP nr=3",
+        "pid=80007 NOAH033Y_RETURN nr=3 ret=0",
+        "pid=80007 NOAH033Y_TRAP nr=2",
+        "pid=80007 NOAH033Y_RETURN nr=2 ret=3",
+        "pid=80007 NOAH033Y_TRAP nr=5",
+        "pid=80007 NOAH033Y_RETURN nr=5 ret=0",
+        "pid=80007 NOAH033Y_TRAP nr=3",
+        "pid=80007 NOAH033Y_RETURN nr=3 ret=0",
+        "pid=80007 NOAH033Y_TRAP nr=14",
+        "pid=80007 NOAH033Y_RETURN nr=14 ret=0",
+        "pid=80007 NOAH033Y_TRAP nr=14",
+        "pid=80007 NOAH033Y_RETURN nr=14 ret=0",
+        "pid=80007 NOAH033Y_TRAP nr=14",
+        "pid=80007 NOAH033Y_RETURN nr=14 ret=0",
+        "pid=80007 NOAH033Y_TRAP nr=16",
+        "pid=80007 NOAH033Y_RETURN nr=16 ret=0",
+        "pid=80007 NOAH033Y_TRAP nr=14",
+        "pid=80007 NOAH033Y_RETURN nr=14 ret=0",
+        "pid=80007 NOAH033Y_TRAP nr=109",
+        "pid=80007 NOAH033Y_RETURN nr=109 ret=-1",
+        "pid=80007 NOAH033Y_TRAP nr=231",
+        "pid=80007 NOAH034A_EXIT status=0 parent=1"
+      ]
+    },
+    "hostlookup": {
+      "present": true,
+      "lines": 2140,
+      "bytes": 73834,
+      "execs": {
+        "80015": "/bin/bash",
+        "80017": "/usr/bin/groups",
+        "80032": "/usr/bin/id",
+        "80035": "/usr/bin/getent"
+      },
+      "last_per_pid": {
+        "80015": "NOAH034A_EXIT status=0 parent=1",
+        "80016": "NOAH034A_EXIT status=0 parent=0",
+        "80017": "NOAH034A_EXIT status=0 parent=0",
+        "80032": "NOAH034A_EXIT status=0 parent=0",
+        "80035": "NOAH034A_EXIT status=0 parent=0"
+      },
+      "unmatched_traps": {},
+      "tail": [
+        "pid=80015 NOAH033Y_TRAP nr=1",
+        "pid=80015 NOAH033Y_RETURN nr=1 ret=5",
+        "pid=80015 NOAH033Y_TRAP nr=13",
+        "pid=80015 NOAH033Y_RETURN nr=13 ret=0",
+        "pid=80015 NOAH033Y_TRAP nr=4",
+        "pid=80015 NOAH033Y_RETURN nr=4 ret=0",
+        "pid=80015 NOAH033Y_TRAP nr=2",
+        "pid=80015 NOAH033Y_RETURN nr=2 ret=3",
+        "pid=80015 NOAH033Y_TRAP nr=1",
+        "pid=80015 NOAH033Y_RETURN nr=1 ret=130",
+        "pid=80015 NOAH033Y_TRAP nr=3",
+        "pid=80015 NOAH033Y_RETURN nr=3 ret=0",
+        "pid=80015 NOAH033Y_TRAP nr=2",
+        "pid=80015 NOAH033Y_RETURN nr=2 ret=3",
+        "pid=80015 NOAH033Y_TRAP nr=5",
+        "pid=80015 NOAH033Y_RETURN nr=5 ret=0",
+        "pid=80015 NOAH033Y_TRAP nr=3",
+        "pid=80015 NOAH033Y_RETURN nr=3 ret=0",
+        "pid=80015 NOAH033Y_TRAP nr=14",
+        "pid=80015 NOAH033Y_RETURN nr=14 ret=0",
+        "pid=80015 NOAH033Y_TRAP nr=14",
+        "pid=80015 NOAH033Y_RETURN nr=14 ret=0",
+        "pid=80015 NOAH033Y_TRAP nr=14",
+        "pid=80015 NOAH033Y_RETURN nr=14 ret=0",
+        "pid=80015 NOAH033Y_TRAP nr=16",
+        "pid=80015 NOAH033Y_RETURN nr=16 ret=0",
+        "pid=80015 NOAH033Y_TRAP nr=14",
+        "pid=80015 NOAH033Y_RETURN nr=14 ret=0",
+        "pid=80015 NOAH033Y_TRAP nr=109",
+        "pid=80015 NOAH033Y_RETURN nr=109 ret=-1",
+        "pid=80015 NOAH033Y_TRAP nr=231",
+        "pid=80015 NOAH034A_EXIT status=0 parent=1"
+      ]
+    },
+    "pam-generate": {
+      "present": true,
+      "lines": 7578,
+      "bytes": 258569,
+      "execs": {
+        "80038": "/bin/bash",
+        "80040": "/usr/bin/groups",
+        "80041": "/usr/bin/id",
+        "80042": "/usr/bin/id",
+        "80043": "/usr/bin/perl",
+        "80046": "/usr/bin/perl"
+      },
+      "last_per_pid": {
+        "80038": "NOAH034A_EXIT status=0 parent=1",
+        "80039": "NOAH034A_EXIT status=0 parent=0",
+        "80040": "NOAH034A_EXIT status=0 parent=0",
+        "80041": "NOAH034A_EXIT status=0 parent=0",
+        "80042": "NOAH034A_EXIT status=0 parent=0",
+        "80043": "NOAH034A_EXIT status=0 parent=0",
+        "80046": "NOAH034A_EXIT status=0 parent=0"
+      },
+      "unmatched_traps": {},
+      "tail": [
+        "pid=80038 NOAH033Y_TRAP nr=1",
+        "pid=80038 NOAH033Y_RETURN nr=1 ret=5",
+        "pid=80038 NOAH033Y_TRAP nr=13",
+        "pid=80038 NOAH033Y_RETURN nr=13 ret=0",
+        "pid=80038 NOAH033Y_TRAP nr=4",
+        "pid=80038 NOAH033Y_RETURN nr=4 ret=0",
+        "pid=80038 NOAH033Y_TRAP nr=2",
+        "pid=80038 NOAH033Y_RETURN nr=2 ret=3",
+        "pid=80038 NOAH033Y_TRAP nr=1",
+        "pid=80038 NOAH033Y_RETURN nr=1 ret=230",
+        "pid=80038 NOAH033Y_TRAP nr=3",
+        "pid=80038 NOAH033Y_RETURN nr=3 ret=0",
+        "pid=80038 NOAH033Y_TRAP nr=2",
+        "pid=80038 NOAH033Y_RETURN nr=2 ret=3",
+        "pid=80038 NOAH033Y_TRAP nr=5",
+        "pid=80038 NOAH033Y_RETURN nr=5 ret=0",
+        "pid=80038 NOAH033Y_TRAP nr=3",
+        "pid=80038 NOAH033Y_RETURN nr=3 ret=0",
+        "pid=80038 NOAH033Y_TRAP nr=14",
+        "pid=80038 NOAH033Y_RETURN nr=14 ret=0",
+        "pid=80038 NOAH033Y_TRAP nr=14",
+        "pid=80038 NOAH033Y_RETURN nr=14 ret=0",
+        "pid=80038 NOAH033Y_TRAP nr=14",
+        "pid=80038 NOAH033Y_RETURN nr=14 ret=0",
+        "pid=80038 NOAH033Y_TRAP nr=16",
+        "pid=80038 NOAH033Y_RETURN nr=16 ret=0",
+        "pid=80038 NOAH033Y_TRAP nr=14",
+        "pid=80038 NOAH033Y_RETURN nr=14 ret=0",
+        "pid=80038 NOAH033Y_TRAP nr=109",
+        "pid=80038 NOAH033Y_RETURN nr=109 ret=-1",
+        "pid=80038 NOAH033Y_TRAP nr=231",
+        "pid=80038 NOAH034A_EXIT status=0 parent=1"
+      ]
+    },
+    "pam-first-install": {
+      "present": true,
+      "lines": 7950,
+      "bytes": 271055,
+      "execs": {
+        "80047": "/bin/bash",
+        "80049": "/usr/bin/groups",
+        "80068": "/usr/bin/id",
+        "80069": "/usr/bin/id",
+        "80070": "/usr/bin/perl",
+        "80072": "/usr/bin/perl"
+      },
+      "last_per_pid": {
+        "80047": "NOAH034A_EXIT status=0 parent=1",
+        "80048": "NOAH034A_EXIT status=0 parent=0",
+        "80049": "NOAH034A_EXIT status=0 parent=0",
+        "80068": "NOAH034A_EXIT status=0 parent=0",
+        "80069": "NOAH034A_EXIT status=0 parent=0",
+        "80070": "NOAH034A_EXIT status=0 parent=0",
+        "80072": "NOAH034A_EXIT status=0 parent=0"
+      },
+      "unmatched_traps": {},
+      "tail": [
+        "pid=80047 NOAH033Y_TRAP nr=1",
+        "pid=80047 NOAH033Y_RETURN nr=1 ret=5",
+        "pid=80047 NOAH033Y_TRAP nr=13",
+        "pid=80047 NOAH033Y_RETURN nr=13 ret=0",
+        "pid=80047 NOAH033Y_TRAP nr=4",
+        "pid=80047 NOAH033Y_RETURN nr=4 ret=0",
+        "pid=80047 NOAH033Y_TRAP nr=2",
+        "pid=80047 NOAH033Y_RETURN nr=2 ret=3",
+        "pid=80047 NOAH033Y_TRAP nr=1",
+        "pid=80047 NOAH033Y_RETURN nr=1 ret=238",
+        "pid=80047 NOAH033Y_TRAP nr=3",
+        "pid=80047 NOAH033Y_RETURN nr=3 ret=0",
+        "pid=80047 NOAH033Y_TRAP nr=2",
+        "pid=80047 NOAH033Y_RETURN nr=2 ret=3",
+        "pid=80047 NOAH033Y_TRAP nr=5",
+        "pid=80047 NOAH033Y_RETURN nr=5 ret=0",
+        "pid=80047 NOAH033Y_TRAP nr=3",
+        "pid=80047 NOAH033Y_RETURN nr=3 ret=0",
+        "pid=80047 NOAH033Y_TRAP nr=14",
+        "pid=80047 NOAH033Y_RETURN nr=14 ret=0",
+        "pid=80047 NOAH033Y_TRAP nr=14",
+        "pid=80047 NOAH033Y_RETURN nr=14 ret=0",
+        "pid=80047 NOAH033Y_TRAP nr=14",
+        "pid=80047 NOAH033Y_RETURN nr=14 ret=0",
+        "pid=80047 NOAH033Y_TRAP nr=16",
+        "pid=80047 NOAH033Y_RETURN nr=16 ret=0",
+        "pid=80047 NOAH033Y_TRAP nr=14",
+        "pid=80047 NOAH033Y_RETURN nr=14 ret=0",
+        "pid=80047 NOAH033Y_TRAP nr=109",
+        "pid=80047 NOAH033Y_RETURN nr=109 ret=-1",
+        "pid=80047 NOAH033Y_TRAP nr=231",
+        "pid=80047 NOAH034A_EXIT status=0 parent=1"
+      ]
+    },
+    "pam": {
+      "present": true,
+      "lines": 2882,
+      "bytes": 99300,
+      "execs": {
+        "80074": "/bin/bash",
+        "80076": "/usr/bin/groups",
+        "80079": "/usr/bin/id",
+        "80080": "/usr/bin/id",
+        "80081": "/tmp/wsl035c6-ids/pam"
+      },
+      "last_per_pid": {
+        "80074": "NOAH034A_EXIT status=0 parent=1",
+        "80075": "NOAH034A_EXIT status=0 parent=0",
+        "80076": "NOAH034A_EXIT status=0 parent=0",
+        "80079": "NOAH034A_EXIT status=0 parent=0",
+        "80080": "NOAH034A_EXIT status=0 parent=0",
+        "80081": "NOAH034A_EXIT status=0 parent=0"
+      },
+      "unmatched_traps": {},
+      "tail": [
+        "pid=80074 NOAH033Y_TRAP nr=1",
+        "pid=80074 NOAH033Y_RETURN nr=1 ret=5",
+        "pid=80074 NOAH033Y_TRAP nr=13",
+        "pid=80074 NOAH033Y_RETURN nr=13 ret=0",
+        "pid=80074 NOAH033Y_TRAP nr=4",
+        "pid=80074 NOAH033Y_RETURN nr=4 ret=0",
+        "pid=80074 NOAH033Y_TRAP nr=2",
+        "pid=80074 NOAH033Y_RETURN nr=2 ret=3",
+        "pid=80074 NOAH033Y_TRAP nr=1",
+        "pid=80074 NOAH033Y_RETURN nr=1 ret=176",
+        "pid=80074 NOAH033Y_TRAP nr=3",
+        "pid=80074 NOAH033Y_RETURN nr=3 ret=0",
+        "pid=80074 NOAH033Y_TRAP nr=2",
+        "pid=80074 NOAH033Y_RETURN nr=2 ret=3",
+        "pid=80074 NOAH033Y_TRAP nr=5",
+        "pid=80074 NOAH033Y_RETURN nr=5 ret=0",
+        "pid=80074 NOAH033Y_TRAP nr=3",
+        "pid=80074 NOAH033Y_RETURN nr=3 ret=0",
+        "pid=80074 NOAH033Y_TRAP nr=14",
+        "pid=80074 NOAH033Y_RETURN nr=14 ret=0",
+        "pid=80074 NOAH033Y_TRAP nr=14",
+        "pid=80074 NOAH033Y_RETURN nr=14 ret=0",
+        "pid=80074 NOAH033Y_TRAP nr=14",
+        "pid=80074 NOAH033Y_RETURN nr=14 ret=0",
+        "pid=80074 NOAH033Y_TRAP nr=16",
+        "pid=80074 NOAH033Y_RETURN nr=16 ret=0",
+        "pid=80074 NOAH033Y_TRAP nr=14",
+        "pid=80074 NOAH033Y_RETURN nr=14 ret=0",
+        "pid=80074 NOAH033Y_TRAP nr=109",
+        "pid=80074 NOAH033Y_RETURN nr=109 ret=-1",
+        "pid=80074 NOAH033Y_TRAP nr=231",
+        "pid=80074 NOAH034A_EXIT status=0 parent=1"
+      ]
+    },
+    "sudo": {
+      "present": true,
+      "lines": 5066,
+      "bytes": 173537,
+      "execs": {
+        "80087": "/bin/bash",
+        "80089": "/usr/bin/groups",
+        "80091": "/usr/bin/id",
+        "80092": "/usr/bin/sudo",
+        "80093": "/usr/bin/sudo",
+        "80094": "/usr/bin/id"
+      },
+      "last_per_pid": {
+        "80087": "NOAH034A_EXIT status=0 parent=1",
+        "80088": "NOAH034A_EXIT status=0 parent=0",
+        "80089": "NOAH034A_EXIT status=0 parent=0",
+        "80091": "NOAH034A_EXIT status=0 parent=0",
+        "80092": "NOAH034A_EXIT status=0 parent=0",
+        "80093": "NOAH034A_EXIT status=1 parent=0",
+        "80094": "NOAH034A_EXIT status=0 parent=0"
+      },
+      "unmatched_traps": {},
+      "tail": [
+        "pid=80087 NOAH033Y_TRAP nr=1",
+        "pid=80087 NOAH033Y_RETURN nr=1 ret=5",
+        "pid=80087 NOAH033Y_TRAP nr=13",
+        "pid=80087 NOAH033Y_RETURN nr=13 ret=0",
+        "pid=80087 NOAH033Y_TRAP nr=4",
+        "pid=80087 NOAH033Y_RETURN nr=4 ret=0",
+        "pid=80087 NOAH033Y_TRAP nr=2",
+        "pid=80087 NOAH033Y_RETURN nr=2 ret=3",
+        "pid=80087 NOAH033Y_TRAP nr=1",
+        "pid=80087 NOAH033Y_RETURN nr=1 ret=302",
+        "pid=80087 NOAH033Y_TRAP nr=3",
+        "pid=80087 NOAH033Y_RETURN nr=3 ret=0",
+        "pid=80087 NOAH033Y_TRAP nr=2",
+        "pid=80087 NOAH033Y_RETURN nr=2 ret=3",
+        "pid=80087 NOAH033Y_TRAP nr=5",
+        "pid=80087 NOAH033Y_RETURN nr=5 ret=0",
+        "pid=80087 NOAH033Y_TRAP nr=3",
+        "pid=80087 NOAH033Y_RETURN nr=3 ret=0",
+        "pid=80087 NOAH033Y_TRAP nr=14",
+        "pid=80087 NOAH033Y_RETURN nr=14 ret=0",
+        "pid=80087 NOAH033Y_TRAP nr=14",
+        "pid=80087 NOAH033Y_RETURN nr=14 ret=0",
+        "pid=80087 NOAH033Y_TRAP nr=14",
+        "pid=80087 NOAH033Y_RETURN nr=14 ret=0",
+        "pid=80087 NOAH033Y_TRAP nr=16",
+        "pid=80087 NOAH033Y_RETURN nr=16 ret=0",
+        "pid=80087 NOAH033Y_TRAP nr=14",
+        "pid=80087 NOAH033Y_RETURN nr=14 ret=0",
+        "pid=80087 NOAH033Y_TRAP nr=109",
+        "pid=80087 NOAH033Y_RETURN nr=109 ret=-1",
+        "pid=80087 NOAH033Y_TRAP nr=231",
+        "pid=80087 NOAH034A_EXIT status=0 parent=1"
+      ]
+    },
+    "cleanup": {
+      "present": true,
+      "lines": 3398,
+      "bytes": 116251,
+      "execs": {
+        "80095": "/bin/bash",
+        "80097": "/usr/bin/groups",
+        "80099": "/usr/bin/id",
+        "80100": "/usr/bin/id",
+        "80101": "/bin/rm",
+        "80102": "/bin/rmdir"
+      },
+      "last_per_pid": {
+        "80095": "NOAH034A_EXIT status=0 parent=1",
+        "80096": "NOAH034A_EXIT status=0 parent=0",
+        "80097": "NOAH034A_EXIT status=0 parent=0",
+        "80099": "NOAH034A_EXIT status=0 parent=0",
+        "80100": "NOAH034A_EXIT status=0 parent=0",
+        "80101": "NOAH034A_EXIT status=0 parent=0",
+        "80102": "NOAH034A_EXIT status=0 parent=0"
+      },
+      "unmatched_traps": {},
+      "tail": [
+        "pid=80095 NOAH033Y_TRAP nr=1",
+        "pid=80095 NOAH033Y_RETURN nr=1 ret=5",
+        "pid=80095 NOAH033Y_TRAP nr=13",
+        "pid=80095 NOAH033Y_RETURN nr=13 ret=0",
+        "pid=80095 NOAH033Y_TRAP nr=4",
+        "pid=80095 NOAH033Y_RETURN nr=4 ret=0",
+        "pid=80095 NOAH033Y_TRAP nr=2",
+        "pid=80095 NOAH033Y_RETURN nr=2 ret=3",
+        "pid=80095 NOAH033Y_TRAP nr=1",
+        "pid=80095 NOAH033Y_RETURN nr=1 ret=362",
+        "pid=80095 NOAH033Y_TRAP nr=3",
+        "pid=80095 NOAH033Y_RETURN nr=3 ret=0",
+        "pid=80095 NOAH033Y_TRAP nr=2",
+        "pid=80095 NOAH033Y_RETURN nr=2 ret=3",
+        "pid=80095 NOAH033Y_TRAP nr=5",
+        "pid=80095 NOAH033Y_RETURN nr=5 ret=0",
+        "pid=80095 NOAH033Y_TRAP nr=3",
+        "pid=80095 NOAH033Y_RETURN nr=3 ret=0",
+        "pid=80095 NOAH033Y_TRAP nr=14",
+        "pid=80095 NOAH033Y_RETURN nr=14 ret=0",
+        "pid=80095 NOAH033Y_TRAP nr=14",
+        "pid=80095 NOAH033Y_RETURN nr=14 ret=0",
+        "pid=80095 NOAH033Y_TRAP nr=14",
+        "pid=80095 NOAH033Y_RETURN nr=14 ret=0",
+        "pid=80095 NOAH033Y_TRAP nr=16",
+        "pid=80095 NOAH033Y_RETURN nr=16 ret=0",
+        "pid=80095 NOAH033Y_TRAP nr=14",
+        "pid=80095 NOAH033Y_RETURN nr=14 ret=0",
+        "pid=80095 NOAH033Y_TRAP nr=109",
+        "pid=80095 NOAH033Y_RETURN nr=109 ret=-1",
+        "pid=80095 NOAH033Y_TRAP nr=231",
+        "pid=80095 NOAH034A_EXIT status=0 parent=1"
+      ]
+    }
+  },
+  "prepare_ok": true,
+  "setid_ok": true,
+  "nnp_ok": true,
+  "ordinary_ok": true,
+  "rlimit_ok": true,
+  "hosts": {
+    "hostname": "unix",
+    "existing": [
+      "127.0.1.1"
+    ],
+    "created": false
+  },
+  "host_lookup_ok": true,
+  "generator_inputs": {
+    "/usr/sbin/pam-auth-update": "92b02168d4a978c4e33647e3e4b626458b1f4912f996dcb8c665a3962e442202",
+    "/usr/share/pam/common-auth": "940827d13f472a45ebd38cca4c4b2f91b7fc22f08a266a9e987222e88df4cc9b",
+    "/usr/share/pam/common-account": "8657819f898333b2ff09e8bb4fcc6ffabb02acd015411d0ec89f28a70e672537",
+    "/usr/share/pam/common-password": "fa54ac2f7b8f18c22c1a73dc63d471bfd2694686686fd244d02cd774772dc911",
+    "/usr/share/pam/common-session": "b77ec3fdc178fc4f3af62fcf6abe6133797e90cf44ff219c7d315b8aa86729f2",
+    "/usr/share/pam/common-session-noninteractive": "3e1e40651e8cdf40eb46e7ea573f4bac69809266c48a3223dfd032c58eef39c3",
+    "/usr/share/pam-configs/mkhomedir": "ea2840c7336e177f75943580824fe69a5edff790c30c1c40c286462151e22dfa",
+    "/usr/share/pam-configs/unix": "5b434421d10875a53932e967eddc9b885ea42bd9f1360600af04248e8d42be74"
+  },
+  "generate_exit": 0,
+  "first_install_exit": 0,
+  "generated_common": {
+    "/etc/pam.d/common-auth": {
+      "sha256": "df3ed820b414b7163bd61b623e6b7e5896d541f9df392240606a23aa4f421d4a",
+      "lines": [
+        "auth\t[success=1 default=ignore]\tpam_unix.so nullok_secure",
+        "auth\trequisite\t\t\tpam_deny.so",
+        "auth\trequired\t\t\tpam_permit.so"
+      ]
+    },
+    "/etc/pam.d/common-account": {
+      "sha256": "aa8a63d72e79399b6c51ebe4e9f828c954145a799eb4b8f3224724f51cbb9fac",
+      "lines": [
+        "account\t[success=1 new_authtok_reqd=done default=ignore]\tpam_unix.so",
+        "account\trequisite\t\t\tpam_deny.so",
+        "account\trequired\t\t\tpam_permit.so"
+      ]
+    },
+    "/etc/pam.d/common-password": {
+      "sha256": "ede17d3b24602a774a51fde44a5afd536f73eb3da65f948926ab7952b474d3b0",
+      "lines": [
+        "password\t[success=1 default=ignore]\tpam_unix.so obscure sha512",
+        "password\trequisite\t\t\tpam_deny.so",
+        "password\trequired\t\t\tpam_permit.so"
+      ]
+    },
+    "/etc/pam.d/common-session": {
+      "sha256": "1ad589e8dfc3d8c97da53ce7c63123b9d56489a91ed84ab36505789485136cd3",
+      "lines": [
+        "session\t[default=1]\t\t\tpam_permit.so",
+        "session\trequisite\t\t\tpam_deny.so",
+        "session\trequired\t\t\tpam_permit.so",
+        "session optional\t\t\tpam_umask.so",
+        "session\trequired\tpam_unix.so"
+      ]
+    },
+    "/etc/pam.d/common-session-noninteractive": {
+      "sha256": "1bd1ef2b6241fc8b3c97bbaf57e5c6038c96c275e30c62ebee6eec15701e2e07",
+      "lines": [
+        "session\t[default=1]\t\t\tpam_permit.so",
+        "session\trequisite\t\t\tpam_deny.so",
+        "session\trequired\t\t\tpam_permit.so",
+        "session optional\t\t\tpam_umask.so",
+        "session\trequired\tpam_unix.so"
+      ]
+    }
+  },
+  "pam_init_ok": true,
+  "pam_probe_exit": 0,
+  "sudo_version_exit": 0,
+  "sudo_noninteractive_exit": 1,
+  "sudo_version_ok": true,
+  "sudo_policy_denial": true,
+  "sudo_session_ok": true,
+  "sudo_errors": [
+    "sudo: a password is required"
+  ],
+  "probe_cleanup_ok": true,
+  "status_unchanged": true,
+  "policy_unchanged": true,
+  "sudo_unchanged": true,
+  "verdict": "SUDO_POLICY_REACHED",
+  "production_unchanged": true,
+  "prior_image_unchanged": true,
+  "engine_unchanged": true,
+  "volume_detached": true
+}

@@ -1,0 +1,75 @@
+#include "soft-elf-032.h"
+#include "soft-io-032.h"
+#include "io-fixture.h"
+#ifndef DW_FREESTANDING
+#include "soft-io-posix-032.h"
+#include <stdlib.h>
+#include <stdio.h>
+#include <string.h>
+#include <fcntl.h>
+static struct dw_mmu *arena;
+#define mmu (*arena)
+#else
+static struct dw_mmu mmu;
+#endif
+static struct dw_x86 cpu;
+static unsigned count;
+#define CK(x) do{if(!(x))return __LINE__;count++;}while(0)
+struct fake {unsigned reads,writes,fd;size_t len;int64_t ret;unsigned char byte;};
+static int64_t rd(void *ctx,unsigned char *p,size_t n){struct fake *s=ctx;s->reads++;s->len=n;for(size_t i=0;i<n;i++)p[i]=s->byte;return s->ret;}
+static int64_t wr(void *ctx,unsigned fd,const unsigned char*p,size_t n){struct fake*s=ctx;s->writes++;s->fd=fd;s->len=n;s->byte=p[0];return s->ret;}
+static int svc(struct dw_io *io,uint64_t num,uint64_t fd,uint64_t a,uint64_t n){cpu.frame=(struct dw_abi_frame){num,{fd,a,n,0,0,0}};cpu.pending=true;return dw_io_service(io,&cpu);}
+static bool result(int64_t r){return !cpu.pending&&cpu.reg[DW_REG_RAX]==(uint64_t)r;}
+int core_test(void){
+ dw_mmu_init(&mmu);dw_x86_init(&cpu,&mmu,0);struct fake f={0,0,0,0,3,'Q'};struct dw_io io={&f,rd,wr,false,0};unsigned char b[4]={0};
+ CK(dw_io_service(&io,&cpu)==DW_IO_STATE);
+ CK(dw_mmu_map(&mmu,0x1000,8192,DW_MMU_R|DW_MMU_W)==0);
+ CK(dw_mmu_protect(&mmu,0x2000,4096,DW_MMU_R)==0);
+ CK(svc(&io,0,1,0x1000,3)==0&&result(-9)&&!f.reads);
+ CK(svc(&io,1,0,0x1000,3)==0&&result(-9)&&!f.writes);
+ CK(svc(&io,1,999,0x1000,3)==0&&result(-9));
+ CK(svc(&io,0,0,UINT64_MAX,0)==0&&result(0)&&!f.reads);
+ CK(svc(&io,1,1,UINT64_MAX,0)==0&&result(0)&&!f.writes);
+ CK(svc(&io,0,0,0x2000,1)==0&&result(-14)&&!f.reads);
+ CK(svc(&io,0,0,0x1fff,2)==0&&result(-14)&&!f.reads);
+ CK(svc(&io,1,1,0x2fff,2)==0&&result(-14)&&!f.writes);
+ CK(svc(&io,0,0,0x1000,4)==0&&result(3)&&f.reads==1&&f.len==4);
+ CK(dw_mmu_read(&mmu,0x1000,b,4,0)==0&&b[0]=='Q'&&b[2]=='Q'&&b[3]==0);
+ CK(svc(&io,1,2,0x1000,3)==0&&result(3)&&f.writes==1&&f.fd==2&&f.byte=='Q');
+ CK(svc(&io,1,UINT64_C(0x100000001),0x1000,3)==0&&result(3)&&f.fd==1);
+ f.ret=0;CK(svc(&io,0,0,0x1000,4)==0&&result(0));
+ f.ret=-4;CK(svc(&io,0,0,0x1000,4)==0&&result(-4));
+ CK(dw_mmu_read(&mmu,0x1000,b,4,0)==0&&b[0]=='Q'&&b[3]==0);
+ f.ret=5;CK(svc(&io,0,0,0x1000,4)==0&&result(-5));
+ f.ret=-5000;CK(svc(&io,1,1,0x1000,4)==0&&result(-5));
+ f.ret=4096;CK(svc(&io,0,0,0x1000,UINT64_MAX)==0&&result(4096)&&f.len==4096);
+ CK(svc(&io,999,0,0,0)==0&&result(-38));
+ CK(svc(&io,60,0x142,0,0)==DW_IO_EXIT&&io.exited&&io.status==66&&cpu.pending);
+ CK(dw_io_service(&io,&cpu)==DW_IO_STATE);
+ io.exited=false;CK(svc(&io,231,42,0,0)==DW_IO_EXIT&&io.status==42);
+ return 0;
+}
+#ifndef DW_FREESTANDING
+static int posix_test(void){
+ int in[2],out[2],err[2];uint64_t entry;unsigned char b[8]={0};
+ CK(pipe(in)==0);CK(pipe(out)==0);CK(pipe(err)==0);
+ CK(write(in[1],"hello",5)==5);CK(close(in[1])==0);
+ struct dw_io_posix host={in[0],out[1],err[1]};struct dw_io io={&host,dw_io_posix_read,dw_io_posix_write,false,0};
+ dw_mmu_init(&mmu);CK(dw_elf_load_static(&mmu,io_fixture,sizeof io_fixture,&entry)==0);dw_x86_init(&cpu,&mmu,entry);
+ CK(dw_x86_run(&cpu,32)==DW_X86_SYSCALL&&cpu.frame.number==0);
+ CK(dw_io_service(&io,&cpu)==0&&result(5));
+ CK(dw_x86_run(&cpu,32)==DW_X86_SYSCALL&&cpu.frame.number==1&&cpu.frame.arg[2]==5);
+ CK(dw_io_service(&io,&cpu)==0&&result(5));
+ CK(dw_x86_run(&cpu,32)==DW_X86_SYSCALL&&cpu.frame.number==60);
+ CK(dw_io_service(&io,&cpu)==DW_IO_EXIT&&io.status==42);
+ CK(close(out[1])==0);host.output=-1;CK(read(out[0],b,8)==5&&memcmp(b,"hello",5)==0);CK(read(out[0],b,8)==0);
+ io.exited=false;CK(svc(&io,0,0,0x402000,5)==0&&result(0));
+ CK(svc(&io,1,1,0x402000,5)==0&&result(-9));
+ CK(svc(&io,1,2,0x402000,5)==0&&result(5));CK(close(err[1])==0);CK(read(err[0],b,8)==5&&memcmp(b,"hello",5)==0);
+ CK(close(in[0])==0);CK(svc(&io,0,0,0x402000,1)==0&&result(-9));
+ CK(close(out[0])==0);CK(close(err[0])==0);
+ CK(dw_io_errno(EAGAIN)==-11&&dw_io_errno(EPIPE)==-32&&dw_io_errno(EINTR)==-4);
+ return 0;
+}
+int main(void){arena=aligned_alloc(_Alignof(struct dw_mmu),sizeof(struct dw_mmu));if(!arena)return 1;int r=core_test();if(!r)r=posix_test();free(arena);if(r){fprintf(stderr,"FAIL line %d\n",r);return 1;}printf("SOFT_IO_OK %u/%u; ELF input=hello output=hello exit=42\n",count,count);return 0;}
+#endif

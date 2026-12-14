@@ -1,0 +1,2 @@
+#!/bin/sh
+exec /opt/local/bin/python3.13 -I /Users/fernando/.noah/releases/0.40.dual.a96d801bb72c6cf1/launch.py "$@"

@@ -1,0 +1,43 @@
+{
+  "engine_path": "/Users/fernando/.noah/releases/0.24.nApHQHxO/abi-029f63.portable032e.dmnojyqx/abi-035b-package-install.vgmbf0r3/noah-x86_64",
+  "engine_sha256": "b03fc55fc182c83a13a20231e2639af89ea8bc2d3228b05a867b1a68bfcf9f21",
+  "unicorn_sha256": "51c4a6f3ce22628ecd3acd1c49b921a818ffb989ca2c473134cc7eb06094f256",
+  "prior_image_sha256": "876690a2ac91e59739649157cab05d96a9afda23da91bdd025de50f357051c8f",
+  "apt_install_ok": false,
+  "sudo_authentication_verified": false,
+  "remaining_paths": [
+    "/etc/X11",
+    "/etc/X11/xinit",
+    "/etc/X11/xinit/xinitrc.d",
+    "/etc/modules-load.d/modules.conf",
+    "/usr/share/man/man7/PAM.7.gz"
+  ],
+  "index": {
+    "signature_exit": 0,
+    "hash_matches": true,
+    "files": {
+      "archive.ubuntu.com_ubuntu_dists_xenial_InRelease": {
+        "bytes": 246846,
+        "sha256": "30e9ff343d9ec0b64d28d27010bf472090bb3399b4b6bc5aee077085e920e89b"
+      },
+      "archive.ubuntu.com_ubuntu_dists_xenial_main_binary-amd64_Packages": {
+        "bytes": 7228243,
+        "sha256": "f6bd998e33ce5cc6fa43df47f191a78587e658b1b7fd29c7d065742acd4e5dd9"
+      }
+    }
+  },
+  "package": {
+    "name": "sudo",
+    "version": "1.8.16-0ubuntu1",
+    "architecture": "amd64",
+    "sha256": "3ab1914da3836c2d0a03a1a17b7d036d69c01fa814d076fef345bc6f7432c418",
+    "bytes": 389122,
+    "filename": "pool/main/s/sudo/sudo_1.8.16-0ubuntu1_amd64.deb"
+  },
+  "plan_ok": true,
+  "verified_archive": "3ab1914da3836c2d0a03a1a17b7d036d69c01fa814d076fef345bc6f7432c418",
+  "production_unchanged": true,
+  "prior_image_unchanged": true,
+  "engine_unchanged": true,
+  "volume_detached": true
+}

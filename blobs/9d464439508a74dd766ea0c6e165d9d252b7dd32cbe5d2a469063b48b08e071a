@@ -1,0 +1,51 @@
+{
+  "prior_checkpoint": "/Users/fernando/.noah/releases/0.24.nApHQHxO/abi-029f63.portable032e.dmnojyqx/abi-034a1-case-root.865xmgs5",
+  "prior_report_sha256": "f900ef655f704cca5a36184b2c07d958d5e3ec2386186e024f045e0c7be1cc16",
+  "prior_regressions_reused": 151,
+  "prior_regressions_rerun": false,
+  "pure_intel": {
+    "arch": "x86_64",
+    "sha256": "2005f3ae9f7f2d77d17d015267b9f91bec1fa005ec2be13c9aab8be6dcfb037a",
+    "dependencies": "/Users/fernando/.noah/releases/0.24.nApHQHxO/abi-029f63.portable032e.dmnojyqx/abi-034a1-case-root.865xmgs5/noah-x86_64:\n\t/usr/lib/libsqlite3.dylib (compatibility version 9.0.0, current version 360.1.0)\n\t/usr/lib/libSystem.B.dylib (compatibility version 1.0.0, current version 1351.0.0)\n",
+    "hypervisor_free": true
+  },
+  "intel_test_executable": {
+    "path": "/Users/fernando/.noah/releases/0.24.nApHQHxO/abi-029f63.portable032e.dmnojyqx/abi-034a1-case-root.865xmgs5/noah-x86_64",
+    "sha256": "2005f3ae9f7f2d77d17d015267b9f91bec1fa005ec2be13c9aab8be6dcfb037a"
+  },
+  "unicorn_sha256": "51c4a6f3ce22628ecd3acd1c49b921a818ffb989ca2c473134cc7eb06094f256",
+  "arm64_runtime_executed": false,
+  "full_root_volume": {
+    "image": "/Users/fernando/.noah/releases/0.24.nApHQHxO/abi-029f63.portable032e.dmnojyqx/abi-034a5-identity-prereq.izc9iqm8/full-xenial/xenial-case-sensitive.sparseimage",
+    "mountpoint": "/Users/fernando/.noah/releases/0.24.nApHQHxO/abi-029f63.portable032e.dmnojyqx/abi-034a5-identity-prereq.izc9iqm8/full-xenial/volume",
+    "format": "Case-sensitive APFS",
+    "mounted": false,
+    "case_sensitive": true,
+    "detached": true
+  },
+  "import_checkpoint": {
+    "path": "/Users/fernando/.noah/releases/0.24.nApHQHxO/abi-029f63.portable032e.dmnojyqx/abi-034a3-native-inode.n68x5xur",
+    "image_sha256": "d483abd6a8d59d2758f806637e3064747eea7b0f4a8904df54fa5df77f5d44ab",
+    "report_sha256": "87c8979c989e6ca0a87e7be09109512c6f9dc02b824a7bdc35cdafce98224dd7"
+  },
+  "native_inode_key_verified": true,
+  "reused_inode_records": 13081,
+  "full_rootfs": {
+    "source": "/Users/fernando/.noah/experimental/022s.yNaeNdi6/xenial-amd64.tgz",
+    "sha256": "e62cfaadc8221dfa1d6ddd0439a35e7e0b5b2a9840561a16156b257937b9c56c",
+    "entries": 13066,
+    "regular": 10864,
+    "directories": 1346,
+    "hardlinks": 0,
+    "symlinks": 863,
+    "bytes": 338322497,
+    "special_not_materialized": [],
+    "owner_records": 13081,
+    "passed": false,
+    "exit": 98,
+    "stdout": "",
+    "archive_unchanged": true
+  },
+  "production_unchanged": true,
+  "source_unchanged": true
+}

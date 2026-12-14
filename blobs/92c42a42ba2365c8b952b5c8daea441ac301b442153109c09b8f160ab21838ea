@@ -1,0 +1,53 @@
+#ifndef DW_SOFT_STACK_032_H
+#define DW_SOFT_STACK_032_H
+#include "soft-elf-032.h"
+/* Bounded static ELF startup; caller supplies trusted host strings, identity
+ * and 16 bytes of entropy. No host environment inheritance. No ASLR yet. */
+#define DW_STACK_LIMIT 16u
+#define DW_STACK_BYTES 16384u
+struct dw_stack_identity {uint32_t uid,euid,gid,egid;};
+static inline bool dw_stack_word(struct dw_mmu*m,uint64_t a,uint64_t v){
+ unsigned char b[8];for(unsigned j=0;j<8;j++)b[j]=(unsigned char)(v>>(j*8));
+ return dw_mmu_write(m,a,b,8,0)==0;
+}
+static inline size_t dw_stack_strlen(const char*s){if(!s)return 0;for(size_t i=0;i<4096;i++)if(!s[i])return i+1;return 0;}
+static inline int dw_stack_setup(struct dw_mmu*m,const unsigned char*b,size_t n,uint64_t entry,
+ uint64_t top,const char*const*argv,unsigned argc,const char*const*env,unsigned envc,
+ struct dw_stack_identity id,const unsigned char random[16],uint64_t*out){
+ if(!m||!b||!out||!random||!argv||!argc||argc>DW_STACK_LIMIT||envc>DW_STACK_LIMIT||(envc&&!env)||n<64||top<DW_STACK_BYTES+8192||top>DW_MMU_TOP||top%4096)return -1;
+ uint64_t ph=dw_elf_u(b+32,8),pn=dw_elf_u(b+56,2),phdr=0;
+ if(dw_elf_u(b+54,2)!=56||!pn||pn>16||ph<64||ph>n||pn*56>n-ph||entry!=dw_elf_u(b+24,8))return -1;
+ for(unsigned i=0;i<pn;i++){
+  const unsigned char*p=b+ph+56*i;uint64_t off=dw_elf_u(p+8,8),va=dw_elf_u(p+16,8),fs=dw_elf_u(p+32,8);
+  if(dw_elf_u(p,4)==1&&(dw_elf_u(p+4,4)&4)&&off<=ph&&ph-off<=fs&&pn*56<=fs-(ph-off)&&va<DW_MMU_TOP&&ph-off<DW_MMU_TOP-va){
+   uint64_t a=va+(ph-off);unsigned char raw[896];
+   if(dw_mmu_read(m,a,raw,(size_t)(pn*56),0))return -1;
+   for(size_t j=0;j<pn*56;j++)if(raw[j]!=b[ph+j])return -1;
+   if(phdr&&phdr!=a)return -1;
+   phdr=a;
+  }
+ }
+ if(!phdr||dw_mmu_check(m,entry,1,DW_MMU_X,0))return -1;
+ size_t lens[2*DW_STACK_LIMIT],total=16;unsigned count=argc+envc;
+ for(unsigned i=0;i<count;i++){lens[i]=dw_stack_strlen(i<argc?argv[i]:env[i-argc]);if(!lens[i]||lens[i]>DW_STACK_BYTES-total)return -1;total+=lens[i];}
+ /* AT_PHDR, PHENT, PHNUM, PAGESZ, BASE, FLAGS, ENTRY, UID, EUID,
+  * GID, EGID, SECURE, RANDOM, EXECFN, NULL. */
+ const size_t words=1+argc+1+envc+1+30;
+ if(total+words*8+15>DW_STACK_BYTES)return -1;
+ uint64_t base=top-DW_STACK_BYTES;
+ if(dw_mmu_find(m,base-4096)>=0)return -2;
+ if(dw_mmu_map(m,base,DW_STACK_BYTES,DW_MMU_R|DW_MMU_W))return -2;
+ uint64_t pos=top-16,randptr=pos,ptrs[2*DW_STACK_LIMIT];
+ if(dw_mmu_write(m,pos,random,16,0))goto fail;
+ for(unsigned i=0;i<count;i++){pos-=lens[i];ptrs[i]=pos;if(dw_mmu_write(m,pos,i<argc?argv[i]:env[i-argc],lens[i],0))goto fail;}
+ uint64_t sp=(pos-words*8)&~UINT64_C(15),a=sp;
+ const uint64_t aux[]={3,phdr,4,56,5,pn,6,4096,7,0,8,0,9,entry,11,id.uid,12,id.euid,13,id.gid,14,id.egid,23,(id.uid!=id.euid||id.gid!=id.egid),25,randptr,31,ptrs[0],0,0};
+ #define PUT(v) do {if(!dw_stack_word(m,a,(v)))goto fail;a+=8;}while(0)
+ PUT(argc);for(unsigned i=0;i<argc;i++)PUT(ptrs[i]);PUT(0);
+ for(unsigned i=argc;i<count;i++){PUT(ptrs[i]);}PUT(0);
+ for(unsigned i=0;i<sizeof aux/sizeof aux[0];i++){PUT(aux[i]);}
+ #undef PUT
+ *out=sp;return 0;
+fail:dw_mmu_unmap(m,base,DW_STACK_BYTES);return -3;
+}
+#endif

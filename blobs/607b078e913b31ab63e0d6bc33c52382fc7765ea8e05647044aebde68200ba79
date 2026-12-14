@@ -1,0 +1,396 @@
+#!/usr/bin/env python3
+"""035e2: serialized nested clone admission and four-engine capacity race tests.
+Rebuild main only; private checkpoint; no host sudo, downloads, or production switch.
+"""
+import fcntl,hashlib,json,os,platform,plistlib,re,runpy,shlex,shutil,stat,struct,subprocess,tempfile
+from pathlib import Path
+PRIOR='abi-035e1-multi-engine.c1mc_jg_'
+ENGINE_PRIOR=PRIOR
+PROBE='/tmp/wsl035e2-threads'
+C='#define _GNU_SOURCE\n#include <pthread.h>\n#include <stdatomic.h>\n#include <sys/syscall.h>\n#include <linux/futex.h>\n#include <sys/mman.h>\n#include <unistd.h>\n#include <time.h>\n#include <errno.h>\n#include <stdio.h>\n#include <stdint.h>\n#include <stdlib.h>\n#include <string.h>\n#include <limits.h>\nstatic _Thread_local int tls=17;\nstatic _Atomic int phase,done,failed;\nstatic int *shared;\nstatic int maps;\nstatic long fut(int *p,int op,int val,const struct timespec *t){return syscall(SYS_futex,p,op,val,t,0,0);}\nstatic void fail(const char *s){perror(s);_exit(91);}\nstatic void wake(_Atomic int *p){if(fut((int*)p,FUTEX_WAKE_PRIVATE,1,0)<0)fail("wake");}\nstatic void waitfor(_Atomic int *p,int target){\n struct timespec limit={3,0};\n for(int n=0;n<100;n++) {int old=atomic_load(p);if(old>=target)return;\n  if(fut((int*)p,FUTEX_WAIT_PRIVATE,old,&limit)<0&&errno!=EAGAIN&&errno!=EINTR)fail("wait");\n }fail("wait limit");\n}\nstatic void *worker(void *arg){\n if(tls!=17)atomic_store(&failed,1);\n tls=42; atomic_store(&done,1);wake(&done);\n waitfor(&phase,1);\n if(maps){if(!shared||*shared!=123)atomic_store(&failed,1);else *shared=456;}\n if(tls!=42)atomic_store(&failed,1);\n atomic_store(&done,2);wake(&done);\n waitfor(&phase,2);\n return arg;\n}\nstatic void roundtrip(int mapcase){\n pthread_t t;void *ret=0;maps=mapcase;shared=0;\n atomic_store(&phase,0);atomic_store(&done,0);atomic_store(&failed,0);\n int rc=pthread_create(&t,0,worker,(void*)(uintptr_t)0x1234);if(rc){errno=rc;fail("pthread_create");}\n waitfor(&done,1);\n if(tls!=17)fail("parent TLS");\n if(maps){shared=mmap(0,4096,PROT_READ|PROT_WRITE,MAP_PRIVATE|MAP_ANONYMOUS,-1,0);if(shared==MAP_FAILED)fail("mmap");*shared=123;\n  if(mprotect(shared,4096,PROT_READ)||mprotect(shared,4096,PROT_READ|PROT_WRITE))fail("mprotect");}\n atomic_store(&phase,1);wake(&phase);waitfor(&done,2);\n if(maps){if(*shared!=456)fail("shared page");if(munmap(shared,4096))fail("munmap");}\n atomic_store(&phase,2);wake(&phase);\n rc=pthread_join(t,&ret);if(rc){errno=rc;fail("pthread_join");}\n if(ret!=(void*)(uintptr_t)0x1234||atomic_load(&failed)||tls!=17)fail("thread result");\n}\n\n#define NWORK 3\nstatic _Atomic int ready_count, written_count, stage, bad;\nstatic int *multi_page;\nstatic void multi_wake(_Atomic int *p){if(fut((int*)p,FUTEX_WAKE_PRIVATE,INT_MAX,0)<0)fail("multi wake");}\nstatic void *multi_worker(void *arg){\n int i=(int)(intptr_t)arg;\n if(tls!=17)atomic_store(&bad,1);\n tls=100+i;\n atomic_fetch_add(&ready_count,1);multi_wake(&ready_count);\n waitfor(&stage,1);\n if(!multi_page||multi_page[i]!=1000+i)atomic_store(&bad,1);\n else multi_page[i]=2000+i;\n if(tls!=100+i)atomic_store(&bad,1);\n atomic_fetch_add(&written_count,1);multi_wake(&written_count);\n waitfor(&stage,2);\n if(tls!=100+i)atomic_store(&bad,1);\n return (void*)(intptr_t)(100+i);\n}\nstatic void *unexpected_worker(void *arg){(void)arg;_exit(92);return NULL;}\nstatic void multi_round(int cap){\n pthread_t t[NWORK];\n atomic_store(&ready_count,0);atomic_store(&written_count,0);atomic_store(&stage,0);atomic_store(&bad,0);multi_page=NULL;\n for(int i=0;i<NWORK;i++){\n  int rc=pthread_create(&t[i],NULL,multi_worker,(void*)(intptr_t)i);\n  if(rc){errno=rc;fail("multi create");}\n }\n waitfor(&ready_count,NWORK);\n if(cap){pthread_t extra;int rc=pthread_create(&extra,NULL,unexpected_worker,NULL);if(rc!=EAGAIN){errno=rc;fail("capacity EAGAIN");}}\n multi_page=mmap(NULL,4096,PROT_READ|PROT_WRITE,MAP_PRIVATE|MAP_ANONYMOUS,-1,0);\n if(multi_page==MAP_FAILED)fail("multi mmap");\n for(int i=0;i<NWORK;i++)multi_page[i]=1000+i;\n if(mprotect(multi_page,4096,PROT_READ)||mprotect(multi_page,4096,PROT_READ|PROT_WRITE))fail("multi mprotect");\n atomic_store(&stage,1);multi_wake(&stage);\n waitfor(&written_count,NWORK);\n for(int i=0;i<NWORK;i++)if(multi_page[i]!=2000+i)fail("multi data");\n if(munmap(multi_page,4096))fail("multi munmap");\n atomic_store(&stage,2);multi_wake(&stage);\n for(int i=0;i<NWORK;i++){\n  void *ret=NULL;int rc=pthread_join(t[i],&ret);\n  if(rc){errno=rc;fail("multi join");}\n  if(ret!=(void*)(intptr_t)(100+i))fail("multi retval");\n }\n if(atomic_load(&bad)||tls!=17)fail("multi TLS");\n}\n\n\nstatic _Atomic int race_ready,race_start,race_attempted,race_success,race_full,race_release;\nstatic void *nested_chain(void *arg){\n intptr_t depth=(intptr_t)arg;\n if(tls!=17)fail("nested initial TLS");\n tls=200+(int)depth;\n if(depth>1){\n  pthread_t t;void *ret=NULL;int rc=pthread_create(&t,NULL,nested_chain,(void*)(depth-1));\n  if(rc){errno=rc;fail("nested create");}\n  rc=pthread_join(t,&ret);if(rc){errno=rc;fail("nested join");}\n  if(ret!=(void*)(depth-1))fail("nested retval");\n }else{\n  int *p=mmap(NULL,4096,PROT_READ|PROT_WRITE,MAP_PRIVATE|MAP_ANONYMOUS,-1,0);\n  if(p==MAP_FAILED)fail("nested mmap");\n  *p=42;if(mprotect(p,4096,PROT_READ)||*p!=42||mprotect(p,4096,PROT_READ|PROT_WRITE)||munmap(p,4096))fail("nested mapping");\n }\n if(tls!=200+(int)depth)fail("nested TLS");\n return arg;\n}\nstatic void nested_round(void){\n pthread_t t;void *ret=NULL;int rc=pthread_create(&t,NULL,nested_chain,(void*)(intptr_t)3);\n if(rc){errno=rc;fail("nested root create");}\n rc=pthread_join(t,&ret);if(rc){errno=rc;fail("nested root join");}\n if(ret!=(void*)(intptr_t)3||tls!=17)fail("nested root result");\n}\nstatic void *race_leaf(void *arg){\n if(tls!=17)fail("race leaf TLS");\n tls=303;waitfor(&race_release,1);if(tls!=303)fail("race leaf final TLS");return arg;\n}\nstatic void *race_creator(void *arg){\n pthread_t t;void *ret=NULL;\n if(tls!=17)fail("race initial TLS");\n tls=404+(int)(intptr_t)arg;\n atomic_fetch_add(&race_ready,1);multi_wake(&race_ready);waitfor(&race_start,1);\n int rc=pthread_create(&t,NULL,race_leaf,arg);\n if(!rc)atomic_fetch_add(&race_success,1);\n else if(rc==EAGAIN)atomic_fetch_add(&race_full,1);\n else {errno=rc;fail("race create");}\n atomic_fetch_add(&race_attempted,1);multi_wake(&race_attempted);\n waitfor(&race_release,1);\n if(!rc){int jr=pthread_join(t,&ret);if(jr){errno=jr;fail("race join");}if(ret!=arg)fail("race retval");}\n if(tls!=404+(int)(intptr_t)arg)fail("race creator TLS");\n return arg;\n}\nstatic void race_round(int native){\n pthread_t t[2];\n atomic_store(&race_ready,0);atomic_store(&race_start,0);atomic_store(&race_attempted,0);atomic_store(&race_success,0);atomic_store(&race_full,0);atomic_store(&race_release,0);\n for(int i=0;i<2;i++){int rc=pthread_create(&t[i],NULL,race_creator,(void*)(intptr_t)(i+1));if(rc){errno=rc;fail("race parent create");}}\n waitfor(&race_ready,2);atomic_store(&race_start,1);multi_wake(&race_start);waitfor(&race_attempted,2);\n if(atomic_load(&race_success)!=(native?2:1)||atomic_load(&race_full)!=(native?0:1))fail("race capacity");\n int *p=mmap(NULL,4096,PROT_READ|PROT_WRITE,MAP_PRIVATE|MAP_ANONYMOUS,-1,0);\n if(p==MAP_FAILED)fail("race mmap");\n *p=42;if(mprotect(p,4096,PROT_READ)||*p!=42||mprotect(p,4096,PROT_READ|PROT_WRITE)||munmap(p,4096))fail("race mapping");\n atomic_store(&race_release,1);multi_wake(&race_release);\n for(int i=0;i<2;i++){void *ret=NULL;int rc=pthread_join(t[i],&ret);if(rc){errno=rc;fail("race root join");}if(ret!=(void*)(intptr_t)(i+1))fail("race root retval");}\n if(tls!=17)fail("race root TLS");\n}\n\nint main(int argc,char **argv){\n if(argc!=2)return 90;\n if(!strcmp(argv[1],"tls"))roundtrip(0);\n else if(!strcmp(argv[1],"maps"))roundtrip(1);\n else if(!strcmp(argv[1],"reuse")){for(int i=0;i<3;i++)roundtrip(i%2);}\n else if(!strcmp(argv[1],"multi"))multi_round(0);\n else if(!strcmp(argv[1],"multi-reuse")){for(int i=0;i<3;i++)multi_round(0);}\n else if(!strcmp(argv[1],"capacity"))multi_round(1);\n else if(!strcmp(argv[1],"nested"))nested_round();\n else if(!strcmp(argv[1],"nested-reuse")){for(int i=0;i<3;i++)nested_round();}\n else if(!strcmp(argv[1],"nested-race")){for(int i=0;i<3;i++)race_round(0);}\n else if(!strcmp(argv[1],"nested-race-native")){for(int i=0;i<3;i++)race_round(1);}\n else return 90;\n printf("WSL035E2_CASE_OK %s\\n",argv[1]);return 0;\n}\n'
+
+def patch_threads(text):
+    def rep(a,b,n=1):
+        nonlocal text
+        if text.count(a)!=n:raise RuntimeError('Thread anchor mismatch: '+a[:120]+' '+str(text.count(a)))
+        text=text.replace(a,b)
+    rep('static bool dw033v_frozen_maps;', '''static bool dw033v_frozen_maps;
+/* Opt-in normal-runtime thread bridge; single additional live task.
+ * Once activated, fork/exec are refused until this experimental process exits. */
+static bool dw035e_threads;
+static _Thread_local struct dw_uc_probe dw033y_trap;
+static void dw033y_run(void);
+extern int mac_wait_single_task(void);''')
+    rep('static struct dw_uc_probe dw033y_trap;','/* normal trap storage is thread-local above */')
+    rep('(!dw033x_pthread&&','(!dw033x_pthread&&!dw035e_threads&&',3)
+    rep('if(h_uc){task.sas.ss_flags=LINUX_SS_DISABLE;if(dw033x_pthread)dw033x_run();else dw033v_run();_exit(98);}', '''if(h_uc){task.sas.ss_flags=LINUX_SS_DISABLE;
+  if(dw035e_threads){
+   uc_hook hook;dw033y_trap=(struct dw_uc_probe){h_api,0,0,false};
+   dw033w_lock();h_require(dw034d_hook(h_api,h_uc,&hook,(void *)dw_uc_code,&dw033y_trap,1,0));dw033w_unlock();
+   dw_host_trace("NOAH035E_THREAD_LOOP_READY");dw033y_run();_exit(98);
+  }
+  if(dw033x_pthread)dw033x_run();else dw033v_run();_exit(98);}''')
+    # Gate normal CPU slices, but never block in futex or clone with this mutex held.
+    rep('  if(has_sigpending())dw_prepare_pending_signal();\n  dw_cpu_read_reg(DW_REG_RIP,&rip);dw033y_trap.hits=0;', '  dw033w_lock();\n  if(has_sigpending())dw_prepare_pending_signal();\n  dw_cpu_read_reg(DW_REG_RIP,&rip);dw033y_trap.hits=0;')
+    rep('  if(dw034a_full&&e==UC_ERR_OK&&!dw033y_trap.failed&&!dw033y_trap.hits)continue;', '  if(dw034a_full&&e==UC_ERR_OK&&!dw033y_trap.failed&&!dw033y_trap.hits){dw033w_unlock();continue;}')
+    rep('  dw_host_trace("NOAH033Y_TRAP nr=%llu",(unsigned long long)f.number);', '''  dw033w_unlock();
+  dw_host_trace("NOAH033Y_TRAP nr=%llu",(unsigned long long)f.number);''')
+    rep('   if(f.number==56 && (f.arg[0]&~UINT64_C(0x01300000))!=17){dw_host_trace("NOAH034A_UNSUPPORTED_CLONE flags=%llx",(unsigned long long)f.arg[0]);_exit(98);}', '''   const char *opt=getenv("DARWIN_WSL_035E_THREADS");
+   bool enabled=opt&&!strcmp(opt,"1");
+   int reject=0;
+   if(enabled && f.number==435)reject=38; /* clone3: explicit legacy fallback */
+   if(dw035e_threads && (f.number==57||f.number==58||f.number==59||f.number==322))reject=95;
+   if(f.number==56){
+    if(enabled && (f.arg[0]&UINT64_C(0x10000))){
+     if(f.arg[0]!=UINT64_C(0x3d0f00)&&f.arg[0]!=UINT64_C(0x13d0f00))reject=95;
+     else if(dw033v_child||mac_wait_single_task()!=0)reject=11;
+     else if(!dw035e_threads){
+      dw035e_threads=true;dw033v_frozen_maps=true;dw033w_dynamic=true;
+      dw033w_lock();dw033w_register(h_uc);dw033w_unlock();
+      dw_host_trace("NOAH035E_THREAD_MODE_ACTIVE");
+     }
+    }else if(dw035e_threads)reject=95;
+    else if((f.arg[0]&~UINT64_C(0x01300000))!=17){dw_host_trace("NOAH034A_UNSUPPORTED_CLONE flags=%llx",(unsigned long long)f.arg[0]);_exit(98);}
+   }
+   if(reject){
+    dw_cpu_read_reg(DW_REG_RFLAGS,&flags);dw_cpu_write_reg(DW_REG_RCX,rip+2);dw_cpu_write_reg(DW_REG_R11,flags);
+    dw_cpu_write_reg(DW_REG_RAX,(uint64_t)(int64_t)-reject);dw_cpu_write_reg(DW_REG_RIP,rip+2);
+    dw_host_trace("NOAH033Y_RETURN nr=%llu ret=%d",(unsigned long long)f.number,-reject);continue;
+   }''')
+    rep('  int tr=dw_noah_syscall_trap();dw_cpu_read_reg(DW_REG_RAX,&ret);\n  dw_host_trace("NOAH033Y_RETURN', '''  bool mutation=dw035e_threads&&(f.number==9||f.number==10||f.number==11||f.number==12||f.number==25||f.number==28||f.number==30||f.number==67||f.number==216||f.number==329);
+  if(mutation)dw033w_lock();
+  int tr=dw_noah_syscall_trap();dw_cpu_read_reg(DW_REG_RAX,&ret);
+  if(mutation)dw033w_unlock();
+  dw_host_trace("NOAH033Y_RETURN''')
+    rep('++dw033w_maps;fprintf(stderr,', '++dw033w_maps;if(dw035e_threads)dw_host_trace("NOAH035E_MAP engines=%u",dw033w_count);fprintf(stderr,')
+    rep('++dw033w_protects;fprintf(stderr,', '++dw033w_protects;if(dw035e_threads)dw_host_trace("NOAH035E_PROTECT engines=%u",dw033w_count);fprintf(stderr,')
+    rep('++dw033w_unmaps;fprintf(stderr,', '++dw033w_unmaps;if(dw035e_threads)dw_host_trace("NOAH035E_UNMAP engines=%u",dw033w_count);fprintf(stderr,')
+    return text
+
+def patch_multi(text):
+    def rep(a,b):
+        nonlocal text
+        if text.count(a)!=1:raise RuntimeError('Multi-engine anchor mismatch: '+a[:120])
+        text=text.replace(a,b,1)
+    rep('static uc_engine *dw033w_engines[2];','enum { DW035E1_MAX_ENGINES=4 };\nstatic uc_engine *dw033w_engines[DW035E1_MAX_ENGINES];')
+    rep('dw033w_count>=2)abort();','dw033w_count>=(dw035e_threads?DW035E1_MAX_ENGINES:2))abort();')
+    rep('dw033w_engines[dw033w_count++]=uc;}','dw033w_engines[dw033w_count++]=uc;if(dw035e_threads)dw_host_trace("NOAH035E1_REGISTRY_ADD active=%u",dw033w_count);}')
+    rep('dw033w_engines[dw033w_count]=NULL;return;}','dw033w_engines[dw033w_count]=NULL;if(dw035e_threads)dw_host_trace("NOAH035E1_REGISTRY_REMOVE active=%u",dw033w_count);return;}')
+    rep('if(!dw033v_frozen_maps || dw033v_child || proc.nr_tasks!=1)abort();','if(!dw033v_frozen_maps || dw033v_child || (!dw035e_threads && proc.nr_tasks!=1))abort();')
+    rep('else if(dw033v_child||mac_wait_single_task()!=0)reject=11;','''else if(dw033v_child)reject=11;
+     else if(dw035e_threads){
+      /* Only the leader admits workers, and clone returns after registration.
+       * Retiring workers remove their engine under the same gate. */
+      dw033w_lock();bool full=dw033w_count>=DW035E1_MAX_ENGINES;dw033w_unlock();
+      if(full){reject=11;dw_host_trace("NOAH035E1_CAPACITY_EAGAIN");}
+     }else if(mac_wait_single_task()!=0)reject=11;''')
+    return text
+
+def patch_nested(text):
+    def rep(a,b):
+        nonlocal text
+        if text.count(a)!=1:raise RuntimeError('Nested clone anchor mismatch: '+a[:120])
+        text=text.replace(a,b,1)
+    rep('static bool dw035e_threads;', 'static bool dw035e_threads;\nstatic pthread_mutex_t dw035e2_admission=PTHREAD_MUTEX_INITIALIZER;')
+    rep('!dw033v_frozen_maps || dw033v_child || (!dw035e_threads && proc.nr_tasks!=1)', '!dw033v_frozen_maps || (!dw035e_threads && (dw033v_child || proc.nr_tasks!=1))')
+    rep('  if(dw034a_full){\n   /* The fixed full-root', '  bool clone_gate=false;\n  if(dw034a_full){\n   /* The fixed full-root')
+    rep('     else if(dw033v_child)reject=11;\n     else if(dw035e_threads){\n      /* Only the leader admits workers, and clone returns after registration.\n       * Retiring workers remove their engine under the same gate. */\n      dw033w_lock();bool full=dw033w_count>=DW035E1_MAX_ENGINES;dw033w_unlock();\n      if(full){reject=11;dw_host_trace("NOAH035E1_CAPACITY_EAGAIN");}\n     }else if(mac_wait_single_task()!=0)reject=11;\n     else if(!dw035e_threads){\n      dw035e_threads=true;dw033v_frozen_maps=true;dw033w_dynamic=true;\n      dw033w_lock();dw033w_register(h_uc);dw033w_unlock();\n      dw_host_trace("NOAH035E_THREAD_MODE_ACTIVE");\n     }', '''     else {
+      /* Separate admission gate: do NOT hold the CPU/map gate across clone.
+       * Child bootstrap needs the map gate before publishing readiness. */
+      if(pthread_mutex_lock(&dw035e2_admission))abort();clone_gate=true;
+      if(dw035e_threads){
+       dw033w_lock();bool full=dw033w_count>=DW035E1_MAX_ENGINES;dw033w_unlock();
+       if(full){reject=11;dw_host_trace("NOAH035E1_CAPACITY_EAGAIN");}
+      }else if(dw033v_child||mac_wait_single_task()!=0)reject=11;
+      else {
+       dw035e_threads=true;dw033v_frozen_maps=true;dw033w_dynamic=true;
+       dw033w_lock();dw033w_register(h_uc);dw033w_unlock();
+       dw_host_trace("NOAH035E_THREAD_MODE_ACTIVE");
+      }
+      if(!reject)dw_host_trace("NOAH035E2_CLONE_ADMIT worker=%d",dw033v_child);
+     }''')
+    rep('   if(reject){\n    dw_cpu_read_reg', '   if(reject){\n    if(clone_gate&&pthread_mutex_unlock(&dw035e2_admission))abort();\n    dw_cpu_read_reg')
+    rep('  if(mutation)dw033w_unlock();\n  dw_host_trace("NOAH033Y_RETURN', '  if(mutation)dw033w_unlock();\n  if(clone_gate&&pthread_mutex_unlock(&dw035e2_admission))abort();\n  dw_host_trace("NOAH033Y_RETURN')
+    return text
+
+def exact(out,line):return out.replace(b'\r',b'').splitlines().count(line.encode())==1
+
+def stage_record(db,key,p,uid,gid,mode):
+    with (db/key(p)).open('xb') as f:f.write(struct.pack('<4I',2,uid,gid,mode))
+
+def pump_pty(argv,cwd,env,logfile,commands,timeout=90):
+    """Multiplex master reads and writes. No blocking writes to the PTY."""
+    import pty,termios,select,time,signal,errno
+    if not commands or len(commands)>3500:raise ValueError('Invalid command size')
+    pid,fd=pty.fork()
+    if pid==0:
+        try:os.chdir(cwd);os.execve(str(argv[0]),[str(x) for x in argv],env)
+        except BaseException as e:
+            os.write(2,('PTY exec failed: '+str(e)+'\n').encode());os._exit(98)
+    status=None;data=bytearray();pos=0;started=False;eof=False
+    start=time.monotonic();last=start
+    def read_chunk(log):
+        nonlocal eof
+        try:b=os.read(fd,65536)
+        except BlockingIOError:return
+        except OSError as e:
+            if e.errno!=errno.EIO:raise
+            b=b''
+        if not b:eof=True;return
+        data.extend(b);log.write(b);log.flush()
+        if len(data)>4*1024*1024:raise RuntimeError('PTY output limit')
+        # Host output is ordinary terminal output, never written back to master.
+        import sys
+        sys.stdout.buffer.write(b);sys.stdout.buffer.flush()
+    try:
+        os.set_blocking(fd,False)
+        fcntl.ioctl(fd,termios.TIOCSWINSZ,struct.pack('HHHH',24,100,0,0))
+        with logfile.open('wb') as log:
+            while True:
+                now=time.monotonic()
+                if now-start>=timeout:raise TimeoutError('PTY session timeout: '+str(logfile))
+                if now-last>=15:
+                    print('\nWSL035E2_PTY_ACTIVE',logfile.name,'sent',pos,'/',len(commands),'received',len(data),flush=True);last=now
+                if not started and (b'WSL034B> ' in data or now-start>=3):started=True
+                if not eof:
+                    rd,wr,_=select.select([fd],[fd] if started and pos<len(commands) else [],[],0.1)
+                    if rd:read_chunk(log)
+                    if wr and not eof:
+                        try:n=os.write(fd,commands[pos:pos+128])
+                        except BlockingIOError:n=0
+                        except OSError as e:
+                            if e.errno!=errno.EIO:raise
+                            n=0;eof=True
+                        pos+=n
+                        if n and pos==len(commands):print('WSL035E2_COMMANDS_SENT',logfile.name,flush=True)
+                else:time.sleep(.02)
+                child,s=os.waitpid(pid,os.WNOHANG)
+                if child:
+                    status=s
+                    while not eof and select.select([fd],[],[],0)[0]:read_chunk(log)
+                    break
+    finally:
+        if status is None:
+            child,s=os.waitpid(pid,os.WNOHANG)
+            if child:status=s
+            else:
+                try:os.kill(pid,signal.SIGHUP)
+                except ProcessLookupError:pass
+        os.close(fd)
+        if status is None:
+            end=time.monotonic()+2
+            while time.monotonic()<end:
+                child,s=os.waitpid(pid,os.WNOHANG)
+                if child:status=s;break
+                time.sleep(.05)
+            if status is None:
+                try:os.kill(pid,signal.SIGKILL)
+                except ProcessLookupError:pass
+                _,status=os.waitpid(pid,0)
+    return os.waitstatus_to_exitcode(status),bytes(data)
+
+
+# 035e2a: strictly APFS copy-on-write; never fall back to a full byte copy.
+import argparse, ctypes, errno, sys
+BASE_STORAGE=Path.home()/'.noah/releases/0.24.nApHQHxO/abi-029f63.portable032e.dmnojyqx'
+FAILED='abi-035e2-nested-clone.mwdk5tya'
+RESERVE=3*1024**3
+
+def clone_copy(src,dst,*,follow_symlinks=True):
+    src,dst=Path(src),Path(dst)
+    if src.is_symlink() or not src.is_file():raise RuntimeError('Clone source must be a regular file: '+str(src))
+    if dst.exists() or dst.is_symlink():raise FileExistsError(str(dst))
+    if src.stat().st_dev!=dst.parent.stat().st_dev:raise RuntimeError('Source and destination are on different volumes')
+    fn=ctypes.CDLL(None,use_errno=True).clonefile
+    fn.argtypes=[ctypes.c_char_p,ctypes.c_char_p,ctypes.c_uint32];fn.restype=ctypes.c_int
+    if fn(os.fsencode(src),os.fsencode(dst),0)!=0:
+        err=ctypes.get_errno();raise OSError(err,os.strerror(err),str(dst))
+    try:shutil.copystat(src,dst,follow_symlinks=follow_symlinks)
+    except BaseException:
+        dst.unlink();raise
+    return str(dst)
+
+def clone_tree(src,dst,**kwargs):
+    if 'copy_function' in kwargs:raise RuntimeError('Unexpected copy function')
+    return shutil.copytree(src,dst,copy_function=clone_copy,**kwargs)
+
+class CloneShutil:
+    def __getattr__(self,name):
+        if name=='copytree':return clone_tree
+        return getattr(shutil,name)
+
+def storage_base():
+    base=BASE_STORAGE
+    if not base.is_dir() or base.resolve(strict=True)!=base:raise RuntimeError('Unexpected storage location')
+    return base
+
+def mount_points():
+    data=plistlib.loads(subprocess.check_output(['/usr/bin/hdiutil','info','-plist'],timeout=30))
+    return [Path(e['mount-point']) for img in data.get('images',[]) for e in img.get('system-entities',[]) if e.get('mount-point')]
+
+def check_failed(base):
+    p=base/FAILED
+    if not p.exists() and not p.is_symlink():return None
+    if p.is_symlink() or p.resolve(strict=True)!=p or not p.is_dir() or p.parent!=base:raise RuntimeError('Unexpected failed workspace path')
+    allowed={'source','full-xenial','report.json'}
+    if not {x.name for x in p.iterdir()}<=allowed:raise RuntimeError('Unexpected contents in failed workspace; do not delete')
+    r=p/'report.json'
+    if r.exists() or r.is_symlink():
+        if r.is_symlink() or not r.is_file() or r.stat().st_size!=0:raise RuntimeError('Nonempty report present: preserve workspace')
+    w=p/'full-xenial'
+    if w.exists() or w.is_symlink():
+        if w.is_symlink() or not w.is_dir() or not {x.name for x in w.iterdir()}<={'volume'}:raise RuntimeError('Failed workspace contains rootfs data')
+        m=w/'volume'
+        if m.exists() or m.is_symlink():
+            if m.is_symlink() or not m.is_dir() or os.path.ismount(m) or any(m.iterdir()):raise RuntimeError('Unexpected volume contents')
+    for m in mount_points():
+        if m==p or p in m.parents:raise RuntimeError('Mounted disk image in failed workspace')
+    # Reject any nested mounted filesystem, without following symbolic links.
+    for root,dirs,files in os.walk(p,followlinks=False):
+        if os.path.ismount(root):raise RuntimeError('Mounted filesystem: '+root)
+        dirs[:]=[d for d in dirs if not (Path(root)/d).is_symlink()]
+    return p
+
+def audit(base):
+    print('WSL035E2A_FREE_BYTES',shutil.disk_usage(base).free,flush=True)
+    subprocess.run(['/bin/df','-h',str(base)],check=True)
+    print('WSL035E2A_TOP_WORKSPACES_KIB (du; shared APFS blocks can be counted more than once)',flush=True)
+    proc=subprocess.run(['/usr/bin/du','-k','-d','1',str(base)],stdout=subprocess.PIPE,text=True,timeout=300)
+    rows=[]
+    for line in proc.stdout.splitlines():
+        n,sep,path=line.partition('\t')
+        if sep and n.isdigit() and path!=str(base):rows.append((int(n),path))
+    for size,path in sorted(rows,reverse=True)[:30]:print(size,path,flush=True)
+    if proc.returncode:print('WSL035E2A_DU_PARTIAL',proc.returncode,flush=True)
+    print('WSL035E2A_FAILED_COPY',str(base/FAILED),flush=True)
+    print('WSL035E2A_PROTECTED_CHECKPOINT',str(base/PRIOR),flush=True)
+    print('WSL035E2A_MOUNTS',json.dumps([str(x) for x in mount_points() if x==base or base in x.parents]),flush=True)
+
+def storage_main():
+    if platform.system()!='Darwin' or platform.machine()!='x86_64' or os.getuid()==0 or os.geteuid()!=os.getuid():raise SystemExit('Run as ordinary user on Intel macOS')
+    parser=argparse.ArgumentParser(description='Read-only storage audit by default; optional exact failed-copy removal and APFS clone retry')
+    parser.add_argument('--cleanup-failed',action='store_true',help='Remove only the incomplete 035e2 workspace from the supplied ENOSPC log')
+    parser.add_argument('--retry',action='store_true',help='Run 035e2 with APFS copy-on-write after storage preflight')
+    args=parser.parse_args();base=storage_base()
+    if args.cleanup_failed:
+        p=check_failed(base)
+        if p is not None:
+            shutil.rmtree(p);print('WSL035E2A_FAILED_COPY_REMOVED',p,flush=True)
+        else:print('WSL035E2A_FAILED_COPY_ABSENT',flush=True)
+    audit(base)
+    if not args.retry:return 0
+    free=shutil.disk_usage(base).free
+    if free<RESERVE:raise SystemExit('WSL035E2A_STORAGE_BLOCKED: need at least 3 GiB free before retry (conservative reserve, not a guarantee)')
+    if any(m==base or base in m.parents for m in mount_points()):raise SystemExit('WSL035E2A_STORAGE_BLOCKED: a project image is mounted')
+    print('WSL035E2A_APFS_CLONE_ONLY',flush=True)
+    return main()
+
+def main():
+    if platform.system()!='Darwin' or platform.machine()!='x86_64' or os.getuid()==0 or os.geteuid()!=os.getuid():raise SystemExit('Run as ordinary user on Intel macOS')
+    dl=Path.home()/'Downloads';api=runpy.run_path(str(dl/'wsl-for-mac-034b2-checkpoint-fix.py'));prev=runpy.run_path(str(dl/'wsl-for-mac-035c3-sudo-resume.py'));c8=runpy.run_path(str(dl/'wsl-for-mac-035c8-shadow-mode.py'));c=runpy.run_path(str(dl/'wsl-for-mac-035b6-standard-apt.py'));pam=runpy.run_path(str(dl/'wsl-for-mac-035c5-pam-rlimit.py'))
+    base=api['BASE'];sha=api['sha'];direct=c['direct'];prior=base/PRIOR;oldwd=prior/'full-xenial';old=json.loads((prior/'report.json').read_text());ep=base/ENGINE_PRIOR
+    required=('sudo_authentication_verified','ordinary_ok','policy_unchanged','status_unchanged','sudo_unchanged','production_unchanged','prior_image_unchanged','engine_unchanged','candidate_engine_unchanged','source_unchanged','volume_detached')
+    if old.get('verdict')!='MULTI_ENGINE_PASS' or not all(old.get(k) is True for k in required) or set(old.get('cases',{}))!={'tls','maps','reuse','multi','multi-reuse','capacity'} or not all(x.get('ok') is True for x in old['cases'].values()):raise RuntimeError('Invalid 035e1 checkpoint')
+    engine=Path(old['engine_path']);lib=base/'abi-034b2-checkpoint-fix.7lkb03mv/dependency/x86_64/unicorn/lib/libunicorn.2.dylib'
+    if engine!=ep/'noah-x86_64' or sha(engine)!=old['engine_sha256'] or sha(lib)!=old['unicorn_sha256']:raise RuntimeError('Engine changed')
+    api['verify_pure_engine'](engine,'x86_64');prod=api['prod']();source=oldwd/'xenial-case-sensitive.sparseimage'
+    with (oldwd/'.reopen.lock').open('a') as lock:
+        fcntl.flock(lock,fcntl.LOCK_EX|fcntl.LOCK_NB)
+        if os.path.ismount(oldwd/'volume') or any((oldwd/'volume').iterdir()):raise RuntimeError('Previous volume mounted')
+        digest=sha(source);work=Path(tempfile.mkdtemp(prefix='abi-035e2-nested-clone.',dir=base));wd=work/'full-xenial';wd.mkdir(mode=0o700);mount=wd/'volume';mount.mkdir(mode=0o700);image=wd/source.name;db=wd/'owner-db'
+        report={'checkpoint':str(prior),'engine_path':str(engine),'engine_sha256':sha(engine),'unicorn_sha256':sha(lib),'status_after_sha256':old['status_after_sha256'],'profile':old['profile'],'sudo_authentication_verified':True,'cases':{}}
+        print('WSL035E2_WORKSPACE',work,flush=True)
+        previous_engine=engine;previous_digest=sha(engine)
+        donor=base/'abi-034d-selective.7ca2eya8';donor_report=json.loads((donor/'report.json').read_text())
+        previous_source=api['snapshot'](ep/'source');donor_source=api['snapshot'](donor/'source');base_source=api['snapshot'](base/'source')
+        try:
+            b=runpy.run_path(str(dl/'wsl-for-mac-035b-package-install.py'));d=runpy.run_path(str(dl/'wsl-for-mac-034d-selective-syscall.py'));c2=runpy.run_path(str(dl/'wsl-for-mac-035c2-clone-pty.py'))
+            relink=b['relink'];original_patch=relink.__globals__['patch_bridge']
+            expected=patch_multi(patch_threads(c2['patch_clone'](original_patch(d['patch_selective_bridge'](d['patch_bridge'](api['INTERACTIVE_BRIDGE']))))))
+            if (ep/'source/include/cpu-bridge-033f.inc').read_text()!=expected:raise RuntimeError('035e1 bridge mismatch')
+            relink.__globals__['patch_bridge']=lambda text:patch_nested(patch_multi(patch_threads(c2['patch_clone'](original_patch(text)))))
+            original_shutil=relink.__globals__['shutil']
+            relink.__globals__['shutil']=CloneShutil()
+            try:engine,lib=relink(api,d,work,donor,donor_report,report)
+            finally:
+                relink.__globals__['patch_bridge']=original_patch
+                relink.__globals__['shutil']=original_shutil
+            report['engine_path']=str(engine);report['previous_engine_path']=str(previous_engine);report['previous_engine_sha256']=previous_digest
+            if (work/'source/include/cpu-bridge-033f.inc').read_text()!=patch_nested(expected):raise RuntimeError('Candidate source mismatch')
+            api['focused_regressions'](work,engine,lib,base/'abi-034a1-case-root.865xmgs5',report)
+            clone_copy(source,image);image.chmod(0o600);print('WSL035E2A_IMAGE_CLONED',flush=True)
+            if sha(image)!=digest:raise RuntimeError('Image clone mismatch')
+            clone_tree(oldwd/'owner-db',db,symlinks=True)
+            raw=subprocess.check_output(['/usr/bin/hdiutil','attach','-nobrowse','-owners','off','-mountpoint',str(mount),'-plist',str(image)],timeout=180)
+            if not os.path.ismount(mount) or not any(e.get('mount-point')==str(mount) and e.get('dev-entry','').startswith('/dev/disk') for e in plistlib.loads(raw).get('system-entities',[])):raise RuntimeError('Invalid mount')
+            root=(mount/'full-root').resolve(strict=True);api['bind_full_root'](wd,root);api['require_case_sensitive'](root);key=api['native_inode_key'](wd);api['verify_inode_key'](root,key)
+            status=direct(root,'/var/lib/dpkg/status');status_hash=sha(status)
+            if status_hash!=old['status_after_sha256']:raise RuntimeError('Package status changed')
+            policy=pam['policy_fingerprint'](root,sha,direct);sudo=direct(root,'/usr/bin/sudo');sudo_hash=sha(sudo);owner=c8['owner']
+            if owner(db,key,sudo)!=(2,0,0,0o4755):raise RuntimeError('Sudo metadata changed')
+            user=[f for f in c8['table'](direct(root,'/etc/passwd'),7).values() if f[2]==str(os.getuid())]
+            if len(user)!=1 or not c8['locked'](c8['table'](direct(root,'/etc/shadow'),9)[user[0][0]][1]):raise RuntimeError('Temporary password not locked')
+            uid=os.getuid();env={'LC_ALL':'C','PATH':'/usr/bin:/bin:/usr/sbin:/sbin','HOME':'/','PWD':'/','LD_LIBRARY_PATH':'/lib/x86_64-linux-gnu:/usr/lib/x86_64-linux-gnu','DARWIN_WSL_033Y_UNICORN':str(lib.resolve()),'DARWIN_WSL_034A_FULL':'1','DARWIN_WSL_034B_INTERACTIVE':'1','DARWIN_WSL_034B1_HOST_SESSION':'1','DARWIN_WSL_034C_MOUNTS':'1','DARWIN_WSL_034D_SELECTIVE':'1','DARWIN_WSL_GUEST_ROOT':str(root),'DARWIN_WSL_OWNER_DB':str(db.resolve()),'DARWIN_WSL_OWNERSHIP':'1','DARWIN_WSL_DEVFS_023F2':'1','DARWIN_WSL_VROOT':'0','TERM':'dumb','PS1':'WSL034B> ','HISTFILE':'/dev/null',**old['profile']}
+            argv=[engine,'-m',root,'/bin/bash','-i']
+            def session(name,commands,timeout=90,threads=False):
+                procdir=wd/('proc-'+name);procdir.mkdir(mode=0o700);trace=wd/(name+'.trace');e=dict(env,DARWIN_WSL_PROC_DIR=str(procdir),DARWIN_WSL_HOST_TRACE=str(trace))
+                if threads:e.update(DARWIN_WSL_035E_THREADS='1',DARWIN_WSL_THREAD_ABI_EXPERIMENTAL='1')
+                else:
+                    e.pop('DARWIN_WSL_035E_THREADS',None);e.pop('DARWIN_WSL_THREAD_ABI_EXPERIMENTAL',None)
+                print('WSL035E2_SESSION',name,flush=True)
+                try:return pump_pty(argv,wd,e,wd/(name+'.log'),prev['compound'](uid,commands).encode(),timeout=timeout)
+                finally:
+                    ev=prev['trace_evidence'](trace);report.setdefault('session_traces',{})[name]=ev;print('WSL035E2_TRACE',name,json.dumps(ev),flush=True)
+            # Stage trusted fixture in the private image, with explicit guest ownership.
+            folder=direct(root,PROBE)
+            if folder.exists() or folder.is_symlink():raise RuntimeError('Probe path already exists')
+            gid=int(user[0][3]);folder.mkdir(mode=0o700)
+            stage_record(db,key,folder,uid,gid,0o700)
+            fixture=folder/'probe.c'
+            with fixture.open('xb') as f:f.write(C.encode())
+            fixture.chmod(0o600);stage_record(db,key,fixture,uid,gid,0o600)
+            if owner(db,key,fixture)!=(2,uid,gid,0o600) or sha(fixture)!=hashlib.sha256(C.encode()).hexdigest():raise RuntimeError('Staged fixture mismatch')
+            print('WSL035E2_SOURCE_STAGED',len(C.encode()),sha(fixture),flush=True)
+            rc,out=session('build',f'cd {PROBE} || exit 91\n/usr/bin/gcc -std=gnu11 -Wall -Wextra -Werror -O0 -pthread probe.c -o probe || exit 93\nprintf "\\nWSL035E2_BUILD=0\\n"; exit 0',180)
+            if rc or not exact(out,'WSL035E2_BUILD=0') or sha(direct(root,PROBE+'/probe.c'))!=__import__('hashlib').sha256(C.encode()).hexdigest():raise RuntimeError('Guest probe build/source verification failed')
+            for case in ('tls','maps','reuse','multi','multi-reuse','capacity','nested','nested-reuse','nested-race'):
+                try:
+                    rc,out=session(case,f'{PROBE}/probe {case}; r=$?; printf "\\nWSL035E2_EXIT=%s\\n" "$r"; exit "$r"',120,threads=True)
+                    trace=(wd/(case+'.trace')).read_text(errors='replace')
+                    workers=trace.count('NOAH035E_THREAD_LOOP_READY');expected_workers={'tls':1,'maps':1,'reuse':3,'multi':3,'multi-reuse':9,'capacity':3,'nested':3,'nested-reuse':9,'nested-race':9}[case]
+                    target=4 if case in ('multi','multi-reuse','capacity','nested','nested-reuse','nested-race') else 2
+                    rounds=3 if case in ('multi-reuse','nested-reuse','nested-race') else 1
+                    shared_maps=all(trace.count('NOAH035E_'+x+' engines='+str(target))>=rounds for x in ('MAP','PROTECT','UNMAP'))
+                    # Validate every registry transition, including all worker retirements.
+                    active=0;peak=0;registry_ok=True
+                    for op,num in re.findall(r'NOAH035E1_REGISTRY_(ADD|REMOVE) active=(\d+)',trace):
+                        active+=1 if op=='ADD' else -1;peak=max(peak,active)
+                        if active!=int(num) or not 1<=active<=4:registry_ok=False
+                    registry_ok=registry_ok and active==1 and peak==target
+                    cap_ok=trace.count('NOAH035E1_CAPACITY_EAGAIN')==(3 if case=='nested-race' else 1 if case=='capacity' else 0)
+                    nested_admits=trace.count('NOAH035E2_CLONE_ADMIT worker=1')
+                    nested_ok=nested_admits=={'nested':2,'nested-reuse':6,'nested-race':3}.get(case,0)
+                    ok=nested_ok and rc==0 and exact(out,'WSL035E2_CASE_OK '+case) and exact(out,'WSL035E2_EXIT=0') and workers==expected_workers and registry_ok and cap_ok and (case=='tls' or shared_maps)
+                    report['cases'][case]={'ok':ok,'exit':rc,'workers':workers,'peak_engines':peak,'registry_ok':registry_ok,'capacity_ok':cap_ok,'shared_maps_verified':shared_maps,'nested_admits':nested_admits,'nested_ok':nested_ok}
+                except TimeoutError:report['cases'][case]={'ok':False,'timeout':True};print('WSL035E2_TIMEOUT',case,flush=True);break
+                print('WSL035E2_CASE_RESULT',case,report['cases'][case],flush=True)
+                if not ok:break
+            rc,out=session('ordinary','/usr/bin/sudo -K </dev/null || exit 91\n/usr/bin/sudo -n /usr/bin/id -u </dev/null; r=$?; [[ $r == 1 ]] || exit 92\n[[ $(/usr/bin/id -u) == '+str(uid)+' && $(printf "6*7\\n" | /usr/bin/bc) == 42 ]] || exit 93\nprintf "\\nWSL035E2_ORDINARY=0\\n"; exit 0')
+            report['ordinary_ok']=rc==0 and exact(out,'WSL035E2_ORDINARY=0') and b'a password is required' in out
+            report['policy_unchanged']=pam['policy_fingerprint'](root,sha,direct)==policy;report['status_unchanged']=sha(status)==status_hash;report['sudo_unchanged']=sha(sudo)==sudo_hash and owner(db,key,sudo)==(2,0,0,0o4755)
+            if not all(report[k] for k in ('policy_unchanged','status_unchanged','sudo_unchanged')):raise RuntimeError('Unexpected protected state change')
+            report['verdict']='NESTED_CLONE_PASS' if len(report['cases'])==9 and all(x['ok'] for x in report['cases'].values()) and report['ordinary_ok'] else 'NESTED_CLONE_REVIEW'
+            print('WSL035E2_VERDICT',report['verdict'],flush=True)
+        finally:
+            if os.path.ismount(mount):subprocess.run(['/usr/bin/hdiutil','detach',str(mount)],check=True,timeout=120)
+            report['production_unchanged']=api['prod']()==prod;report['prior_image_unchanged']=sha(source)==digest;report['engine_unchanged']=sha(previous_engine)==previous_digest and sha(lib)==old['unicorn_sha256'];report['candidate_engine_unchanged']=engine==work/'noah-x86_64' and engine.is_file() and sha(engine)==report['engine_sha256'];report['source_unchanged']=api['snapshot'](ep/'source')==previous_source and api['snapshot'](donor/'source')==donor_source and api['snapshot'](base/'source')==base_source;report['volume_detached']=not os.path.ismount(mount)
+            active_error=sys.exc_info()[0] is not None
+            try:
+                (work/'report.json').write_text(json.dumps(report,indent=2)+'\n');print('WSL035E2_REPORT',work/'report.json',flush=True)
+            except OSError as exc:
+                print('WSL035E2A_REPORT_WRITE_FAILED',str(exc),flush=True)
+                if not active_error:raise
+            if not active_error and not all(report[k] for k in ('production_unchanged','prior_image_unchanged','engine_unchanged','candidate_engine_unchanged','source_unchanged','volume_detached')):raise RuntimeError('Prior state changed')
+        return 0 if report.get('verdict')=='NESTED_CLONE_PASS' else 1
+
+if __name__=='__main__':raise SystemExit(storage_main())

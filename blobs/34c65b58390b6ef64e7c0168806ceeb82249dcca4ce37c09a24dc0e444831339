@@ -1,0 +1,33 @@
+WSL029F697_PASS creation.flags
+WSL029F697_PASS fresh.mask
+WSL029F697_PASS connect.nonblock
+WSL029F697_PASS connect.complete
+WSL029F697_PASS connect.error.zero
+WSL029F697_PASS connect.level
+WSL029F697_PASS connected.empty
+WSL029F697_PASS connected.read
+WSL029F697_PASS connected.payload
+WSL029F697_PASS connected.drained
+WSL029F697_PASS success.pruned
+WSL029F697_PASS refusal.mask
+WSL029F697_PASS refusal.repeat
+WSL029F697_PASS refusal.unrequested
+WSL029F697_SO_ERROR actual=111 expected=111
+WSL029F697_PASS refusal.error.linux
+WSL029F697_PASS refusal.error.cleared
+WSL029F697_PASS refusal.after.clear
+WSL029F697_PASS refusal.oneshot
+WSL029F697_PASS refusal.disarmed
+WSL029F697_PASS refusal.rearm
+WSL029F697_PASS refusal.pruned
+WSL029F697_PASS short.error.linux
+WSL029F697_PASS short.error.cleared
+WSL029F697_PASS short.pruned
+WSL029F697_PASS fork.error.consume
+WSL029F697_PASS fork.error.cleared
+WSL029F697_PASS fork.oneshot.disarmed
+WSL029F697_PASS fork.rearm
+WSL029F697_PASS fork.pruned
+WSL029F697_PASS reclaim.64
+WSL029F697_PASS resources.closed
+WSL029F697_GUEST_OK uid=501 checks=31

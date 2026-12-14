@@ -1,0 +1,1074 @@
+{
+  "results": {
+    "selective": {
+      "inputs": {
+        "var/lib/dpkg/status": "e2ae33d160173c942be858844bd20935d7bd16b00743b42048bdb32ef7442779",
+        "etc/apt/sources.list": "ee2548e217d0aeb5bf228fd26a4e53f025f93289c71dbd7b6bf8082e085d08f3",
+        "usr/share/keyrings/ubuntu-archive-keyring.gpg": "46988ea36b75c9653a41ce3ef717c8511478142ab80ec0cba012f5251a1cd4ff",
+        "tmp/wsl035a-92607c079660efd5/lists/archive.ubuntu.com_ubuntu_dists_xenial_InRelease": "30e9ff343d9ec0b64d28d27010bf472090bb3399b4b6bc5aee077085e920e89b",
+        "tmp/wsl035a-92607c079660efd5/lists/archive.ubuntu.com_ubuntu_dists_xenial_main_binary-amd64_Packages": "f6bd998e33ce5cc6fa43df47f191a78587e658b1b7fd29c7d065742acd4e5dd9"
+      },
+      "trace": {
+        "apt_pids": [
+          "77007"
+        ],
+        "tracked_calls": {
+          "59": 1,
+          "12": 22,
+          "9": 38,
+          "10": 25,
+          "13": 2,
+          "56": 9,
+          "61": 9,
+          "62": 6,
+          "14": 122,
+          "11": 2
+        },
+        "last_tracked_returns": [
+          {
+            "pid": "77007",
+            "nr": 12,
+            "ret": 9068544,
+            "paired": true
+          },
+          {
+            "pid": "77007",
+            "nr": 12,
+            "ret": 9064448,
+            "paired": true
+          },
+          {
+            "pid": "77007",
+            "nr": 12,
+            "ret": 9199616,
+            "paired": true
+          },
+          {
+            "pid": "77007",
+            "nr": 12,
+            "ret": 9195520,
+            "paired": true
+          },
+          {
+            "pid": "77007",
+            "nr": 12,
+            "ret": 9330688,
+            "paired": true
+          },
+          {
+            "pid": "77007",
+            "nr": 12,
+            "ret": 9326592,
+            "paired": true
+          },
+          {
+            "pid": "77007",
+            "nr": 12,
+            "ret": 9461760,
+            "paired": true
+          },
+          {
+            "pid": "77007",
+            "nr": 12,
+            "ret": 9596928,
+            "paired": true
+          },
+          {
+            "pid": "77007",
+            "nr": 11,
+            "ret": 0,
+            "paired": true
+          },
+          {
+            "pid": "77007",
+            "nr": 14,
+            "ret": 0,
+            "paired": true
+          },
+          {
+            "pid": "77007",
+            "nr": 14,
+            "ret": 0,
+            "paired": true
+          },
+          {
+            "pid": "77007",
+            "nr": 14,
+            "ret": 0,
+            "paired": true
+          },
+          {
+            "pid": "77007",
+            "nr": 14,
+            "ret": 0,
+            "paired": true
+          },
+          {
+            "pid": "77007",
+            "nr": 14,
+            "ret": 0,
+            "paired": true
+          },
+          {
+            "pid": "77007",
+            "nr": 14,
+            "ret": 0,
+            "paired": true
+          },
+          {
+            "pid": "77007",
+            "nr": 14,
+            "ret": 0,
+            "paired": true
+          },
+          {
+            "pid": "77007",
+            "nr": 14,
+            "ret": 0,
+            "paired": true
+          },
+          {
+            "pid": "77007",
+            "nr": 56,
+            "ret": 77051,
+            "paired": true
+          },
+          {
+            "pid": "77007",
+            "nr": 62,
+            "ret": 0,
+            "paired": true
+          },
+          {
+            "pid": "77007",
+            "nr": 61,
+            "ret": 77051,
+            "paired": true
+          },
+          {
+            "pid": "77007",
+            "nr": 56,
+            "ret": 77056,
+            "paired": true
+          },
+          {
+            "pid": "77007",
+            "nr": 14,
+            "ret": 0,
+            "paired": true
+          },
+          {
+            "pid": "77007",
+            "nr": 14,
+            "ret": 0,
+            "paired": true
+          },
+          {
+            "pid": "77007",
+            "nr": 14,
+            "ret": 0,
+            "paired": true
+          },
+          {
+            "pid": "77007",
+            "nr": 14,
+            "ret": 0,
+            "paired": true
+          },
+          {
+            "pid": "77007",
+            "nr": 14,
+            "ret": 0,
+            "paired": true
+          },
+          {
+            "pid": "77007",
+            "nr": 14,
+            "ret": 0,
+            "paired": true
+          },
+          {
+            "pid": "77007",
+            "nr": 14,
+            "ret": 0,
+            "paired": true
+          },
+          {
+            "pid": "77007",
+            "nr": 14,
+            "ret": 0,
+            "paired": true
+          },
+          {
+            "pid": "77007",
+            "nr": 14,
+            "ret": 0,
+            "paired": true
+          },
+          {
+            "pid": "77007",
+            "nr": 14,
+            "ret": 0,
+            "paired": true
+          },
+          {
+            "pid": "77007",
+            "nr": 14,
+            "ret": 0,
+            "paired": true
+          },
+          {
+            "pid": "77007",
+            "nr": 14,
+            "ret": 0,
+            "paired": true
+          },
+          {
+            "pid": "77007",
+            "nr": 14,
+            "ret": 0,
+            "paired": true
+          },
+          {
+            "pid": "77007",
+            "nr": 14,
+            "ret": 0,
+            "paired": true
+          },
+          {
+            "pid": "77007",
+            "nr": 14,
+            "ret": 0,
+            "paired": true
+          },
+          {
+            "pid": "77007",
+            "nr": 14,
+            "ret": 0,
+            "paired": true
+          },
+          {
+            "pid": "77007",
+            "nr": 14,
+            "ret": 0,
+            "paired": true
+          },
+          {
+            "pid": "77007",
+            "nr": 14,
+            "ret": 0,
+            "paired": true
+          },
+          {
+            "pid": "77007",
+            "nr": 14,
+            "ret": 0,
+            "paired": true
+          },
+          {
+            "pid": "77007",
+            "nr": 14,
+            "ret": 0,
+            "paired": true
+          },
+          {
+            "pid": "77007",
+            "nr": 14,
+            "ret": 0,
+            "paired": true
+          },
+          {
+            "pid": "77007",
+            "nr": 14,
+            "ret": 0,
+            "paired": true
+          },
+          {
+            "pid": "77007",
+            "nr": 14,
+            "ret": 0,
+            "paired": true
+          },
+          {
+            "pid": "77007",
+            "nr": 14,
+            "ret": 0,
+            "paired": true
+          },
+          {
+            "pid": "77007",
+            "nr": 14,
+            "ret": 0,
+            "paired": true
+          },
+          {
+            "pid": "77007",
+            "nr": 14,
+            "ret": 0,
+            "paired": true
+          },
+          {
+            "pid": "77007",
+            "nr": 14,
+            "ret": 0,
+            "paired": true
+          },
+          {
+            "pid": "77007",
+            "nr": 14,
+            "ret": 0,
+            "paired": true
+          },
+          {
+            "pid": "77007",
+            "nr": 14,
+            "ret": 0,
+            "paired": true
+          },
+          {
+            "pid": "77007",
+            "nr": 14,
+            "ret": 0,
+            "paired": true
+          },
+          {
+            "pid": "77007",
+            "nr": 14,
+            "ret": 0,
+            "paired": true
+          },
+          {
+            "pid": "77007",
+            "nr": 14,
+            "ret": 0,
+            "paired": true
+          },
+          {
+            "pid": "77007",
+            "nr": 14,
+            "ret": 0,
+            "paired": true
+          },
+          {
+            "pid": "77007",
+            "nr": 14,
+            "ret": 0,
+            "paired": true
+          },
+          {
+            "pid": "77007",
+            "nr": 14,
+            "ret": 0,
+            "paired": true
+          },
+          {
+            "pid": "77007",
+            "nr": 14,
+            "ret": 0,
+            "paired": true
+          },
+          {
+            "pid": "77007",
+            "nr": 14,
+            "ret": 0,
+            "paired": true
+          },
+          {
+            "pid": "77007",
+            "nr": 14,
+            "ret": 0,
+            "paired": true
+          },
+          {
+            "pid": "77007",
+            "nr": 62,
+            "ret": 0,
+            "paired": true
+          },
+          {
+            "pid": "77007",
+            "nr": 61,
+            "ret": 77056,
+            "paired": true
+          },
+          {
+            "pid": "77007",
+            "nr": 62,
+            "ret": 0,
+            "paired": true
+          },
+          {
+            "pid": "77007",
+            "nr": 61,
+            "ret": 77017,
+            "paired": true
+          },
+          {
+            "pid": "77007",
+            "nr": 62,
+            "ret": 0,
+            "paired": true
+          },
+          {
+            "pid": "77007",
+            "nr": 61,
+            "ret": 77013,
+            "paired": true
+          },
+          {
+            "pid": "77007",
+            "nr": 9,
+            "ret": 3253600256,
+            "paired": true
+          },
+          {
+            "pid": "77007",
+            "nr": 56,
+            "ret": 77060,
+            "paired": true
+          },
+          {
+            "pid": "77007",
+            "nr": 61,
+            "ret": 77060,
+            "paired": true
+          },
+          {
+            "pid": "77007",
+            "nr": 12,
+            "ret": 9924608,
+            "paired": true
+          },
+          {
+            "pid": "77007",
+            "nr": 12,
+            "ret": 10104832,
+            "paired": true
+          },
+          {
+            "pid": "77007",
+            "nr": 12,
+            "ret": 10240000,
+            "paired": true
+          },
+          {
+            "pid": "77007",
+            "nr": 12,
+            "ret": 10375168,
+            "paired": true
+          },
+          {
+            "pid": "77007",
+            "nr": 12,
+            "ret": 10534912,
+            "paired": true
+          },
+          {
+            "pid": "77007",
+            "nr": 12,
+            "ret": 10670080,
+            "paired": true
+          },
+          {
+            "pid": "77007",
+            "nr": 12,
+            "ret": 10805248,
+            "paired": true
+          },
+          {
+            "pid": "77007",
+            "nr": 12,
+            "ret": 10940416,
+            "paired": true
+          },
+          {
+            "pid": "77007",
+            "nr": 12,
+            "ret": 9678848,
+            "paired": true
+          },
+          {
+            "pid": "77007",
+            "nr": 56,
+            "ret": 77063,
+            "paired": true
+          },
+          {
+            "pid": "77007",
+            "nr": 61,
+            "ret": 77063,
+            "paired": true
+          },
+          {
+            "pid": "77007",
+            "nr": 11,
+            "ret": 0,
+            "paired": true
+          }
+        ]
+      },
+      "update_exit": 0,
+      "shell_exit": 0,
+      "index": {
+        "signature_exit": 0,
+        "hash_matches": true,
+        "files": {
+          "archive.ubuntu.com_ubuntu_dists_xenial_InRelease": {
+            "bytes": 246846,
+            "sha256": "30e9ff343d9ec0b64d28d27010bf472090bb3399b4b6bc5aee077085e920e89b"
+          },
+          "archive.ubuntu.com_ubuntu_dists_xenial_main_binary-amd64_Packages": {
+            "bytes": 7228243,
+            "sha256": "f6bd998e33ce5cc6fa43df47f191a78587e658b1b7fd29c7d065742acd4e5dd9"
+          }
+        }
+      },
+      "signed_index": true,
+      "inputs_unchanged": true,
+      "hook_verified": true,
+      "valid": true,
+      "heap_abort": false,
+      "update_ok": true,
+      "volume_detached": true
+    },
+    "reference": {
+      "inputs": {
+        "var/lib/dpkg/status": "e2ae33d160173c942be858844bd20935d7bd16b00743b42048bdb32ef7442779",
+        "etc/apt/sources.list": "ee2548e217d0aeb5bf228fd26a4e53f025f93289c71dbd7b6bf8082e085d08f3",
+        "usr/share/keyrings/ubuntu-archive-keyring.gpg": "46988ea36b75c9653a41ce3ef717c8511478142ab80ec0cba012f5251a1cd4ff",
+        "tmp/wsl035a-92607c079660efd5/lists/archive.ubuntu.com_ubuntu_dists_xenial_InRelease": "30e9ff343d9ec0b64d28d27010bf472090bb3399b4b6bc5aee077085e920e89b",
+        "tmp/wsl035a-92607c079660efd5/lists/archive.ubuntu.com_ubuntu_dists_xenial_main_binary-amd64_Packages": "f6bd998e33ce5cc6fa43df47f191a78587e658b1b7fd29c7d065742acd4e5dd9"
+      },
+      "trace": {
+        "apt_pids": [
+          "77095"
+        ],
+        "tracked_calls": {
+          "59": 1,
+          "12": 22,
+          "9": 38,
+          "10": 25,
+          "13": 2,
+          "56": 9,
+          "61": 9,
+          "62": 6,
+          "14": 438,
+          "11": 2
+        },
+        "last_tracked_returns": [
+          {
+            "pid": "77095",
+            "nr": 14,
+            "ret": 0,
+            "paired": true
+          },
+          {
+            "pid": "77095",
+            "nr": 14,
+            "ret": 0,
+            "paired": true
+          },
+          {
+            "pid": "77095",
+            "nr": 14,
+            "ret": 0,
+            "paired": true
+          },
+          {
+            "pid": "77095",
+            "nr": 14,
+            "ret": 0,
+            "paired": true
+          },
+          {
+            "pid": "77095",
+            "nr": 14,
+            "ret": 0,
+            "paired": true
+          },
+          {
+            "pid": "77095",
+            "nr": 14,
+            "ret": 0,
+            "paired": true
+          },
+          {
+            "pid": "77095",
+            "nr": 14,
+            "ret": 0,
+            "paired": true
+          },
+          {
+            "pid": "77095",
+            "nr": 14,
+            "ret": 0,
+            "paired": true
+          },
+          {
+            "pid": "77095",
+            "nr": 14,
+            "ret": 0,
+            "paired": true
+          },
+          {
+            "pid": "77095",
+            "nr": 14,
+            "ret": 0,
+            "paired": true
+          },
+          {
+            "pid": "77095",
+            "nr": 14,
+            "ret": 0,
+            "paired": true
+          },
+          {
+            "pid": "77095",
+            "nr": 14,
+            "ret": 0,
+            "paired": true
+          },
+          {
+            "pid": "77095",
+            "nr": 14,
+            "ret": 0,
+            "paired": true
+          },
+          {
+            "pid": "77095",
+            "nr": 14,
+            "ret": 0,
+            "paired": true
+          },
+          {
+            "pid": "77095",
+            "nr": 14,
+            "ret": 0,
+            "paired": true
+          },
+          {
+            "pid": "77095",
+            "nr": 14,
+            "ret": 0,
+            "paired": true
+          },
+          {
+            "pid": "77095",
+            "nr": 14,
+            "ret": 0,
+            "paired": true
+          },
+          {
+            "pid": "77095",
+            "nr": 14,
+            "ret": 0,
+            "paired": true
+          },
+          {
+            "pid": "77095",
+            "nr": 14,
+            "ret": 0,
+            "paired": true
+          },
+          {
+            "pid": "77095",
+            "nr": 14,
+            "ret": 0,
+            "paired": true
+          },
+          {
+            "pid": "77095",
+            "nr": 14,
+            "ret": 0,
+            "paired": true
+          },
+          {
+            "pid": "77095",
+            "nr": 14,
+            "ret": 0,
+            "paired": true
+          },
+          {
+            "pid": "77095",
+            "nr": 14,
+            "ret": 0,
+            "paired": true
+          },
+          {
+            "pid": "77095",
+            "nr": 14,
+            "ret": 0,
+            "paired": true
+          },
+          {
+            "pid": "77095",
+            "nr": 14,
+            "ret": 0,
+            "paired": true
+          },
+          {
+            "pid": "77095",
+            "nr": 14,
+            "ret": 0,
+            "paired": true
+          },
+          {
+            "pid": "77095",
+            "nr": 14,
+            "ret": 0,
+            "paired": true
+          },
+          {
+            "pid": "77095",
+            "nr": 14,
+            "ret": 0,
+            "paired": true
+          },
+          {
+            "pid": "77095",
+            "nr": 14,
+            "ret": 0,
+            "paired": true
+          },
+          {
+            "pid": "77095",
+            "nr": 14,
+            "ret": 0,
+            "paired": true
+          },
+          {
+            "pid": "77095",
+            "nr": 14,
+            "ret": 0,
+            "paired": true
+          },
+          {
+            "pid": "77095",
+            "nr": 14,
+            "ret": 0,
+            "paired": true
+          },
+          {
+            "pid": "77095",
+            "nr": 14,
+            "ret": 0,
+            "paired": true
+          },
+          {
+            "pid": "77095",
+            "nr": 14,
+            "ret": 0,
+            "paired": true
+          },
+          {
+            "pid": "77095",
+            "nr": 14,
+            "ret": 0,
+            "paired": true
+          },
+          {
+            "pid": "77095",
+            "nr": 14,
+            "ret": 0,
+            "paired": true
+          },
+          {
+            "pid": "77095",
+            "nr": 14,
+            "ret": 0,
+            "paired": true
+          },
+          {
+            "pid": "77095",
+            "nr": 14,
+            "ret": 0,
+            "paired": true
+          },
+          {
+            "pid": "77095",
+            "nr": 14,
+            "ret": 0,
+            "paired": true
+          },
+          {
+            "pid": "77095",
+            "nr": 14,
+            "ret": 0,
+            "paired": true
+          },
+          {
+            "pid": "77095",
+            "nr": 14,
+            "ret": 0,
+            "paired": true
+          },
+          {
+            "pid": "77095",
+            "nr": 14,
+            "ret": 0,
+            "paired": true
+          },
+          {
+            "pid": "77095",
+            "nr": 14,
+            "ret": 0,
+            "paired": true
+          },
+          {
+            "pid": "77095",
+            "nr": 14,
+            "ret": 0,
+            "paired": true
+          },
+          {
+            "pid": "77095",
+            "nr": 14,
+            "ret": 0,
+            "paired": true
+          },
+          {
+            "pid": "77095",
+            "nr": 14,
+            "ret": 0,
+            "paired": true
+          },
+          {
+            "pid": "77095",
+            "nr": 14,
+            "ret": 0,
+            "paired": true
+          },
+          {
+            "pid": "77095",
+            "nr": 14,
+            "ret": 0,
+            "paired": true
+          },
+          {
+            "pid": "77095",
+            "nr": 14,
+            "ret": 0,
+            "paired": true
+          },
+          {
+            "pid": "77095",
+            "nr": 14,
+            "ret": 0,
+            "paired": true
+          },
+          {
+            "pid": "77095",
+            "nr": 14,
+            "ret": 0,
+            "paired": true
+          },
+          {
+            "pid": "77095",
+            "nr": 14,
+            "ret": 0,
+            "paired": true
+          },
+          {
+            "pid": "77095",
+            "nr": 14,
+            "ret": 0,
+            "paired": true
+          },
+          {
+            "pid": "77095",
+            "nr": 14,
+            "ret": 0,
+            "paired": true
+          },
+          {
+            "pid": "77095",
+            "nr": 14,
+            "ret": 0,
+            "paired": true
+          },
+          {
+            "pid": "77095",
+            "nr": 14,
+            "ret": 0,
+            "paired": true
+          },
+          {
+            "pid": "77095",
+            "nr": 14,
+            "ret": 0,
+            "paired": true
+          },
+          {
+            "pid": "77095",
+            "nr": 14,
+            "ret": 0,
+            "paired": true
+          },
+          {
+            "pid": "77095",
+            "nr": 14,
+            "ret": 0,
+            "paired": true
+          },
+          {
+            "pid": "77095",
+            "nr": 62,
+            "ret": 0,
+            "paired": true
+          },
+          {
+            "pid": "77095",
+            "nr": 61,
+            "ret": 77156,
+            "paired": true
+          },
+          {
+            "pid": "77095",
+            "nr": 62,
+            "ret": 0,
+            "paired": true
+          },
+          {
+            "pid": "77095",
+            "nr": 61,
+            "ret": 77118,
+            "paired": true
+          },
+          {
+            "pid": "77095",
+            "nr": 62,
+            "ret": 0,
+            "paired": true
+          },
+          {
+            "pid": "77095",
+            "nr": 61,
+            "ret": 77101,
+            "paired": true
+          },
+          {
+            "pid": "77095",
+            "nr": 9,
+            "ret": 3253600256,
+            "paired": true
+          },
+          {
+            "pid": "77095",
+            "nr": 56,
+            "ret": 77180,
+            "paired": true
+          },
+          {
+            "pid": "77095",
+            "nr": 61,
+            "ret": 77180,
+            "paired": true
+          },
+          {
+            "pid": "77095",
+            "nr": 12,
+            "ret": 9924608,
+            "paired": true
+          },
+          {
+            "pid": "77095",
+            "nr": 12,
+            "ret": 10104832,
+            "paired": true
+          },
+          {
+            "pid": "77095",
+            "nr": 12,
+            "ret": 10240000,
+            "paired": true
+          },
+          {
+            "pid": "77095",
+            "nr": 12,
+            "ret": 10375168,
+            "paired": true
+          },
+          {
+            "pid": "77095",
+            "nr": 12,
+            "ret": 10534912,
+            "paired": true
+          },
+          {
+            "pid": "77095",
+            "nr": 12,
+            "ret": 10670080,
+            "paired": true
+          },
+          {
+            "pid": "77095",
+            "nr": 12,
+            "ret": 10805248,
+            "paired": true
+          },
+          {
+            "pid": "77095",
+            "nr": 12,
+            "ret": 10940416,
+            "paired": true
+          },
+          {
+            "pid": "77095",
+            "nr": 12,
+            "ret": 9678848,
+            "paired": true
+          },
+          {
+            "pid": "77095",
+            "nr": 56,
+            "ret": 77186,
+            "paired": true
+          },
+          {
+            "pid": "77095",
+            "nr": 61,
+            "ret": 77186,
+            "paired": true
+          },
+          {
+            "pid": "77095",
+            "nr": 11,
+            "ret": 0,
+            "paired": true
+          }
+        ]
+      },
+      "update_exit": 0,
+      "shell_exit": 0,
+      "index": {
+        "signature_exit": 0,
+        "hash_matches": true,
+        "files": {
+          "archive.ubuntu.com_ubuntu_dists_xenial_InRelease": {
+            "bytes": 246846,
+            "sha256": "30e9ff343d9ec0b64d28d27010bf472090bb3399b4b6bc5aee077085e920e89b"
+          },
+          "archive.ubuntu.com_ubuntu_dists_xenial_main_binary-amd64_Packages": {
+            "bytes": 7228243,
+            "sha256": "f6bd998e33ce5cc6fa43df47f191a78587e658b1b7fd29c7d065742acd4e5dd9"
+          }
+        }
+      },
+      "signed_index": true,
+      "inputs_unchanged": true,
+      "hook_verified": true,
+      "valid": true,
+      "heap_abort": false,
+      "update_ok": true,
+      "volume_detached": true
+    }
+  },
+  "engine_sha256": "0ec997de958e8aaf2e7903d99022efc8e67c1ad4fa71dd9121917e71a16cda01",
+  "unicorn_sha256": "51c4a6f3ce22628ecd3acd1c49b921a818ffb989ca2c473134cc7eb06094f256",
+  "prior_image_sha256": "146cec0c7a8d5657fca22d814138a4b0f2dd7b45f3b6b3ab758556346f2700c7",
+  "verdict": "ONLINE_UPDATE_BOTH_PASS",
+  "production_unchanged": true,
+  "source_unchanged": true,
+  "prior_image_unchanged": true,
+  "engine_unchanged": true
+}

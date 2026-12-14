@@ -1,0 +1,268 @@
+/* Standalone experimental ELF runner; no Noah integration, no guest FS. */
+#define _DEFAULT_SOURCE 1
+#define _DARWIN_C_SOURCE 1
+#include "soft-stack-032.h"
+#include "soft-io-posix-032.h"
+#include <sys/random.h>
+#include <sys/stat.h>
+#include <fcntl.h>
+#include <signal.h>
+#include <stdlib.h>
+#include <stdio.h>
+#include <string.h>
+#define FILE_LIMIT (1024u*1024u)
+#define STEP_LIMIT 100000u
+static int error(const char *msg){fprintf(stderr,"WSL032K_RUNNER: %s\n",msg);return 125;}
+static unsigned char *read_elf(const char *path,size_t *size){
+ int fd=open(path,O_RDONLY|O_NOFOLLOW|O_NONBLOCK|O_CLOEXEC);if(fd<0)return NULL;
+ struct stat st;unsigned char *b=NULL;
+ if(fstat(fd,&st)||!S_ISREG(st.st_mode)||st.st_size<64||st.st_size>FILE_LIMIT)goto done;
+ size_t n=(size_t)st.st_size,off=0;b=malloc(n);if(!b)goto done;
+ while(off<n){ssize_t r=read(fd,b+off,n-off);if(r<0&&errno==EINTR)continue;if(r<=0)goto fail;off+=(size_t)r;}
+ unsigned char extra;ssize_t r;do{r=read(fd,&extra,1);}while(r<0&&errno==EINTR);
+ if(r!=0)goto fail;
+ *size=n;goto done;
+fail: free(b);b=NULL;
+done: close(fd);return b;
+}
+
+#include <time.h>
+
+/* Linux x86-64 timespec uses two signed 64-bit little-endian fields. */
+static int64_t guest_clock(struct dw_x86 *cpu)
+{
+    clockid_t clock;
+    switch ((int32_t)cpu->frame.arg[0]) {
+    case 0: clock = CLOCK_REALTIME; break;
+    case 1: clock = CLOCK_MONOTONIC; break;
+    default: return -22;
+    }
+    bool resolution = cpu->frame.number == 229;
+    uint64_t address = cpu->frame.arg[1];
+    if (resolution && !address) return 0;
+    int64_t fields[2];
+    if (dw_mmu_check(cpu->mmu, address, sizeof fields, DW_MMU_W, 0)) return -14;
+    struct timespec value;
+    int rc = resolution ? clock_getres(clock, &value) : clock_gettime(clock, &value);
+    if (rc < 0) return dw_io_errno(errno);
+    fields[0] = (int64_t)value.tv_sec;
+    fields[1] = (int64_t)value.tv_nsec;
+    return dw_mmu_write(cpu->mmu, address, fields, sizeof fields, 0) ? -14 : 0;
+}
+static int64_t sync_stream(const struct dw_io_posix *s, uint32_t guest_fd, bool data_only)
+{
+    int fd;
+    switch (guest_fd) {
+    case 0: fd = s->input; break;
+    case 1: fd = s->output; break;
+    case 2: fd = s->error; break;
+    default: return -9;
+    }
+    struct stat st;
+    if (fstat(fd, &st) < 0) return dw_io_errno(errno);
+    if (!S_ISREG(st.st_mode)) return -22;
+    int status;
+#ifdef __APPLE__
+    /* Use the full file sync for both Linux requests on Darwin. */
+    (void)data_only;
+    status = fsync(fd);
+#else
+    status = data_only ? fdatasync(fd) : fsync(fd);
+#endif
+    if (status == 0) return 0;
+    if (errno == EROFS) return -30;
+    if (errno == EDQUOT) return -122;
+    return dw_io_errno(errno);
+}
+/* A guest may resize regular files supplied through its output streams. */
+static int64_t resize_output(const struct dw_io_posix *streams, const uint64_t *args)
+{
+    int64_t length = (int64_t)args[1];
+    if (length < 0) return -22;
+    uint32_t guest_fd = (uint32_t)args[0];
+    int fd;
+    if (guest_fd == 1) fd = streams->output;
+    else if (guest_fd == 2) fd = streams->error;
+    else return -9;
+    struct stat st;
+    if (fstat(fd, &st) < 0) return dw_io_errno(errno);
+    if (!S_ISREG(st.st_mode)) return -22;
+    int flags = fcntl(fd, F_GETFL);
+    if (flags < 0) return dw_io_errno(errno);
+    if ((flags & O_ACCMODE) == O_RDONLY) return -22;
+    if (ftruncate(fd, (off_t)length) == 0) return 0;
+    switch (errno) {
+    case EACCES: return -13;
+    case EPERM: return -1;
+    case EROFS: return -30;
+    default: return dw_io_errno(errno);
+    }
+}
+/* Linux x86-64 lseek, restricted to the three streams borrowed by the runner. */
+static int64_t seek_stdio(const struct dw_io_posix *streams, const uint64_t *args)
+{
+    uint32_t fd = (uint32_t)args[0];
+    int host_fd;
+    switch (fd) {
+    case 0: host_fd = streams->input; break;
+    case 1: host_fd = streams->output; break;
+    case 2: host_fd = streams->error; break;
+    default: return -9;
+    }
+    int whence;
+    switch ((uint32_t)args[2]) {
+    case 0: whence = SEEK_SET; break;
+    case 1: whence = SEEK_CUR; break;
+    case 2: whence = SEEK_END; break;
+    default: return -22;
+    }
+    _Static_assert(sizeof(off_t) == sizeof(int64_t), "64-bit file offsets required");
+    off_t result = lseek(host_fd, (off_t)(int64_t)args[1], whence);
+    if (result != (off_t)-1) return (int64_t)result;
+    if (errno == ESPIPE) return -29;
+    if (errno == EOVERFLOW) return -75;
+    return dw_io_errno(errno);
+}
+
+static int64_t positioned_transfer(int fd, bool reading, unsigned char *buffer,
+                                   size_t n, int64_t offset)
+{
+    ssize_t r = reading ? pread(fd, buffer, n, (off_t)offset)
+                        : pwrite(fd, buffer, n, (off_t)offset);
+    if (r < 0) {
+        if (errno == ESPIPE) return -29;
+        if (errno == EOVERFLOW) return -75;
+        return dw_io_errno(errno);
+    }
+    return r;
+}
+static int64_t positional_io(const struct dw_io_posix *streams, struct dw_x86 *cpu)
+{
+    const uint64_t *a = cpu->frame.arg;
+    bool reading = cpu->frame.number == 17;
+    uint32_t guest_fd = (uint32_t)a[0];
+    int64_t offset = (int64_t)a[3];
+    if (offset < 0) return -22;
+    int fd;
+    if (reading && guest_fd == 0) fd = streams->input;
+    else if (!reading && guest_fd == 1) fd = streams->output;
+    else if (!reading && guest_fd == 2) fd = streams->error;
+    else return -9;
+    unsigned char buffer[DW_IO_LIMIT];
+    size_t n = a[2] > sizeof buffer ? sizeof buffer : (size_t)a[2];
+    if (n && dw_mmu_check(cpu->mmu, a[1], n, reading ? DW_MMU_W : DW_MMU_R, 0))
+        return -14;
+    if (!reading && n && dw_mmu_read(cpu->mmu, a[1], buffer, n, 0))
+        return -14;
+    int64_t r = positioned_transfer(fd, reading, buffer, n, offset);
+    if (r < 0) return r;
+    if (reading && r && dw_mmu_write(cpu->mmu, a[1], buffer, (size_t)r, 0))
+        return -14;
+    return r;
+}
+
+/* One host transfer per guest syscall, bounded by the existing I/O window. */
+static int64_t vector_io(struct dw_io *io, struct dw_x86 *cpu)
+{
+    const uint64_t *a = cpu->frame.arg;
+    bool positioned = cpu->frame.number == 295 || cpu->frame.number == 296;
+    bool reading = cpu->frame.number == 19 || cpu->frame.number == 295;
+    int64_t offset = (int64_t)a[3];
+    if (positioned && offset < 0) return -22;
+    uint32_t fd = (uint32_t)a[0], count = (uint32_t)a[2];
+    if (reading ? fd != 0 : (fd != 1 && fd != 2)) return -9;
+    if (count > 1024) return -22;
+    if (!count && !positioned) return 0;
+    struct guest_iov { uint64_t address, length; } vectors[1024];
+    _Static_assert(sizeof(struct guest_iov) == 16, "Linux amd64 iovec layout");
+    if (count && dw_mmu_read(cpu->mmu, a[1], vectors, count * sizeof(*vectors), 0)) return -14;
+    unsigned char buffer[DW_IO_LIMIT];
+    size_t total = 0;
+    for (uint32_t i = 0; i < count; ++i) {
+        uint64_t length = vectors[i].length, addr = vectors[i].address;
+        if (length > INT64_MAX) return -22;
+        size_t remaining = sizeof buffer - total;
+        size_t n = length > remaining ? remaining : (size_t)length;
+        vectors[i].length = n;
+        if (!n) continue;
+        int status = reading ? dw_mmu_check(cpu->mmu, addr, n, DW_MMU_W, 0)
+                             : dw_mmu_read(cpu->mmu, addr, buffer + total, n, 0);
+        if (status) return -14;
+        total += n;
+    }
+    int64_t received;
+    if (positioned) {
+        const struct dw_io_posix *streams = io->ctx;
+        int host_fd = reading ? streams->input : (fd == 1 ? streams->output : streams->error);
+        received = positioned_transfer(host_fd, reading, buffer, total, offset);
+        if (!reading) return received;
+    } else {
+        if (!total) return 0;
+        if (!reading) return io->write(io->ctx, fd, buffer, total);
+        received = io->read(io->ctx, buffer, total);
+    }
+    if (received <= 0) return received;
+    if ((uint64_t)received > total) return -5;
+    size_t copied = 0;
+    for (uint32_t i = 0; i < count && copied < (size_t)received; ++i) {
+        size_t n = vectors[i].length;
+        if (n > (size_t)received - copied) n = (size_t)received - copied;
+        if (n && dw_mmu_write(cpu->mmu, vectors[i].address, buffer + copied, n, 0)) return -14;
+        copied += n;
+    }
+    return received;
+}
+
+int main(int argc,char **argv){
+ const char *env[DW_STACK_LIMIT],*args[DW_STACK_LIMIT];unsigned ec=0,ac=0;int i=1;
+ while(i<argc&&!strcmp(argv[i],"--env")){
+  if(i+1>=argc||ec==DW_STACK_LIMIT||!strchr(argv[i+1],'=')||argv[i+1][0]=='=')return error("invalid environment");
+  env[ec++]=argv[i+1];i+=2;
+ }
+ if(i<argc&&!strcmp(argv[i],"--"))i++;
+ if(i>=argc||(unsigned)(argc-i)>DW_STACK_LIMIT)return error("usage: soft-runner [--env KEY=VALUE]... -- ELF [arguments...]");
+ const char *path=argv[i];for(;i<argc;i++)args[ac++]=argv[i];
+ size_t n=0;unsigned char *b=read_elf(path,&n);if(!b)return error("ELF input rejected");
+ struct dw_mmu *m=aligned_alloc(_Alignof(struct dw_mmu),sizeof *m);if(!m){free(b);return error("allocation failed");}
+ dw_mmu_init(m);uint64_t entry,sp;unsigned char random[16];int status=125;
+ if(dw_elf_load_static(m,b,n,&entry)){error("ELF format or segment policy");goto done;}
+ if(getentropy(random,sizeof random)){error("entropy unavailable");goto done;}
+ /* Virtual identity only, not the host credentials. No host environment inherited. */
+ const struct dw_stack_identity id={1000,1000,1000,1000};
+ if(dw_stack_setup(m,b,n,entry,UINT64_C(0x70000000),args,ac,env,ec,id,random,&sp)){error("initial stack rejected");goto done;}
+ free(b);b=NULL;
+ if(signal(SIGPIPE,SIG_IGN)==SIG_ERR){error("SIGPIPE setup failed");goto done;}
+ struct dw_x86 cpu;dw_x86_init(&cpu,m,entry);cpu.reg[DW_REG_RSP]=sp;
+ struct dw_io_posix host={0,1,2};struct dw_io io={&host,dw_io_posix_read,dw_io_posix_write,false,0};
+ for(unsigned step=0;step<STEP_LIMIT;step++){
+  int r=dw_x86_step(&cpu);if(r==DW_X86_NEXT)continue;
+  if(r==DW_X86_SYSCALL){
+   if (cpu.frame.number == 19 || cpu.frame.number == 20 ||
+       cpu.frame.number == 295 || cpu.frame.number == 296) {
+       int64_t result = vector_io(&io, &cpu);
+       if (!dw_x86_complete(&cpu, (uint64_t)result)) {
+           error("vector I/O completion failed"); goto done;
+       }
+       continue;
+   }
+   if (cpu.frame.number == 8 || cpu.frame.number == 17 || cpu.frame.number == 18 ||
+       cpu.frame.number == 74 || cpu.frame.number == 75 || cpu.frame.number == 77 ||
+       cpu.frame.number == 228 || cpu.frame.number == 229) {
+       int64_t result;
+       if (cpu.frame.number == 8) result = seek_stdio(&host, cpu.frame.arg);
+       else if (cpu.frame.number == 74 || cpu.frame.number == 75)
+           result = sync_stream(&host, (uint32_t)cpu.frame.arg[0], cpu.frame.number == 75);
+       else if (cpu.frame.number == 228 || cpu.frame.number == 229) result = guest_clock(&cpu);
+       else if (cpu.frame.number == 77) result = resize_output(&host, cpu.frame.arg);
+       else result = positional_io(&host, &cpu);
+       if (!dw_x86_complete(&cpu, (uint64_t)result)) {
+           error("file I/O completion failed"); goto done;
+       }
+       continue;
+   }
+   r=dw_io_service(&io,&cpu);if(r==DW_IO_RESUME)continue;if(r==DW_IO_EXIT){status=(int)io.status;goto done;}error("syscall state error");goto done;}
+  if(r==DW_X86_FAULT)error("guest memory fault");else error("unsupported guest instruction or state");goto done;
+ }
+ error("instruction budget exhausted");
+done:free(b);free(m);return status;
+}

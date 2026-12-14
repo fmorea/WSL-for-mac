@@ -1,0 +1,9 @@
+{
+  "engine_sha256": "a96d801bb72c6cf1e4e13a2f17c2ca068c76386d411661efc81273412dd793da",
+  "ok": true,
+  "production_unchanged": true,
+  "rootfs_persistent": false,
+  "unicorn_sha256": "51c4a6f3ce22628ecd3acd1c49b921a818ffb989ca2c473134cc7eb06094f256",
+  "volume_detached": true,
+  "workspace_removed": true
+}

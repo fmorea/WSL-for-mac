@@ -1,0 +1,79 @@
+import os,sys,ctypes as C,tempfile,shutil,struct,fcntl,signal
+L=C.CDLL(None,use_errno=True);L.syscall.restype=C.c_long
+# All scalar arguments are passed at their ABI width, not ctypes' default int.
+def call(n,*a):
+    r=L.syscall(C.c_long(n),*[C.c_ulong(x & ((1<<64)-1)) if isinstance(x,int) else x for x in a]);return -C.get_errno() if r==-1 else r
+def buf(n):return C.create_string_buffer(n)
+def ptr(x):return C.byref(x)
+def path(p):return os.fsencode(p)
+def emit(name,n,v):print('ABI_CASE '+__import__('json').dumps([name,n,v],separators=(',',':')),flush=True)
+def ck(name,n,f):emit(name,n,f())
+role=sys.argv[1];assert (os.getuid()==0)==(role=='root')
+d=tempfile.mkdtemp(prefix='wsl032-',dir='/tmp');old=os.open('.',os.O_RDONLY);fd=-1
+try:
+    p=os.path.join(d,'file');fd=os.open(p,os.O_CREAT|os.O_RDWR,0o600);os.write(fd,b'ABCDE');os.lseek(fd,0,0)
+    q=os.path.join(d,'link');os.symlink('file',q)
+    def statcase(n,arg,expected):
+        b=buf(144);r=call(n,arg,b);return [r,struct.unpack_from('<I',b.raw,24)[0]&0o170000==expected,struct.unpack_from('<q',b.raw,48)[0]] if r==0 else r
+    ck('fs.stat',4,lambda:statcase(4,path(p),0o100000))
+    ck('fs.fstat',5,lambda:statcase(5,fd,0o100000))
+    ck('fs.lstat',6,lambda:statcase(6,path(q),0o120000))
+    ck('fs.newfstatat',262,lambda: (lambda b: [call(262,-100,path(p),b,0),struct.unpack_from('<q',b.raw,48)[0]])(buf(144)))
+    ck('fs.close.invalid',3,lambda:call(3,-1))
+    ck('fs.ioctl.notty',16,lambda:call(16,fd,0x5413,buf(8)))
+    def cwdcase():
+        b=buf(4096);r=call(79,b,4096);return [r>0,b.value==path(os.getcwd()),r==len(b.value)+1]
+    ck('fs.getcwd',79,cwdcase)
+    def chdircase():
+        r=call(80,path(d));ok=os.getcwd()==d;os.fchdir(old);return [r,ok]
+    ck('fs.chdir',80,chdircase)
+    def fchdircase():
+        f=os.open(d,os.O_RDONLY)
+        try:r=call(81,f);return [r,os.getcwd()==d]
+        finally:os.fchdir(old);os.close(f)
+    ck('fs.fchdir',81,fchdircase)
+    def umaskcase():
+        a=os.umask(0o027)
+        try:return call(95,0o077)==0o027
+        finally:os.umask(a)
+    ck('fs.umask',95,umaskcase)
+    def pipe(n):
+        a=(C.c_int*2)();r=call(n,a,0x80000) if n==293 else call(n,a)
+        if r<0:return r
+        try:os.write(a[1],b'Q');return [r,os.read(a[0],1).decode(),bool(fcntl.fcntl(a[0],fcntl.F_GETFD)&1)]
+        finally:os.close(a[0]);os.close(a[1])
+    ck('ipc.pipe',22,lambda:pipe(22));ck('ipc.pipe2',293,lambda:pipe(293))
+    def pollcase():
+        r,w=os.pipe()
+        try:
+            b=buf(8);struct.pack_into('<ihh',b,0,r,1,0);a=call(7,b,1,0);os.write(w,b'Q');z=call(7,b,1,0);return [a,z,struct.unpack_from('<h',b.raw,6)[0]]
+        finally:os.close(r);os.close(w)
+    ck('ipc.poll',7,pollcase)
+    def selcase():
+        r,w=os.pipe()
+        try:
+            if r>=1024:return ['prerequisite','fd too high']
+            b=buf(128);b[r//8]=bytes([1<<(r%8)]);os.write(w,b'Q');z=call(23,r+1,b,0,0,buf(16));return [z,bool(b.raw[r//8]&(1<<(r%8)))]
+        finally:os.close(r);os.close(w)
+    ck('ipc.select',23,selcase)
+    ck('proc.kill.self',62,lambda:call(62,os.getpid(),0))
+    ck('proc.tgkill.self',234,lambda:call(234,os.getpid(),call(186),0))
+    ck('proc.getrusage',98,lambda: (lambda b:[call(98,0,b),struct.unpack_from('<q',b.raw,0)[0]>=0,struct.unpack_from('<q',b.raw,16)[0]>=0])(buf(144)))
+    ck('proc.times',100,lambda:call(100,buf(32))>=0)
+    ck('proc.sysinfo',99,lambda:(lambda b:[call(99,b),struct.unpack_from('<Q',b.raw,32)[0]>0])(buf(112)))
+    ck('proc.sched.priority.max',146,lambda:call(146,0))
+    ck('proc.sched.priority.min',147,lambda:call(147,0))
+    ck('time.clock_nanosleep',230,lambda:call(230,1,0,buf(16),0))
+    ck('time.getitimer',36,lambda:(lambda b:[call(36,0,b),b.raw==b'\0'*32])(buf(32)))
+    ck('time.setitimer.zero',38,lambda:call(38,0,buf(32),buf(32)))
+    ck('signal.rt_sigpending',127,lambda:(lambda b:[call(127,b,8),b.raw==b'\0'*8])(buf(8)))
+    ck('signal.rt_sigprocmask.query',14,lambda:call(14,0,0,buf(8),8))
+    ck('signal.sigaltstack.query',131,lambda:(lambda b:[call(131,0,b),bool(struct.unpack_from('<i',b.raw,8)[0]&2)])(buf(24)))
+    ck('fs.fstatfs',138,lambda:(lambda b:[call(138,fd,b),struct.unpack_from('<q',b.raw,8)[0]>0])(buf(120)))
+    ck('fs.readlink',89,lambda:(lambda b:[call(89,path(q),b,32),b.value.decode()])(buf(32)))
+    ck('fs.faccessat',269,lambda:call(269,-100,path(p),0))
+    ck('fs.fchmodat',268,lambda:[call(268,-100,path(p),0o640),os.stat(p).st_mode&0o777])
+finally:
+    if fd>=0:os.close(fd)
+    os.fchdir(old);os.close(old);shutil.rmtree(d)
+print('ABI_PROBE_COMPLETE',flush=True)

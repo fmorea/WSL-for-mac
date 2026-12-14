@@ -1,0 +1,45 @@
+.global _start
+.ifndef PIE
+.section .interp,"a"
+.asciz "/tmp/033l-interp.elf"
+.endif
+.text
+_start:
+ movabs $0x4e4f4148494e5450,%rax
+ cmp %rax,%r15
+ jne fail
+ cmpq $2,(%rsp)
+ jne fail
+ cmpq $0,buf(%rip)
+ jne fail
+ mov $318,%eax
+ lea buf(%rip),%rdi
+ mov $16,%esi
+ xor %edx,%edx
+ syscall
+ cmp $16,%rax
+ jne fail
+ mov $228,%eax
+ mov $1,%edi
+ lea ts(%rip),%rsi
+ syscall
+ test %rax,%rax
+ jne fail
+ cmpq $0,ts(%rip)
+ jl fail
+ cmpq $1000000000,ts+8(%rip)
+ jae fail
+ mov $60,%eax
+ mov $42,%edi
+ syscall
+fail:
+ mov $60,%eax
+ mov $99,%edi
+ syscall
+.bss
+.balign 8
+buf: .skip 16
+ts: .skip 16
+
+.section .rodata,"a"
+.byte 0x42

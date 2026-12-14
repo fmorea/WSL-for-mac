@@ -1,0 +1,39 @@
+#ifndef DW_SOFT_IO_032_H
+#define DW_SOFT_IO_032_H
+#include "soft-x86-032.h"
+/* Single-task bounded adapter. Only guest fd 0 (read), 1 and 2 (write).
+ * Host callbacks are trusted, return Linux negative errno or byte count.
+ * Transfers are capped at one guest page, preflight the complete transfer;
+ * not full Linux partial-copy semantics. No arbitrary host descriptor access. */
+#define DW_IO_LIMIT 4096u
+typedef int64_t (*dw_io_read_fn)(void *,unsigned char *,size_t);
+typedef int64_t (*dw_io_write_fn)(void *,unsigned,const unsigned char *,size_t);
+struct dw_io { void *ctx; dw_io_read_fn read; dw_io_write_fn write; bool exited; unsigned status; };
+enum dw_io_stop { DW_IO_RESUME=0,DW_IO_EXIT=1,DW_IO_STATE=-1 };
+static inline int dw_io_service(struct dw_io *io,struct dw_x86 *cpu){
+ if(!io||!cpu||!cpu->mmu||!cpu->pending||io->exited)return DW_IO_STATE;
+ const struct dw_abi_frame *f=&cpu->frame; uint64_t fd=f->arg[0],a=f->arg[1],n=f->arg[2];
+ int64_t ret=-38; unsigned char buf[DW_IO_LIMIT];
+ if(f->number==60||f->number==231){io->status=(unsigned)(fd&255);io->exited=true;return DW_IO_EXIT;}
+ if(f->number==0||f->number==1){
+  bool reading=f->number==0;
+  /* Linux fd argument is unsigned int. */
+  fd=(uint32_t)fd;
+  if((reading&&(fd!=0||!io->read))||(!reading&&((fd!=1&&fd!=2)||!io->write)))ret=-9;
+  else if(!n)ret=0;
+  else {
+   size_t len=n>DW_IO_LIMIT?DW_IO_LIMIT:(size_t)n;
+   if(dw_mmu_check(cpu->mmu,a,len,reading?DW_MMU_W:DW_MMU_R,0))ret=-14;
+   else if(reading){
+    ret=io->read(io->ctx,buf,len);
+    if(ret>(int64_t)len||ret< -4095)ret=-5;
+    if(ret>0&&dw_mmu_write(cpu->mmu,a,buf,(size_t)ret,0))ret=-14;
+   }else{
+    if(dw_mmu_read(cpu->mmu,a,buf,len,0))ret=-14;
+    else {ret=io->write(io->ctx,(unsigned)fd,buf,len);if(ret>(int64_t)len||ret< -4095)ret=-5;}
+   }
+  }
+ }
+ return dw_x86_complete(cpu,(uint64_t)ret)?DW_IO_RESUME:DW_IO_STATE;
+}
+#endif

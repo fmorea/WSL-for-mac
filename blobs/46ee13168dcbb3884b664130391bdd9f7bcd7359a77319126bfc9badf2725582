@@ -1,0 +1,6 @@
+/Users/fernando/.noah/releases/0.24.nApHQHxO/abi-029f63.portable032e.dmnojyqx/abi-033e-noah-execution.0vh8zntu/source/src/proc/exec.c:828:6: warning: comparison of integers of different signs: 'ssize_t' (aka 'long') and 'unsigned long' [-Wsign-compare]
+  828 |  if(n>=sizeof p)return -LINUX_ENAMETOOLONG;
+      |     ~^ ~~~~~~~~
+1 warning generated.
+
+LIPO: 

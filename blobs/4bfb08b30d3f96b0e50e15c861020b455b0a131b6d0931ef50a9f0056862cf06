@@ -1,0 +1,772 @@
+{
+  "interrupted_evidence": {
+    "trace": {
+      "present": true,
+      "lines": 184086,
+      "bytes": 6346372,
+      "execs": {
+        "78493": "/bin/bash",
+        "78495": "/usr/bin/groups",
+        "78497": "/usr/bin/id",
+        "78498": "/usr/bin/apt-get",
+        "78499": "/usr/bin/dpkg",
+        "78500": "/usr/bin/dpkg",
+        "78517": "/bin/sh",
+        "78518": "/usr/bin/perl",
+        "78522": "/usr/bin/dpkg",
+        "78524": "/usr/bin/dpkg",
+        "78531": "/usr/bin/dpkg-split",
+        "78532": "/usr/bin/dpkg-deb",
+        "78536": "/bin/tar",
+        "78538": "/bin/sh",
+        "78539": "/bin/sh",
+        "78540": "/usr/bin/basename",
+        "78541": "/usr/bin/dpkg-deb",
+        "78545": "/bin/rm",
+        "78546": "/usr/bin/dpkg",
+        "78547": "/usr/bin/dpkg",
+        "78549": "/usr/bin/dpkg"
+      },
+      "last_per_pid": {
+        "78493": "NOAH033Y_TRAP nr=62",
+        "78494": "NOAH034A_EXIT status=0 parent=0",
+        "78495": "NOAH034A_EXIT status=0 parent=0",
+        "78497": "NOAH034A_EXIT status=0 parent=0",
+        "78498": "NOAH034A_EXIT status=100 parent=0",
+        "78499": "NOAH034A_EXIT status=0 parent=0",
+        "78500": "NOAH034A_EXIT status=0 parent=0",
+        "78517": "NOAH034A_EXIT status=0 parent=0",
+        "78518": "NOAH034A_EXIT status=0 parent=0",
+        "78522": "NOAH034A_EXIT status=0 parent=0",
+        "78524": "NOAH034A_UNSUPPORTED_CLONE flags=100011",
+        "78531": "NOAH034A_EXIT status=1 parent=0",
+        "78532": "NOAH034A_EXIT status=0 parent=0",
+        "78534": "NOAH034A_EXIT status=0 parent=0",
+        "78535": "NOAH034A_EXIT status=0 parent=0",
+        "78536": "NOAH034A_EXIT status=0 parent=0",
+        "78538": "NOAH034A_EXIT status=0 parent=0",
+        "78539": "NOAH034A_EXIT status=0 parent=0",
+        "78540": "NOAH034A_EXIT status=0 parent=0",
+        "78541": "NOAH034A_EXIT status=0 parent=0",
+        "78542": "NOAH034A_EXIT status=0 parent=0",
+        "78543": "NOAH034A_EXIT status=0 parent=0",
+        "78545": "NOAH034A_EXIT status=0 parent=0",
+        "78546": "NOAH034A_EXIT status=0 parent=0",
+        "78547": "NOAH034A_EXIT status=0 parent=0",
+        "78549": "NOAH034A_EXIT status=0 parent=0"
+      },
+      "unmatched_traps": {
+        "78495": {
+          "nr": 231,
+          "name": "exit_group",
+          "line": 749
+        },
+        "78494": {
+          "nr": 231,
+          "name": "exit_group",
+          "line": 757
+        },
+        "78497": {
+          "nr": 231,
+          "name": "exit_group",
+          "line": 1408
+        },
+        "78499": {
+          "nr": 231,
+          "name": "exit_group",
+          "line": 23422
+        },
+        "78500": {
+          "nr": 231,
+          "name": "exit_group",
+          "line": 44235
+        },
+        "78518": {
+          "nr": 231,
+          "name": "exit_group",
+          "line": 68769
+        },
+        "78517": {
+          "nr": 231,
+          "name": "exit_group",
+          "line": 68777
+        },
+        "78522": {
+          "nr": 231,
+          "name": "exit_group",
+          "line": 89648
+        },
+        "78531": {
+          "nr": 231,
+          "name": "exit_group",
+          "line": 110982
+        },
+        "78534": {
+          "nr": 231,
+          "name": "exit_group",
+          "line": 111205
+        },
+        "78535": {
+          "nr": 231,
+          "name": "exit_group",
+          "line": 111274
+        },
+        "78536": {
+          "nr": 231,
+          "name": "exit_group",
+          "line": 111744
+        },
+        "78532": {
+          "nr": 231,
+          "name": "exit_group",
+          "line": 111754
+        },
+        "78540": {
+          "nr": 231,
+          "name": "exit_group",
+          "line": 114819
+        },
+        "78539": {
+          "nr": 231,
+          "name": "exit_group",
+          "line": 114827
+        },
+        "78538": {
+          "nr": 231,
+          "name": "exit_group",
+          "line": 114837
+        },
+        "78542": {
+          "nr": 231,
+          "name": "exit_group",
+          "line": 118715
+        },
+        "78543": {
+          "nr": 231,
+          "name": "exit_group",
+          "line": 119873
+        },
+        "78541": {
+          "nr": 231,
+          "name": "exit_group",
+          "line": 119887
+        },
+        "78545": {
+          "nr": 231,
+          "name": "exit_group",
+          "line": 121389
+        },
+        "78524": {
+          "nr": 56,
+          "name": "clone",
+          "line": 121499
+        },
+        "78546": {
+          "nr": 231,
+          "name": "exit_group",
+          "line": 142302
+        },
+        "78547": {
+          "nr": 231,
+          "name": "exit_group",
+          "line": 163089
+        },
+        "78549": {
+          "nr": 231,
+          "name": "exit_group",
+          "line": 183860
+        },
+        "78498": {
+          "nr": 231,
+          "name": "exit_group",
+          "line": 183902
+        },
+        "78493": {
+          "nr": 62,
+          "name": "kill",
+          "line": 184086
+        }
+      },
+      "tail": [
+        "pid=78493 NOAH033Y_RETURN nr=13 ret=0",
+        "pid=78493 NOAH033Y_TRAP nr=13",
+        "pid=78493 NOAH033Y_RETURN nr=13 ret=0",
+        "pid=78493 NOAH033Y_TRAP nr=13",
+        "pid=78493 NOAH033Y_RETURN nr=13 ret=0",
+        "pid=78493 NOAH033Y_TRAP nr=13",
+        "pid=78493 NOAH033Y_RETURN nr=13 ret=0",
+        "pid=78493 NOAH033Y_TRAP nr=4",
+        "pid=78493 NOAH033Y_RETURN nr=4 ret=0",
+        "pid=78493 NOAH033Y_TRAP nr=2",
+        "pid=78493 NOAH033Y_RETURN nr=2 ret=3",
+        "pid=78493 NOAH033Y_TRAP nr=1",
+        "pid=78493 NOAH033Y_RETURN nr=1 ret=218",
+        "pid=78493 NOAH033Y_TRAP nr=3",
+        "pid=78493 NOAH033Y_RETURN nr=3 ret=0",
+        "pid=78493 NOAH033Y_TRAP nr=2",
+        "pid=78493 NOAH033Y_RETURN nr=2 ret=3",
+        "pid=78493 NOAH033Y_TRAP nr=5",
+        "pid=78493 NOAH033Y_RETURN nr=5 ret=0",
+        "pid=78493 NOAH033Y_TRAP nr=3",
+        "pid=78493 NOAH033Y_RETURN nr=3 ret=0",
+        "pid=78493 NOAH033Y_TRAP nr=14",
+        "pid=78493 NOAH033Y_RETURN nr=14 ret=0",
+        "pid=78493 NOAH033Y_TRAP nr=16",
+        "pid=78493 NOAH033Y_RETURN nr=16 ret=0",
+        "pid=78493 NOAH033Y_TRAP nr=14",
+        "pid=78493 NOAH033Y_RETURN nr=14 ret=0",
+        "pid=78493 NOAH033Y_TRAP nr=109",
+        "pid=78493 NOAH033Y_RETURN nr=109 ret=-1",
+        "pid=78493 NOAH033Y_TRAP nr=13",
+        "pid=78493 NOAH033Y_RETURN nr=13 ret=0",
+        "pid=78493 NOAH033Y_TRAP nr=62"
+      ]
+    },
+    "log_tail": "root@unix:/# [[ $(/usr/bin/id -u) == 0 ]] || exit 90\r\nroot@unix:/# export DEBIAN_FRONTEND=noninteractive\r\nroot@unix:/# /usr/bin/apt-get -y --no-download -o Acquire::Retries=0 -o Acquire::http::Timeout=30\r<--no-download -o Acquire::Retries=0 -o Acquire::http::Timeout=30                                \b\b\b\b\b\b\b\b\b\b\b\b\b\b\b\b\b\b\b\b\b\b\b\b\b\b\b\b\b\b\b--no-install-recommends install\r<s=0 -o Acquire::http::Timeout=30 --no-install-recommends install                                \b\b\b\b\b\b\b\b\b\b\b\b\b\b\b\b\b\b\b\b\b\b\b\b\b\b\b\b\b\b\b'sudo=1.8.16-0ubuntu1'\r\n\rReading package lists... 0%\r\rReading package lists... 100%\r\rReading package lists... Done\r\r\n\rBuilding dependency tree... 0%\r\rBuilding dependency tree... 0%\r\rBuilding dependency tree... 50%\r\rBuilding dependency tree... 50%\r\rBuilding dependency tree... 83%\r\rBuilding dependency tree... Done\r\r\nThe following NEW packages will be installed:\r\n  sudo\r\n0 upgraded, 1 newly installed, 0 to remove and 0 not upgraded.\r\nNeed to get 0 B/389 kB of archives.\r\nAfter this operation, 1618 kB of additional disk space will be used.\r\ndebconf: delaying package configuration, since apt-utils is not installed\r\nE: Can not write log (Is /dev/pts mounted?) - posix_openpt (2: No such file or directory)\r\nr=$?; printf '\\nWSL035C_INSTALL=%s\\n' \"$r\"; exit \"$r\"\r\nSelecting previously unselected package sudo.\r\n(Reading database ... \r(Reading database ... 5%\r(Reading database ... 10%\r(Reading database ... 15%\r(Reading database ... 20%\r(Reading database ... 25%\r(Reading database ... 30%\r(Reading database ... 35%\r(Reading database ... 40%\r(Reading database ... 45%\r(Reading database ... 50%\r(Reading database ... 55%\r(Reading database ... 60%\r(Reading database ... 65%\r(Reading database ... 70%\r(Reading database ... 75%\r(Reading database ... 80%\r(Reading database ... 85%\r(Reading database ... 90%\r(Reading database ... 95%\r(Reading database ... 100%\r(Reading database ... 13107 files and directories currently installed.)\r\nPreparing to unpack .../sudo_1.8.16-0ubuntu1_amd64.deb ...\r\nUnpacking sudo (1.8.16-0ubuntu1) ...\r\nE: Sub-process /usr/bin/dpkg returned an error code (98)\r\nroot@unix:/# ",
+    "log_bytes": 2087
+  },
+  "engine_path": "/Users/fernando/.noah/releases/0.24.nApHQHxO/abi-029f63.portable032e.dmnojyqx/abi-035b-package-install.vgmbf0r3/noah-x86_64",
+  "engine_sha256": "b03fc55fc182c83a13a20231e2639af89ea8bc2d3228b05a867b1a68bfcf9f21",
+  "unicorn_sha256": "51c4a6f3ce22628ecd3acd1c49b921a818ffb989ca2c473134cc7eb06094f256",
+  "prior_image_sha256": "876690a2ac91e59739649157cab05d96a9afda23da91bdd025de50f357051c8f",
+  "apt_install_ok": false,
+  "sudo_authentication_verified": false,
+  "remaining_paths": [
+    "/etc/X11",
+    "/etc/X11/xinit",
+    "/etc/X11/xinit/xinitrc.d",
+    "/etc/modules-load.d/modules.conf",
+    "/usr/share/man/man7/PAM.7.gz"
+  ],
+  "session_traces": {
+    "signature": {
+      "present": true,
+      "lines": 2826,
+      "bytes": 97012,
+      "execs": {
+        "78751": "/bin/bash",
+        "78753": "/usr/bin/groups",
+        "78757": "/usr/bin/id",
+        "78758": "/usr/bin/gpgv"
+      },
+      "last_per_pid": {
+        "78751": "NOAH034A_EXIT status=0 parent=1",
+        "78752": "NOAH034A_EXIT status=0 parent=0",
+        "78753": "NOAH034A_EXIT status=0 parent=0",
+        "78757": "NOAH034A_EXIT status=0 parent=0",
+        "78758": "NOAH034A_EXIT status=0 parent=0"
+      },
+      "unmatched_traps": {
+        "78753": {
+          "nr": 231,
+          "name": "exit_group",
+          "line": 749
+        },
+        "78752": {
+          "nr": 231,
+          "name": "exit_group",
+          "line": 757
+        },
+        "78757": {
+          "nr": 231,
+          "name": "exit_group",
+          "line": 1414
+        },
+        "78758": {
+          "nr": 231,
+          "name": "exit_group",
+          "line": 2475
+        },
+        "78751": {
+          "nr": 231,
+          "name": "exit_group",
+          "line": 2825
+        }
+      },
+      "tail": [
+        "pid=78751 NOAH033Y_TRAP nr=1",
+        "pid=78751 NOAH033Y_RETURN nr=1 ret=5",
+        "pid=78751 NOAH033Y_TRAP nr=13",
+        "pid=78751 NOAH033Y_RETURN nr=13 ret=0",
+        "pid=78751 NOAH033Y_TRAP nr=4",
+        "pid=78751 NOAH033Y_RETURN nr=4 ret=0",
+        "pid=78751 NOAH033Y_TRAP nr=2",
+        "pid=78751 NOAH033Y_RETURN nr=2 ret=3",
+        "pid=78751 NOAH033Y_TRAP nr=1",
+        "pid=78751 NOAH033Y_RETURN nr=1 ret=237",
+        "pid=78751 NOAH033Y_TRAP nr=3",
+        "pid=78751 NOAH033Y_RETURN nr=3 ret=0",
+        "pid=78751 NOAH033Y_TRAP nr=2",
+        "pid=78751 NOAH033Y_RETURN nr=2 ret=3",
+        "pid=78751 NOAH033Y_TRAP nr=5",
+        "pid=78751 NOAH033Y_RETURN nr=5 ret=0",
+        "pid=78751 NOAH033Y_TRAP nr=3",
+        "pid=78751 NOAH033Y_RETURN nr=3 ret=0",
+        "pid=78751 NOAH033Y_TRAP nr=14",
+        "pid=78751 NOAH033Y_RETURN nr=14 ret=0",
+        "pid=78751 NOAH033Y_TRAP nr=14",
+        "pid=78751 NOAH033Y_RETURN nr=14 ret=0",
+        "pid=78751 NOAH033Y_TRAP nr=14",
+        "pid=78751 NOAH033Y_RETURN nr=14 ret=0",
+        "pid=78751 NOAH033Y_TRAP nr=16",
+        "pid=78751 NOAH033Y_RETURN nr=16 ret=0",
+        "pid=78751 NOAH033Y_TRAP nr=14",
+        "pid=78751 NOAH033Y_RETURN nr=14 ret=0",
+        "pid=78751 NOAH033Y_TRAP nr=109",
+        "pid=78751 NOAH033Y_RETURN nr=109 ret=-1",
+        "pid=78751 NOAH033Y_TRAP nr=231",
+        "pid=78751 NOAH034A_EXIT status=0 parent=1"
+      ]
+    },
+    "plan": {
+      "present": true,
+      "lines": 44630,
+      "bytes": 1539358,
+      "execs": {
+        "78764": "/bin/bash",
+        "78766": "/usr/bin/groups",
+        "78770": "/usr/bin/id",
+        "78771": "/usr/bin/apt-get",
+        "78774": "/usr/bin/dpkg",
+        "78776": "/usr/bin/dpkg"
+      },
+      "last_per_pid": {
+        "78764": "NOAH034A_EXIT status=0 parent=1",
+        "78765": "NOAH034A_EXIT status=0 parent=0",
+        "78766": "NOAH034A_EXIT status=0 parent=0",
+        "78770": "NOAH034A_EXIT status=0 parent=0",
+        "78771": "NOAH034A_EXIT status=0 parent=0",
+        "78774": "NOAH034A_EXIT status=0 parent=0",
+        "78776": "NOAH034A_EXIT status=0 parent=0"
+      },
+      "unmatched_traps": {
+        "78766": {
+          "nr": 231,
+          "name": "exit_group",
+          "line": 749
+        },
+        "78765": {
+          "nr": 231,
+          "name": "exit_group",
+          "line": 757
+        },
+        "78770": {
+          "nr": 231,
+          "name": "exit_group",
+          "line": 1408
+        },
+        "78774": {
+          "nr": 231,
+          "name": "exit_group",
+          "line": 23140
+        },
+        "78776": {
+          "nr": 231,
+          "name": "exit_group",
+          "line": 43931
+        },
+        "78771": {
+          "nr": 231,
+          "name": "exit_group",
+          "line": 44299
+        },
+        "78764": {
+          "nr": 231,
+          "name": "exit_group",
+          "line": 44629
+        }
+      },
+      "tail": [
+        "pid=78764 NOAH033Y_TRAP nr=1",
+        "pid=78764 NOAH033Y_RETURN nr=1 ret=5",
+        "pid=78764 NOAH033Y_TRAP nr=13",
+        "pid=78764 NOAH033Y_RETURN nr=13 ret=0",
+        "pid=78764 NOAH033Y_TRAP nr=4",
+        "pid=78764 NOAH033Y_RETURN nr=4 ret=0",
+        "pid=78764 NOAH033Y_TRAP nr=2",
+        "pid=78764 NOAH033Y_RETURN nr=2 ret=3",
+        "pid=78764 NOAH033Y_TRAP nr=1",
+        "pid=78764 NOAH033Y_RETURN nr=1 ret=217",
+        "pid=78764 NOAH033Y_TRAP nr=3",
+        "pid=78764 NOAH033Y_RETURN nr=3 ret=0",
+        "pid=78764 NOAH033Y_TRAP nr=2",
+        "pid=78764 NOAH033Y_RETURN nr=2 ret=3",
+        "pid=78764 NOAH033Y_TRAP nr=5",
+        "pid=78764 NOAH033Y_RETURN nr=5 ret=0",
+        "pid=78764 NOAH033Y_TRAP nr=3",
+        "pid=78764 NOAH033Y_RETURN nr=3 ret=0",
+        "pid=78764 NOAH033Y_TRAP nr=14",
+        "pid=78764 NOAH033Y_RETURN nr=14 ret=0",
+        "pid=78764 NOAH033Y_TRAP nr=14",
+        "pid=78764 NOAH033Y_RETURN nr=14 ret=0",
+        "pid=78764 NOAH033Y_TRAP nr=14",
+        "pid=78764 NOAH033Y_RETURN nr=14 ret=0",
+        "pid=78764 NOAH033Y_TRAP nr=16",
+        "pid=78764 NOAH033Y_RETURN nr=16 ret=0",
+        "pid=78764 NOAH033Y_TRAP nr=14",
+        "pid=78764 NOAH033Y_RETURN nr=14 ret=0",
+        "pid=78764 NOAH033Y_TRAP nr=109",
+        "pid=78764 NOAH033Y_RETURN nr=109 ret=-1",
+        "pid=78764 NOAH033Y_TRAP nr=231",
+        "pid=78764 NOAH034A_EXIT status=0 parent=1"
+      ]
+    },
+    "download": {
+      "present": true,
+      "lines": 87926,
+      "bytes": 3033106,
+      "execs": {
+        "78778": "/bin/bash",
+        "78780": "/usr/bin/groups",
+        "78782": "/usr/bin/id",
+        "78783": "/usr/bin/apt-get",
+        "78784": "/usr/bin/dpkg",
+        "78786": "/usr/bin/dpkg",
+        "78788": "/usr/lib/apt/methods/http",
+        "78789": "/usr/lib/apt/methods/http"
+      },
+      "last_per_pid": {
+        "78778": "NOAH034A_EXIT status=0 parent=1",
+        "78779": "NOAH034A_EXIT status=0 parent=0",
+        "78780": "NOAH034A_EXIT status=0 parent=0",
+        "78782": "NOAH034A_EXIT status=0 parent=0",
+        "78783": "NOAH034A_EXIT status=0 parent=0",
+        "78784": "NOAH034A_EXIT status=0 parent=0",
+        "78786": "NOAH034A_EXIT status=0 parent=0",
+        "78788": "NOAH034A_EXIT status=100 parent=0",
+        "78789": "NOAH034A_EXIT status=100 parent=0"
+      },
+      "unmatched_traps": {
+        "78780": {
+          "nr": 231,
+          "name": "exit_group",
+          "line": 749
+        },
+        "78779": {
+          "nr": 231,
+          "name": "exit_group",
+          "line": 757
+        },
+        "78782": {
+          "nr": 231,
+          "name": "exit_group",
+          "line": 1408
+        },
+        "78784": {
+          "nr": 231,
+          "name": "exit_group",
+          "line": 23202
+        },
+        "78786": {
+          "nr": 231,
+          "name": "exit_group",
+          "line": 44015
+        },
+        "78788": {
+          "nr": 231,
+          "name": "exit_group",
+          "line": 65378
+        },
+        "78789": {
+          "nr": 231,
+          "name": "exit_group",
+          "line": 87553
+        },
+        "78783": {
+          "nr": 231,
+          "name": "exit_group",
+          "line": 87579
+        },
+        "78778": {
+          "nr": 231,
+          "name": "exit_group",
+          "line": 87925
+        }
+      },
+      "tail": [
+        "pid=78778 NOAH033Y_TRAP nr=1",
+        "pid=78778 NOAH033Y_RETURN nr=1 ret=5",
+        "pid=78778 NOAH033Y_TRAP nr=13",
+        "pid=78778 NOAH033Y_RETURN nr=13 ret=0",
+        "pid=78778 NOAH033Y_TRAP nr=4",
+        "pid=78778 NOAH033Y_RETURN nr=4 ret=0",
+        "pid=78778 NOAH033Y_TRAP nr=2",
+        "pid=78778 NOAH033Y_RETURN nr=2 ret=3",
+        "pid=78778 NOAH033Y_TRAP nr=1",
+        "pid=78778 NOAH033Y_RETURN nr=1 ret=237",
+        "pid=78778 NOAH033Y_TRAP nr=3",
+        "pid=78778 NOAH033Y_RETURN nr=3 ret=0",
+        "pid=78778 NOAH033Y_TRAP nr=2",
+        "pid=78778 NOAH033Y_RETURN nr=2 ret=3",
+        "pid=78778 NOAH033Y_TRAP nr=5",
+        "pid=78778 NOAH033Y_RETURN nr=5 ret=0",
+        "pid=78778 NOAH033Y_TRAP nr=3",
+        "pid=78778 NOAH033Y_RETURN nr=3 ret=0",
+        "pid=78778 NOAH033Y_TRAP nr=14",
+        "pid=78778 NOAH033Y_RETURN nr=14 ret=0",
+        "pid=78778 NOAH033Y_TRAP nr=14",
+        "pid=78778 NOAH033Y_RETURN nr=14 ret=0",
+        "pid=78778 NOAH033Y_TRAP nr=14",
+        "pid=78778 NOAH033Y_RETURN nr=14 ret=0",
+        "pid=78778 NOAH033Y_TRAP nr=16",
+        "pid=78778 NOAH033Y_RETURN nr=16 ret=0",
+        "pid=78778 NOAH033Y_TRAP nr=14",
+        "pid=78778 NOAH033Y_RETURN nr=14 ret=0",
+        "pid=78778 NOAH033Y_TRAP nr=109",
+        "pid=78778 NOAH033Y_RETURN nr=109 ret=-1",
+        "pid=78778 NOAH033Y_TRAP nr=231",
+        "pid=78778 NOAH034A_EXIT status=0 parent=1"
+      ]
+    },
+    "install": {
+      "present": true,
+      "lines": 184250,
+      "bytes": 6351791,
+      "execs": {
+        "78792": "/bin/bash",
+        "78794": "/usr/bin/groups",
+        "78795": "/usr/bin/id",
+        "78796": "/usr/bin/apt-get",
+        "78797": "/usr/bin/dpkg",
+        "78799": "/usr/bin/dpkg",
+        "78801": "/bin/sh",
+        "78805": "/usr/bin/perl",
+        "78809": "/usr/bin/dpkg",
+        "78811": "/usr/bin/dpkg",
+        "78813": "/usr/bin/dpkg-split",
+        "78814": "/usr/bin/dpkg-deb",
+        "78817": "/bin/tar",
+        "78818": "/bin/sh",
+        "78819": "/bin/sh",
+        "78820": "/usr/bin/basename",
+        "78821": "/usr/bin/dpkg-deb",
+        "78824": "/bin/rm",
+        "78826": "/usr/bin/dpkg",
+        "78827": "/usr/bin/dpkg",
+        "78829": "/usr/bin/dpkg"
+      },
+      "last_per_pid": {
+        "78792": "NOAH033Y_TRAP nr=62",
+        "78793": "NOAH034A_EXIT status=0 parent=0",
+        "78794": "NOAH034A_EXIT status=0 parent=0",
+        "78795": "NOAH034A_EXIT status=0 parent=0",
+        "78796": "NOAH034A_EXIT status=100 parent=0",
+        "78797": "NOAH034A_EXIT status=0 parent=0",
+        "78799": "NOAH034A_EXIT status=0 parent=0",
+        "78801": "NOAH034A_EXIT status=0 parent=0",
+        "78805": "NOAH034A_EXIT status=0 parent=0",
+        "78809": "NOAH034A_EXIT status=0 parent=0",
+        "78811": "NOAH034A_UNSUPPORTED_CLONE flags=100011",
+        "78813": "NOAH034A_EXIT status=1 parent=0",
+        "78814": "NOAH034A_EXIT status=0 parent=0",
+        "78815": "NOAH034A_EXIT status=0 parent=0",
+        "78816": "NOAH034A_EXIT status=0 parent=0",
+        "78817": "NOAH034A_EXIT status=0 parent=0",
+        "78818": "NOAH034A_EXIT status=0 parent=0",
+        "78819": "NOAH034A_EXIT status=0 parent=0",
+        "78820": "NOAH034A_EXIT status=0 parent=0",
+        "78821": "NOAH034A_EXIT status=0 parent=0",
+        "78822": "NOAH034A_EXIT status=0 parent=0",
+        "78823": "NOAH034A_EXIT status=0 parent=0",
+        "78824": "NOAH034A_EXIT status=0 parent=0",
+        "78826": "NOAH034A_EXIT status=0 parent=0",
+        "78827": "NOAH034A_EXIT status=0 parent=0",
+        "78829": "NOAH034A_EXIT status=0 parent=0"
+      },
+      "unmatched_traps": {
+        "78794": {
+          "nr": 231,
+          "name": "exit_group",
+          "line": 749
+        },
+        "78793": {
+          "nr": 231,
+          "name": "exit_group",
+          "line": 757
+        },
+        "78795": {
+          "nr": 231,
+          "name": "exit_group",
+          "line": 1408
+        },
+        "78797": {
+          "nr": 231,
+          "name": "exit_group",
+          "line": 23646
+        },
+        "78799": {
+          "nr": 231,
+          "name": "exit_group",
+          "line": 44459
+        },
+        "78805": {
+          "nr": 231,
+          "name": "exit_group",
+          "line": 68993
+        },
+        "78801": {
+          "nr": 231,
+          "name": "exit_group",
+          "line": 69001
+        },
+        "78809": {
+          "nr": 231,
+          "name": "exit_group",
+          "line": 89872
+        },
+        "78813": {
+          "nr": 231,
+          "name": "exit_group",
+          "line": 111186
+        },
+        "78815": {
+          "nr": 231,
+          "name": "exit_group",
+          "line": 111409
+        },
+        "78816": {
+          "nr": 231,
+          "name": "exit_group",
+          "line": 111474
+        },
+        "78817": {
+          "nr": 231,
+          "name": "exit_group",
+          "line": 111948
+        },
+        "78814": {
+          "nr": 231,
+          "name": "exit_group",
+          "line": 111958
+        },
+        "78820": {
+          "nr": 231,
+          "name": "exit_group",
+          "line": 115011
+        },
+        "78819": {
+          "nr": 231,
+          "name": "exit_group",
+          "line": 115019
+        },
+        "78818": {
+          "nr": 231,
+          "name": "exit_group",
+          "line": 115029
+        },
+        "78822": {
+          "nr": 231,
+          "name": "exit_group",
+          "line": 118893
+        },
+        "78823": {
+          "nr": 231,
+          "name": "exit_group",
+          "line": 120051
+        },
+        "78821": {
+          "nr": 231,
+          "name": "exit_group",
+          "line": 120069
+        },
+        "78824": {
+          "nr": 231,
+          "name": "exit_group",
+          "line": 121557
+        },
+        "78811": {
+          "nr": 56,
+          "name": "clone",
+          "line": 121663
+        },
+        "78826": {
+          "nr": 231,
+          "name": "exit_group",
+          "line": 142466
+        },
+        "78827": {
+          "nr": 231,
+          "name": "exit_group",
+          "line": 163253
+        },
+        "78829": {
+          "nr": 231,
+          "name": "exit_group",
+          "line": 184024
+        },
+        "78796": {
+          "nr": 231,
+          "name": "exit_group",
+          "line": 184066
+        },
+        "78792": {
+          "nr": 62,
+          "name": "kill",
+          "line": 184250
+        }
+      },
+      "tail": [
+        "pid=78792 NOAH033Y_RETURN nr=13 ret=0",
+        "pid=78792 NOAH033Y_TRAP nr=13",
+        "pid=78792 NOAH033Y_RETURN nr=13 ret=0",
+        "pid=78792 NOAH033Y_TRAP nr=13",
+        "pid=78792 NOAH033Y_RETURN nr=13 ret=0",
+        "pid=78792 NOAH033Y_TRAP nr=13",
+        "pid=78792 NOAH033Y_RETURN nr=13 ret=0",
+        "pid=78792 NOAH033Y_TRAP nr=4",
+        "pid=78792 NOAH033Y_RETURN nr=4 ret=0",
+        "pid=78792 NOAH033Y_TRAP nr=2",
+        "pid=78792 NOAH033Y_RETURN nr=2 ret=3",
+        "pid=78792 NOAH033Y_TRAP nr=1",
+        "pid=78792 NOAH033Y_RETURN nr=1 ret=254",
+        "pid=78792 NOAH033Y_TRAP nr=3",
+        "pid=78792 NOAH033Y_RETURN nr=3 ret=0",
+        "pid=78792 NOAH033Y_TRAP nr=2",
+        "pid=78792 NOAH033Y_RETURN nr=2 ret=3",
+        "pid=78792 NOAH033Y_TRAP nr=5",
+        "pid=78792 NOAH033Y_RETURN nr=5 ret=0",
+        "pid=78792 NOAH033Y_TRAP nr=3",
+        "pid=78792 NOAH033Y_RETURN nr=3 ret=0",
+        "pid=78792 NOAH033Y_TRAP nr=14",
+        "pid=78792 NOAH033Y_RETURN nr=14 ret=0",
+        "pid=78792 NOAH033Y_TRAP nr=16",
+        "pid=78792 NOAH033Y_RETURN nr=16 ret=0",
+        "pid=78792 NOAH033Y_TRAP nr=14",
+        "pid=78792 NOAH033Y_RETURN nr=14 ret=0",
+        "pid=78792 NOAH033Y_TRAP nr=109",
+        "pid=78792 NOAH033Y_RETURN nr=109 ret=-1",
+        "pid=78792 NOAH033Y_TRAP nr=13",
+        "pid=78792 NOAH033Y_RETURN nr=13 ret=0",
+        "pid=78792 NOAH033Y_TRAP nr=62"
+      ]
+    }
+  },
+  "index": {
+    "signature_exit": 0,
+    "hash_matches": true,
+    "files": {
+      "archive.ubuntu.com_ubuntu_dists_xenial_InRelease": {
+        "bytes": 246846,
+        "sha256": "30e9ff343d9ec0b64d28d27010bf472090bb3399b4b6bc5aee077085e920e89b"
+      },
+      "archive.ubuntu.com_ubuntu_dists_xenial_main_binary-amd64_Packages": {
+        "bytes": 7228243,
+        "sha256": "f6bd998e33ce5cc6fa43df47f191a78587e658b1b7fd29c7d065742acd4e5dd9"
+      }
+    }
+  },
+  "package": {
+    "name": "sudo",
+    "version": "1.8.16-0ubuntu1",
+    "architecture": "amd64",
+    "sha256": "3ab1914da3836c2d0a03a1a17b7d036d69c01fa814d076fef345bc6f7432c418",
+    "bytes": 389122,
+    "filename": "pool/main/s/sudo/sudo_1.8.16-0ubuntu1_amd64.deb"
+  },
+  "plan_ok": true,
+  "verified_archive": "3ab1914da3836c2d0a03a1a17b7d036d69c01fa814d076fef345bc6f7432c418",
+  "production_unchanged": true,
+  "prior_image_unchanged": true,
+  "engine_unchanged": true,
+  "volume_detached": true
+}

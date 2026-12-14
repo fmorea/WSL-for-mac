@@ -1,0 +1,58 @@
+In file included from /Users/fernando/.noah/releases/0.24.nApHQHxO/abi-029f63.portable032e.dmnojyqx/abi-033m1-xenial-backing.3w_3derj/source/src/main.c:113:
+In file included from /Users/fernando/.noah/releases/0.24.nApHQHxO/abi-029f63.portable032e.dmnojyqx/abi-033m1-xenial-backing.3w_3derj/source/include/main-intel-033e.inc:10:
+/Users/fernando/.noah/releases/0.24.nApHQHxO/abi-029f63.portable032e.dmnojyqx/abi-033m1-xenial-backing.3w_3derj/source/include/x86/vm.h:21:9: warning: 'PAGE_SHIFT' macro redefined [-Wmacro-redefined]
+   21 | #define PAGE_SHIFT(page_type)            (12 + (page_type) * 9)
+      |         ^
+/Library/Developer/CommandLineTools/SDKs/MacOSX15.5.sdk/usr/include/mach/i386/vm_param.h:111:9: note: previous definition is here
+  111 | #define PAGE_SHIFT              vm_page_shift
+      |         ^
+In file included from /Users/fernando/.noah/releases/0.24.nApHQHxO/abi-029f63.portable032e.dmnojyqx/abi-033m1-xenial-backing.3w_3derj/source/src/main.c:113:
+In file included from /Users/fernando/.noah/releases/0.24.nApHQHxO/abi-029f63.portable032e.dmnojyqx/abi-033m1-xenial-backing.3w_3derj/source/include/main-intel-033e.inc:10:
+/Users/fernando/.noah/releases/0.24.nApHQHxO/abi-029f63.portable032e.dmnojyqx/abi-033m1-xenial-backing.3w_3derj/source/include/x86/vm.h:22:9: warning: 'PAGE_SIZE' macro redefined [-Wmacro-redefined]
+   22 | #define PAGE_SIZE(page_type)             (1ULL << PAGE_SHIFT(page_type))
+      |         ^
+/Library/Developer/CommandLineTools/SDKs/MacOSX15.5.sdk/usr/include/mach/i386/vm_param.h:112:9: note: previous definition is here
+  112 | #define PAGE_SIZE               vm_page_size
+      |         ^
+In file included from /Users/fernando/.noah/releases/0.24.nApHQHxO/abi-029f63.portable032e.dmnojyqx/abi-033m1-xenial-backing.3w_3derj/source/src/main.c:113:
+In file included from /Users/fernando/.noah/releases/0.24.nApHQHxO/abi-029f63.portable032e.dmnojyqx/abi-033m1-xenial-backing.3w_3derj/source/include/main-intel-033e.inc:10:
+/Users/fernando/.noah/releases/0.24.nApHQHxO/abi-029f63.portable032e.dmnojyqx/abi-033m1-xenial-backing.3w_3derj/source/include/x86/vm.h:57:9: warning: 'SEG_DATA' macro redefined [-Wmacro-redefined]
+   57 | #define SEG_DATA        0x2
+      |         ^
+/Library/Developer/CommandLineTools/SDKs/MacOSX15.5.sdk/usr/include/mach-o/loader.h:627:9: note: previous definition is here
+  627 | #define SEG_DATA        "__DATA"        /* the tradition UNIX data segment */
+      |         ^
+/Users/fernando/.noah/releases/0.24.nApHQHxO/abi-029f63.portable032e.dmnojyqx/abi-033m1-xenial-backing.3w_3derj/source/src/main.c:204:1: warning: function declared 'noreturn' should not return [-Winvalid-noreturn]
+  204 | }
+      | ^
+In file included from /Users/fernando/.noah/releases/0.24.nApHQHxO/abi-029f63.portable032e.dmnojyqx/abi-033m1-xenial-backing.3w_3derj/source/src/main.c:331:
+In file included from /Users/fernando/.noah/releases/0.24.nApHQHxO/abi-029f63.portable032e.dmnojyqx/abi-033m1-xenial-backing.3w_3derj/source/include/cpu-bridge-033f.inc:6:
+/Users/fernando/.noah/releases/0.24.nApHQHxO/abi-029f63.portable032e.dmnojyqx/abi-033m1-xenial-backing.3w_3derj/source/include/linux/fs.h:183:21: error: field has incomplete type 'struct l_timespec'
+  183 |   struct l_timespec     st_atim;
+      |                         ^
+/Users/fernando/.noah/releases/0.24.nApHQHxO/abi-029f63.portable032e.dmnojyqx/abi-033m1-xenial-backing.3w_3derj/source/include/linux/fs.h:183:10: note: forward declaration of 'struct l_timespec'
+  183 |   struct l_timespec     st_atim;
+      |          ^
+/Users/fernando/.noah/releases/0.24.nApHQHxO/abi-029f63.portable032e.dmnojyqx/abi-033m1-xenial-backing.3w_3derj/source/include/linux/fs.h:184:21: error: field has incomplete type 'struct l_timespec'
+  184 |   struct l_timespec     st_mtim;
+      |                         ^
+/Users/fernando/.noah/releases/0.24.nApHQHxO/abi-029f63.portable032e.dmnojyqx/abi-033m1-xenial-backing.3w_3derj/source/include/linux/fs.h:183:10: note: forward declaration of 'struct l_timespec'
+  183 |   struct l_timespec     st_atim;
+      |          ^
+/Users/fernando/.noah/releases/0.24.nApHQHxO/abi-029f63.portable032e.dmnojyqx/abi-033m1-xenial-backing.3w_3derj/source/include/linux/fs.h:185:21: error: field has incomplete type 'struct l_timespec'
+  185 |   struct l_timespec     st_ctim;
+      |                         ^
+/Users/fernando/.noah/releases/0.24.nApHQHxO/abi-029f63.portable032e.dmnojyqx/abi-033m1-xenial-backing.3w_3derj/source/include/linux/fs.h:183:10: note: forward declaration of 'struct l_timespec'
+  183 |   struct l_timespec     st_atim;
+      |          ^
+In file included from /Users/fernando/.noah/releases/0.24.nApHQHxO/abi-029f63.portable032e.dmnojyqx/abi-033m1-xenial-backing.3w_3derj/source/src/main.c:331:
+/Users/fernando/.noah/releases/0.24.nApHQHxO/abi-029f63.portable032e.dmnojyqx/abi-033m1-xenial-backing.3w_3derj/source/include/cpu-bridge-033f.inc:424:1: warning: duplicate 'static' declaration specifier [-Wduplicate-decl-specifier]
+  424 | static int dw033k1_record(int dbfd,const struct stat *st,uint32_t mode,bool create){
+      | ^~~~~~
+/Users/fernando/.noah/releases/0.24.nApHQHxO/abi-029f63.portable032e.dmnojyqx/abi-033m1-xenial-backing.3w_3derj/source/src/main.c:525:16: warning: unknown attribute '_Noreturn' ignored [-Wunknown-attributes]
+  525 | __attribute__((noreturn))
+      |                ^~~~~~~~
+/Library/Developer/CommandLineTools/usr/lib/clang/17/include/stdnoreturn.h:17:18: note: expanded from macro 'noreturn'
+   17 | #define noreturn _Noreturn
+      |                  ^~~~~~~~~
+6 warnings and 3 errors generated.

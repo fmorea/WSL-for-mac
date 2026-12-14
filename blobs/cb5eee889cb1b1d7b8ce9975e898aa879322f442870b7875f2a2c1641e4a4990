@@ -1,0 +1,57 @@
+#include "guest-cpu-032.h"
+static uint64_t bank[64];
+static unsigned bad, reads, writes;
+#ifdef DW_TEST_INTEL
+/* Deliberately use non-contiguous values, not the public guest enum. */
+typedef enum {
+    HV_X86_RAX=3,
+    HV_X86_RBX=10,
+    HV_X86_RCX=17,
+    HV_X86_RDX=24,
+    HV_X86_RSI=31,
+    HV_X86_RDI=38,
+    HV_X86_RBP=45,
+    HV_X86_RSP=52,
+    HV_X86_R8=0,
+    HV_X86_R9=7,
+    HV_X86_R10=14,
+    HV_X86_R11=21,
+    HV_X86_R12=28,
+    HV_X86_R13=35,
+    HV_X86_R14=42,
+    HV_X86_R15=49,
+    HV_X86_RIP=56,
+    HV_X86_RFLAGS=4
+} hv_x86_reg_t;
+static void vmm_read_register(hv_x86_reg_t r,uint64_t *v){*v=bank[r];reads++;}
+static void vmm_write_register(hv_x86_reg_t r,uint64_t v){bank[r]=v;writes++;}
+#include "cpu-intel-032.inc"
+static const unsigned index_map[]={
+HV_X86_RAX,HV_X86_RBX,HV_X86_RCX,HV_X86_RDX,HV_X86_RSI,HV_X86_RDI,HV_X86_RBP,HV_X86_RSP,HV_X86_R8,HV_X86_R9,HV_X86_R10,HV_X86_R11,HV_X86_R12,HV_X86_R13,HV_X86_R14,HV_X86_R15,HV_X86_RIP,HV_X86_RFLAGS};
+#else
+void dw_cpu_read_reg(enum dw_guest_reg r,uint64_t *v){if((unsigned)r>=DW_REG_COUNT){bad=1;return;}*v=bank[r];reads++;}
+void dw_cpu_write_reg(enum dw_guest_reg r,uint64_t v){if((unsigned)r>=DW_REG_COUNT){bad=1;return;}bank[r]=v;writes++;}
+static const unsigned index_map[]={
+DW_REG_RAX,DW_REG_RBX,DW_REG_RCX,DW_REG_RDX,DW_REG_RSI,DW_REG_RDI,DW_REG_RBP,DW_REG_RSP,DW_REG_R8,DW_REG_R9,DW_REG_R10,DW_REG_R11,DW_REG_R12,DW_REG_R13,DW_REG_R14,DW_REG_R15,DW_REG_RIP,DW_REG_RFLAGS};
+#endif
+static uint64_t value(unsigned i){return UINT64_C(0xfedcba9876543210) ^ ((uint64_t)i<<40) ^ i;}
+int dw_register_test(void){
+    struct dw_abi_frame f;
+    if(DW_REG_COUNT!=18)return 1;
+    for(unsigned i=0;i<DW_REG_COUNT;i++)dw_cpu_write_reg((enum dw_guest_reg)i,value(i));
+    if(writes!=18||bad)return 2;
+    for(unsigned i=0;i<DW_REG_COUNT;i++)if(bank[index_map[i]]!=value(i))return 3;
+    for(unsigned i=0;i<DW_REG_COUNT;i++){uint64_t v=0;dw_cpu_read_reg((enum dw_guest_reg)i,&v);if(v!=value(i))return 4;}
+    if(reads!=18||bad)return 5;
+    dw_cpu_capture_syscall(&f);
+    if(f.number!=value(DW_REG_RAX)||reads!=25)return 6;
+    const enum dw_guest_reg args[]={DW_REG_RDI,DW_REG_RSI,DW_REG_RDX,DW_REG_R10,DW_REG_R8,DW_REG_R9};
+    for(unsigned i=0;i<6;i++)if(f.arg[i]!=value(args[i]))return 7;
+    dw_cpu_write_reg(DW_REG_RAX,UINT64_MAX);
+    if(bank[index_map[DW_REG_RAX]]!=UINT64_MAX)return 8;
+    for(unsigned i=1;i<DW_REG_COUNT;i++)if(bank[index_map[i]]!=value(i))return 9;
+    return bad?10:0;
+}
+#ifndef DW_FREESTANDING
+int main(void){return dw_register_test();}
+#endif

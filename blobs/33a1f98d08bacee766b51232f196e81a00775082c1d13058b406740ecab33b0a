@@ -1,0 +1,17 @@
+NOAH033M1_OWNER_MODE_OK . host=0700 guest=0700
+NOAH033M1_OWNER_MODE_OK bin host=0700 guest=0700
+NOAH033M1_OWNER_MODE_OK lib host=0700 guest=0700
+NOAH033M1_OWNER_MODE_OK lib64 host=0700 guest=0700
+NOAH033M1_OWNER_MODE_OK lib/x86_64-linux-gnu host=0700 guest=0700
+NOAH033M1_OWNER_MODE_OK etc host=0700 guest=0700
+NOAH033M1_OWNER_MODE_OK bin/true host=0700 guest=0500
+NOAH033M1_OWNER_MODE_OK lib64/ld-linux-x86-64.so.2 host=0700 guest=0500
+NOAH033M1_OWNER_MODE_OK lib/x86_64-linux-gnu/libc.so.6 host=0700 guest=0500
+NOAH033M1_OWNER_MODE_OK bin/false host=0700 guest=0500
+NOAH033M1_OWNER_MODE_OK bin/echo host=0700 guest=0500
+NOAH033M1_OWNER_MODE_OK bin/uname host=0700 guest=0500
+NOAH033M1_OWNER_MODE_OK bin/bash host=0700 guest=0500
+NOAH033M1_OWNER_MODE_OK lib/x86_64-linux-gnu/libdl.so.2 host=0700 guest=0500
+NOAH033M1_OWNER_MODE_OK lib/x86_64-linux-gnu/libtinfo.so.5 host=0700 guest=0500
+NOAH033M1_OWNER_MODE_OK lib/x86_64-linux-gnu/libpthread.so.0 host=0700 guest=0500
+NOAH033S_CPU_RESET pid=74467 vkern_maps=0

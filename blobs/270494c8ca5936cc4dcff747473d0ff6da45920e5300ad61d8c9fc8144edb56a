@@ -1,0 +1,62 @@
+#include <stdint.h>
+#include <stdbool.h>
+#include <assert.h>
+#include <signal.h>
+#include <pthread.h>
+#include <errno.h>
+#include <stdio.h>
+#include <unistd.h>
+#define LINUX_NSIG 64
+#define LINUX_SIGRTMIN 32
+#define LINUX_SIGSTKFLT 16
+#define LINUX_SIGPWR 30
+#define LINUX_EINVAL 22
+#define LINUX_EOPNOTSUPP 95
+#define LINUX_ESRCH 3
+#define DEFINE_SYSCALL(n,t,a,u,b,v,c) int64_t sys_##n(t a,u b,v c)
+typedef int32_t l_pid_t;
+static struct { pthread_rwlock_t lock; int nr_tasks; } proc={PTHREAD_RWLOCK_INITIALIZER,1};
+static uint64_t fake_tid=42;static int fake_pid=42,native_result=0,calls=0,native_sig=0,map_result=SIGUSR1;
+static uint64_t do_gettid(void){return fake_tid;}
+static int mock_getpid(void){return fake_pid;}
+static int linux_to_darwin_signal(int s){(void)s;return map_result;}
+static int mock_pthread_kill(pthread_t t,int s){assert(pthread_equal(t,pthread_self()));calls++;native_sig=s;return native_result;}
+static int darwin_to_linux_errno(int e){return e;}
+#define getpid mock_getpid
+#define pthread_kill mock_pthread_kill
+/* 032b: the current thread is an exact target, unlike a process-wide kill.
+ * Other thread groups and multi-task lookup require a guest task registry.
+ * Never send a host signal to an unverified external PID. */
+DEFINE_SYSCALL(tgkill, l_pid_t, tgid, l_pid_t, tid, int, sig)
+{
+  if (tgid <= 0 || tid <= 0 || sig < 0 || sig > LINUX_NSIG)
+    return -LINUX_EINVAL;
+  pthread_rwlock_rdlock(&proc.lock);
+  bool single = proc.nr_tasks == 1;
+  bool self = (uint64_t)tid == do_gettid();
+  pthread_rwlock_unlock(&proc.lock);
+  if (!single) return -LINUX_EOPNOTSUPP;
+  if (tgid != getpid()) return self ? -LINUX_ESRCH : -LINUX_EOPNOTSUPP;
+  if (!self) return -LINUX_ESRCH;
+  if (!sig) return 0;
+  if (sig >= LINUX_SIGRTMIN || sig == LINUX_SIGSTKFLT || sig == LINUX_SIGPWR)
+    return -LINUX_EOPNOTSUPP;
+  int native = linux_to_darwin_signal(sig);
+  if (native <= 0 || native >= NSIG) return -LINUX_EOPNOTSUPP;
+  int rc = pthread_kill(pthread_self(), native);
+  return rc ? -darwin_to_linux_errno(rc) : 0;
+}
+
+int main(void){
+ assert(sys_tgkill(42,42,0)==0&&calls==0);
+ assert(sys_tgkill(0,42,0)==-22);assert(sys_tgkill(42,0,0)==-22);
+ assert(sys_tgkill(42,42,-1)==-22);assert(sys_tgkill(42,42,65)==-22);
+ assert(sys_tgkill(42,43,0)==-3);assert(sys_tgkill(43,42,0)==-3);
+ assert(sys_tgkill(43,43,10)==-95);
+ assert(sys_tgkill(42,42,32)==-95);assert(sys_tgkill(42,42,16)==-95);assert(sys_tgkill(42,42,30)==-95);
+ proc.nr_tasks=2;assert(sys_tgkill(42,42,10)==-95&&calls==0);proc.nr_tasks=1;
+ map_result=-1;assert(sys_tgkill(42,42,10)==-95&&calls==0);map_result=SIGUSR1;
+ assert(sys_tgkill(42,42,10)==0&&calls==1&&native_sig==SIGUSR1);
+ native_result=ESRCH;assert(sys_tgkill(42,42,10)==-3&&calls==2);
+ puts("TGKILL_POLICY_OK 15/15");return 0;
+}

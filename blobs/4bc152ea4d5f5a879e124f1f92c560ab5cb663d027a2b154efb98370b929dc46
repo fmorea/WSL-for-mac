@@ -1,0 +1,97 @@
+NOAH033S_CPU_RESET pid=75859 vkern_maps=0
+fernando@wsl:~$ uname -a
+NOAH033R_NATIVE_REENTRY pid=75859 maps=75
+NOAH033R_NATIVE_REENTRY pid=75862 maps=75
+NOAH033S_CPU_RESET pid=75862 vkern_maps=0
+Linux unix 6.18.66 WSL for Mac 0.21h x86_64 x86_64 x86_64 GNU/Linux
+fernando@wsl:~$ whoami
+NOAH033R_NATIVE_REENTRY pid=75863 maps=75
+NOAH033R_NATIVE_REENTRY pid=75859 maps=75
+NOAH033S_CPU_RESET pid=75863 vkern_maps=0
+fernando
+fernando@wsl:~$ pwd
+/home/fernando
+fernando@wsl:~$ gcc --version
+NOAH033R_NATIVE_REENTRY pid=75864 maps=75
+NOAH033R_NATIVE_REENTRY pid=75859 maps=75
+NOAH033S_CPU_RESET pid=75864 vkern_maps=0
+gcc (Ubuntu 5.4.0-6ubuntu1~16.04.12) 5.4.0 20160609
+Copyright (C) 2015 Free Software Foundation, Inc.
+This is free software; see the source for copying conditions.  There is NO
+warranty; not even for MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.
+
+fernando@wsl:~$ apt --version
+NOAH033R_NATIVE_REENTRY pid=75859 maps=75
+NOAH033R_NATIVE_REENTRY pid=75865 maps=75
+NOAH033S_CPU_RESET pid=75865 vkern_maps=0
+apt 1.2.29 (amd64)
+fernando@wsl:~$ cat > hello.c <<'EOF'
+> #include <stdio.h>
+> #include <unistd.h>
+> 
+> int main(void) {
+>     printf("Hello from WSL for Mac!\n");
+>     printf("PID: %d\n", getpid());
+>     return 0;
+> }
+> EOF
+NOAH033R_NATIVE_REENTRY pid=75898 maps=75
+NOAH033R_NATIVE_REENTRY pid=75859 maps=75
+NOAH033S_CPU_RESET pid=75898 vkern_maps=0
+fernando@wsl:~$ 
+fernando@wsl:~$ gcc -Wall hello.c -o hello
+NOAH033R_NATIVE_REENTRY pid=75859 maps=75
+NOAH033R_NATIVE_REENTRY pid=75899 maps=75
+NOAH033S_CPU_RESET pid=75899 vkern_maps=0
+NOAH033R_NATIVE_REENTRY pid=75900 maps=15
+NOAH033R_NATIVE_REENTRY pid=75899 maps=15
+NOAH033S_CPU_RESET pid=75900 vkern_maps=0
+NOAH033R_NATIVE_REENTRY pid=75899 maps=15
+NOAH033R_NATIVE_REENTRY pid=75902 maps=15
+NOAH033S_CPU_RESET pid=75902 vkern_maps=0
+NOAH033R_NATIVE_REENTRY pid=75899 maps=15
+NOAH033R_NATIVE_REENTRY pid=75903 maps=15
+NOAH033S_CPU_RESET pid=75903 vkern_maps=0
+NOAH033R_NATIVE_REENTRY pid=75903 maps=15
+NOAH033R_NATIVE_REENTRY pid=75904 maps=15
+NOAH033S_CPU_RESET pid=75904 vkern_maps=0
+fernando@wsl:~$ ./hello
+NOAH033R_NATIVE_REENTRY pid=75859 maps=75
+NOAH033R_NATIVE_REENTRY pid=75906 maps=75
+NOAH033S_CPU_RESET pid=75906 vkern_maps=0
+Hello from WSL for Mac!
+PID: 75906
+fernando@wsl:~$ file hello
+NOAH033R_NATIVE_REENTRY pid=75859 maps=75
+NOAH033R_NATIVE_REENTRY pid=75907 maps=75
+NOAH033S_CPU_RESET pid=75907 vkern_maps=0
+hello: ELF 64-bit LSB executable, x86-64, version 1 (SYSV), dynamically linked, interpreter /lib64/ld-linux-x86-64.so.2, for GNU/Linux 2.6.32, BuildID[sha1]=ed30fc1a32e24fa4a69f39deefb303c814bba5fd, not stripped
+fernando@wsl:~$ sudo -n true
+NOAH033R_NATIVE_REENTRY pid=75910 maps=75
+NOAH033R_NATIVE_REENTRY pid=75859 maps=75
+bash: sudo: command not found
+fernando@wsl:~$ apt-cache policy bash
+NOAH033R_NATIVE_REENTRY pid=75911 maps=75
+NOAH033R_NATIVE_REENTRY pid=75859 maps=75
+NOAH033S_CPU_RESET pid=75911 vkern_maps=0
+NOAH033R_NATIVE_REENTRY pid=75912 maps=67
+NOAH033R_NATIVE_REENTRY pid=75911 maps=67
+NOAH033R_NATIVE_REENTRY pid=75914 maps=68
+NOAH033R_NATIVE_REENTRY pid=75911 maps=68
+bash:
+  Installed: 4.3-14ubuntu1.4
+  Candidate: 4.3-14ubuntu1.4
+  Version table:
+ *** 4.3-14ubuntu1.4 100
+        100 /var/lib/dpkg/status
+W: Unable to read /etc/apt/apt.conf.d/ - DirectoryExists (2: No such file or directory)
+W: Unable to read /etc/apt/sources.list.d/ - DirectoryExists (2: No such file or directory)
+W: Unable to read /etc/apt/sources.list - RealFileExists (2: No such file or directory)
+W: Unable to read /etc/apt/preferences.d/ - DirectoryExists (2: No such file or directory)
+fernando@wsl:~$ df -h
+NOAH033R_NATIVE_REENTRY pid=75916 maps=75
+NOAH033R_NATIVE_REENTRY pid=75859 maps=75
+NOAH033S_CPU_RESET pid=75916 vkern_maps=0
+df: cannot read table of mounted file systems: No such file or directory
+fernando@wsl:~$ exit
+exit

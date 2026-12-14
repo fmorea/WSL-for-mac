@@ -1,0 +1,16 @@
+ABI_CASE ["tgkill.self",234,0]
+ABI_CASE ["tgkill.bad.tgid",234,-22]
+ABI_CASE ["tgkill.bad.tid",234,-22]
+ABI_CASE ["tgkill.bad.signal.negative",234,-22]
+ABI_CASE ["tgkill.bad.signal.high",234,-22]
+ABI_CASE ["tgkill.missing.tid",234,-3]
+ABI_CASE ["tgkill.wrong.group",234,-3]
+ABI_CASE ["tgkill.blocked.self",234,[0,[0,0,0,true]]]
+ABI_CASE ["altstack.exec.initial",131,[0,[true,2,true]]]
+ABI_DIAGNOSTIC {"flags": 0, "python": "3.5.2", "case": "python.altstack.initial", "pointer_nonzero": true, "return": 0, "size": 8192}
+ABI_CASE ["altstack.install.query",131,[0,0,true,0,true]]
+ABI_CASE ["altstack.disable.query",131,[0,0,true,2,true]]
+ABI_CASE ["altstack.restore",131,[0,0,true,true,true]]
+ABI_CASE ["altstack.invalid.flags",131,-22]
+ABI_CASE ["altstack.bad.output",131,-14]
+ABI_PROBE_COMPLETE

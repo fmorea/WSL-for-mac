@@ -1,0 +1,36 @@
+#include "abi-cycle-032.h"
+#ifndef DW_NO_BROKER_WIRE
+#include "seqbroker.h"
+_Static_assert(sizeof(struct dw_broker_request)==96,"request layout");
+_Static_assert(offsetof(struct dw_broker_request,rights)==32,"request rights");
+_Static_assert(sizeof(struct dw_broker_reply)==112,"reply layout");
+_Static_assert(offsetof(struct dw_broker_reply,rights)==48,"reply rights");
+_Static_assert(sizeof(struct dw_broker_event)==12,"event layout");
+#endif
+static unsigned step,called,mode,err;
+static uint64_t expected,output;
+static const struct dw_abi_frame *frame;
+static void advance(unsigned n){if(step!=n)err=1;step++;}
+static void before(void *c,const struct dw_abi_frame *f){if(c!=&mode||f!=frame)err=1;advance(0);}
+static void tick(void *c){if(c!=&mode)err=1;advance(1);}
+static bool intercept(void *c,const struct dw_abi_frame *f,uint64_t *r){if(c!=&mode||f!=frame)err=1;advance(2);if(mode==1){*r=expected;return true;}return false;}
+static uint64_t handler(uint64_t a,uint64_t b,uint64_t c,uint64_t d,uint64_t e,uint64_t f){uint64_t v[]={a,b,c,d,e,f};for(unsigned i=0;i<6;i++)if(v[i]!=frame->arg[i])err=1;if(step!=3)err=1;called++;return expected;}
+static void after(void *c,const struct dw_abi_frame *f,uint64_t r){if(c!=&mode||f!=frame||r!=expected)err=1;advance(3);}
+static void publish(void *c,uint64_t r){if(c!=&mode)err=1;advance(4);output=r;}
+int dw_cycle_test(void){
+ const dw_abi_handler tab[16]={[0]=handler,[15]=handler};
+ const struct dw_abi_cycle_ops ops={before,tick,intercept,after,publish};
+ struct dw_abi_frame f={0,{1,2,UINT64_MAX,0x8000000000000000ULL,5,6}};
+ const uint64_t no=(uint64_t)(int64_t)-38;
+ const uint64_t numbers[]={0,0,1,16,UINT64_MAX,15,15,0x100000000ULL};
+ for(unsigned i=0;i<8;i++){
+   step=called=err=0;mode=(i==1||i==6);frame=&f;f.number=numbers[i];
+   unsigned dispatch=(i==0||i==5);expected=(dispatch||mode)?(uint64_t)(int64_t)-13:no;output=0;
+   int r=dw_abi_cycle(&f,tab,16,no,15,&ops,&mode);
+   if(err||step!=5||called!=dispatch||output!=expected||r!=(f.number==15?-1:0))return (int)i+1;
+ }
+ return 0;
+}
+#ifndef DW_FREESTANDING
+int main(void){return dw_cycle_test();}
+#endif

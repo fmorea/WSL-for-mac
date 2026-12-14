@@ -1,0 +1,1330 @@
+"""WSL for Mac 0.33a: portable scheduler/process batch, dual-arch build and replay."""
+import hashlib
+import json
+import tarfile
+import os
+from pathlib import Path
+import platform
+import shutil
+import struct
+import subprocess
+import sys
+import tempfile
+import time
+
+BASE = Path.home() / '.noah/releases/0.24.nApHQHxO/abi-029f63.portable032e.dmnojyqx/abi-032k-soft-runner.scg6pdlt'
+SEEK = r'''
+#include <time.h>
+
+/* Linux x86-64 timespec uses two signed 64-bit little-endian fields. */
+static int64_t guest_clock(struct dw_x86 *cpu)
+{
+    clockid_t clock;
+    switch ((int32_t)cpu->frame.arg[0]) {
+    case 0: clock = CLOCK_REALTIME; break;
+    case 1: clock = CLOCK_MONOTONIC; break;
+    default: return -22;
+    }
+    bool resolution = cpu->frame.number == 229;
+    uint64_t address = cpu->frame.arg[1];
+    if (resolution && !address) return 0;
+    int64_t fields[2];
+    if (dw_mmu_check(cpu->mmu, address, sizeof fields, DW_MMU_W, 0)) return -14;
+    struct timespec value;
+    int rc = resolution ? clock_getres(clock, &value) : clock_gettime(clock, &value);
+    if (rc < 0) return dw_io_errno(errno);
+    fields[0] = (int64_t)value.tv_sec;
+    fields[1] = (int64_t)value.tv_nsec;
+    return dw_mmu_write(cpu->mmu, address, fields, sizeof fields, 0) ? -14 : 0;
+}
+/* Legacy Linux amd64 wall-clock syscalls.  Guest layouts are not Darwin's. */
+static int64_t guest_legacy_time(struct dw_x86 *cpu)
+{
+    const uint64_t address = cpu->frame.arg[0];
+    const uint64_t tz_address = cpu->frame.arg[1];
+    if (cpu->frame.number == 201) {
+        struct timespec value;
+        if (clock_gettime(CLOCK_REALTIME, &value) < 0) return dw_io_errno(errno);
+        int64_t seconds = (int64_t)value.tv_sec;
+        if (address && dw_mmu_write(cpu->mmu, address, &seconds, sizeof seconds, 0))
+            return -14;
+        return seconds;
+    }
+    /* Linux gettimeofday permits either pointer to be NULL.  Copy tv first. */
+    if (address) {
+        struct timespec value;
+        if (clock_gettime(CLOCK_REALTIME, &value) < 0) return dw_io_errno(errno);
+        int64_t fields[2] = {(int64_t)value.tv_sec, (int64_t)value.tv_nsec / 1000};
+        if (dw_mmu_write(cpu->mmu, address, fields, sizeof fields, 0)) return -14;
+    }
+    if (tz_address) {
+        /* Deliberate virtual UTC policy: do not inherit Darwin's obsolete timezone. */
+        const int32_t zone[2] = {0, 0};
+        if (dw_mmu_write(cpu->mmu, tz_address, zone, sizeof zone, 0)) return -14;
+    }
+    return 0;
+}
+
+/* Linux amd64 sleep ABI: guest pointers and guest clock IDs never reach libc. */
+static int64_t guest_sleep(struct dw_x86 *cpu)
+{
+    const uint64_t *a = cpu->frame.arg;
+    bool legacy = cpu->frame.number == 35;
+    bool absolute = !legacy && ((uint32_t)a[1] & 1u);
+    clockid_t clock = CLOCK_MONOTONIC;
+    if (!legacy) {
+        switch ((int32_t)a[0]) {
+        case 0: clock = CLOCK_REALTIME; break;
+        case 1: clock = CLOCK_MONOTONIC; break;
+        case 3: case 4: case 5: case 6: return -95;
+        default: return -22; /* Other Linux clock domains not implemented here. */
+        }
+    }
+    uint64_t req = a[legacy ? 0 : 2], rem = a[legacy ? 1 : 3];
+    int64_t value[2];
+    if (dw_mmu_read(cpu->mmu, req, value, sizeof value, 0)) return -14;
+    if (value[0] < 0 || value[1] < 0 || value[1] >= 1000000000) return -22;
+    struct timespec delay = {(time_t)value[0], (long)value[1]}, remaining;
+    _Static_assert(sizeof(time_t) == sizeof(int64_t), "64-bit time_t required");
+    if (!absolute) {
+        if (nanosleep(&delay, &remaining) == 0) return 0;
+        int e = errno;
+        if (e == EINTR && rem) {
+            int64_t fields[2] = {(int64_t)remaining.tv_sec, (int64_t)remaining.tv_nsec};
+            if (dw_mmu_write(cpu->mmu, rem, fields, sizeof fields, 0)) return -14;
+        }
+        return dw_io_errno(e);
+    }
+    /* Re-evaluate the selected clock; bound each wait so realtime changes
+       cannot leave a long obsolete relative wait running on Darwin. */
+    for (;;) {
+        struct timespec now;
+        if (clock_gettime(clock, &now) < 0) return dw_io_errno(errno);
+        if (delay.tv_sec < now.tv_sec ||
+            (delay.tv_sec == now.tv_sec && delay.tv_nsec <= now.tv_nsec)) return 0;
+        struct timespec slice = {0, 100000000};
+        if (delay.tv_sec == now.tv_sec) {
+            long delta = delay.tv_nsec - now.tv_nsec;
+            if (delta < slice.tv_nsec) slice.tv_nsec = delta;
+        } else if (now.tv_sec < INT64_MAX && delay.tv_sec == now.tv_sec + 1) {
+            long delta = 1000000000L - now.tv_nsec + delay.tv_nsec;
+            if (delta < slice.tv_nsec) slice.tv_nsec = delta;
+        }
+        if (nanosleep(&slice, NULL) < 0) return dw_io_errno(errno);
+    }
+}
+
+
+/* Linux getrandom: use the host CSPRNG, never expose host addresses. */
+static int64_t guest_random(struct dw_x86 *cpu)
+{
+    const uint64_t address = cpu->frame.arg[0];
+    const uint64_t length = cpu->frame.arg[1];
+    const uint32_t flags = (uint32_t)cpu->frame.arg[2];
+    if ((flags & ~7u) || ((flags & 2u) && (flags & 4u))) return -22;
+    /* Host entropy is initialized. All accepted flag combinations use the
+       same strong source; no separate blocking random pool is emulated. */
+    uint64_t done = 0;
+    const uint64_t limit = length > UINT64_C(0x7ffff000) ? UINT64_C(0x7ffff000) : length;
+    unsigned char bytes[256];
+    while (done < limit) {
+        if (address > UINT64_MAX - done) return done ? (int64_t)done : -14;
+        uint64_t at = address + done;
+        size_t n = sizeof bytes;
+        size_t page_left = 4096u - (size_t)(at & 4095u);
+        if (n > page_left) n = page_left;
+        if (limit - done < n) n = (size_t)(limit - done);
+        if (dw_mmu_check(cpu->mmu, at, n, DW_MMU_W, 0))
+            return done ? (int64_t)done : -14;
+        if (getentropy(bytes, n) != 0) {
+            int e = errno;
+            return done ? (int64_t)done : (e == EIO ? -5 : dw_io_errno(e));
+        }
+        if (dw_mmu_write(cpu->mmu, at, bytes, n, 0))
+            return done ? (int64_t)done : -14;
+        done += n;
+    }
+    return (int64_t)done;
+}
+
+/* Linux new_utsname: six fixed 65-byte strings, independent of host ABI.
+   This is a virtual identity, not a claim that a Linux kernel is present. */
+static int64_t guest_uname(struct dw_x86 *cpu)
+{
+    static const char identity[6][65] = {
+        "Linux", "wsl", "0.32.0-wsl-for-mac",
+        "#1 WSL for Mac software runner", "x86_64", "(none)"
+    };
+    _Static_assert(sizeof identity == 390, "Linux new_utsname layout");
+    const unsigned char *src = (const unsigned char *)identity;
+    uint64_t address = cpu->frame.arg[0];
+    size_t done = 0;
+    while (done < sizeof identity) {
+        if (address > UINT64_MAX - done) return -14;
+        uint64_t at = address + done;
+        size_t n = 4096u - (size_t)(at & 4095u);
+        if (n > sizeof identity - done) n = sizeof identity - done;
+        if (dw_mmu_write(cpu->mmu, at, src + done, n, 0)) return -14;
+        done += n;
+    }
+    return 0;
+}
+
+
+/* One standalone guest process, one thread; no host IDs or privilege changes.
+   Share the credential constants with the ELF auxiliary vector. */
+#define DW_GUEST_UID 1000u
+#define DW_GUEST_GID 1000u
+#define DW_GUEST_PID 1u
+static int64_t guest_process_identity(struct dw_x86 *cpu)
+{
+    switch (cpu->frame.number) {
+    case 39: case 186: return DW_GUEST_PID;
+    case 110: return 0; /* no guest parent in this standalone runner */
+    case 102: case 107: return DW_GUEST_UID;
+    case 104: case 108: return DW_GUEST_GID;
+    case 118: case 120: {
+        uint32_t value = cpu->frame.number == 118 ? DW_GUEST_UID : DW_GUEST_GID;
+        /* Linux uid_t/gid_t are 32-bit; sequential stores preserve earlier
+           successful writes when a later argument faults. */
+        for (unsigned i = 0; i < 3; ++i) {
+            if (dw_mmu_write(cpu->mmu, cpu->frame.arg[i], &value, sizeof value, 0))
+                return -14;
+        }
+        return 0;
+    }
+    default: return -38;
+    }
+}
+
+
+/* Standalone single-process policy. Never query or mutate host credentials,
+ * scheduler, affinity or umask. Linux AMD64 layouts are explicit. */
+static uint32_t guest_mask = 022u;
+static int64_t guest_batch(struct dw_x86 *cpu)
+{
+    const uint64_t *a = cpu->frame.arg;
+    int32_t pid = (int32_t)a[0];
+    uint32_t zero = 0;
+    switch (cpu->frame.number) {
+    case 24: return 0; /* no other runnable guest thread */
+    case 95: { uint32_t old = guest_mask; guest_mask = (uint32_t)a[0] & 0777u; return old; }
+    case 111: return DW_GUEST_PID;
+    case 121: case 124: return pid == 0 || pid == (int32_t)DW_GUEST_PID ? (int64_t)DW_GUEST_PID : -3;
+    case 115: return pid < 0 ? -22 : 0; /* empty supplementary group list */
+    case 143: case 145: case 148: case 204:
+        if (pid < 0) return cpu->frame.number == 204 ? -3 : -22;
+        if (pid != 0 && pid != (int32_t)DW_GUEST_PID) return -3;
+        if (cpu->frame.number == 145) return 0; /* SCHED_OTHER */
+        if (cpu->frame.number == 143) {
+            if (!a[1]) return -22;
+            return dw_mmu_write(cpu->mmu, a[1], &zero, sizeof zero, 0) ? -14 : 0;
+        }
+        if (cpu->frame.number == 148) {
+            const int64_t interval[2] = {0, 0}; /* virtual policy: no RR quantum */
+            return dw_mmu_write(cpu->mmu, a[1], interval, sizeof interval, 0) ? -14 : 0;
+        }
+        if ((uint32_t)a[1] < 8 || ((uint32_t)a[1] & 7u)) return -22;
+        { const uint64_t mask = 1;
+          return dw_mmu_write(cpu->mmu, a[2], &mask, sizeof mask, 0) ? -14 : 8; }
+    case 146: case 147:
+        switch (pid) {
+        case 0: case 3: case 5: case 6: return 0;
+        case 1: case 2: return cpu->frame.number == 146 ? 99 : 1;
+        default: return -22;
+        }
+    case 309: /* optional cpu/node pointers; obsolete cache pointer ignored */
+        if (a[0] && dw_mmu_write(cpu->mmu, a[0], &zero, sizeof zero, 0)) return -14;
+        if (a[1] && dw_mmu_write(cpu->mmu, a[1], &zero, sizeof zero, 0)) return -14;
+        return 0;
+    default: return -38;
+    }
+}
+
+static int64_t sync_stream(const struct dw_io_posix *s, uint32_t guest_fd, bool data_only)
+{
+    int fd;
+    switch (guest_fd) {
+    case 0: fd = s->input; break;
+    case 1: fd = s->output; break;
+    case 2: fd = s->error; break;
+    default: return -9;
+    }
+    struct stat st;
+    if (fstat(fd, &st) < 0) return dw_io_errno(errno);
+    if (!S_ISREG(st.st_mode)) return -22;
+    int status;
+#ifdef __APPLE__
+    /* Use the full file sync for both Linux requests on Darwin. */
+    (void)data_only;
+    status = fsync(fd);
+#else
+    status = data_only ? fdatasync(fd) : fsync(fd);
+#endif
+    if (status == 0) return 0;
+    if (errno == EROFS) return -30;
+    if (errno == EDQUOT) return -122;
+    return dw_io_errno(errno);
+}
+/* A guest may resize regular files supplied through its output streams. */
+static int64_t resize_output(const struct dw_io_posix *streams, const uint64_t *args)
+{
+    int64_t length = (int64_t)args[1];
+    if (length < 0) return -22;
+    uint32_t guest_fd = (uint32_t)args[0];
+    int fd;
+    if (guest_fd == 1) fd = streams->output;
+    else if (guest_fd == 2) fd = streams->error;
+    else return -9;
+    struct stat st;
+    if (fstat(fd, &st) < 0) return dw_io_errno(errno);
+    if (!S_ISREG(st.st_mode)) return -22;
+    int flags = fcntl(fd, F_GETFL);
+    if (flags < 0) return dw_io_errno(errno);
+    if ((flags & O_ACCMODE) == O_RDONLY) return -22;
+    if (ftruncate(fd, (off_t)length) == 0) return 0;
+    switch (errno) {
+    case EACCES: return -13;
+    case EPERM: return -1;
+    case EROFS: return -30;
+    default: return dw_io_errno(errno);
+    }
+}
+/* Linux x86-64 lseek, restricted to the three streams borrowed by the runner. */
+static int64_t seek_stdio(const struct dw_io_posix *streams, const uint64_t *args)
+{
+    uint32_t fd = (uint32_t)args[0];
+    int host_fd;
+    switch (fd) {
+    case 0: host_fd = streams->input; break;
+    case 1: host_fd = streams->output; break;
+    case 2: host_fd = streams->error; break;
+    default: return -9;
+    }
+    int whence;
+    switch ((uint32_t)args[2]) {
+    case 0: whence = SEEK_SET; break;
+    case 1: whence = SEEK_CUR; break;
+    case 2: whence = SEEK_END; break;
+    default: return -22;
+    }
+    _Static_assert(sizeof(off_t) == sizeof(int64_t), "64-bit file offsets required");
+    off_t result = lseek(host_fd, (off_t)(int64_t)args[1], whence);
+    if (result != (off_t)-1) return (int64_t)result;
+    if (errno == ESPIPE) return -29;
+    if (errno == EOVERFLOW) return -75;
+    return dw_io_errno(errno);
+}
+'''
+POSITIONAL = r'''
+static int64_t positioned_transfer(int fd, bool reading, unsigned char *buffer,
+                                   size_t n, int64_t offset)
+{
+    ssize_t r = reading ? pread(fd, buffer, n, (off_t)offset)
+                        : pwrite(fd, buffer, n, (off_t)offset);
+    if (r < 0) {
+        if (errno == ESPIPE) return -29;
+        if (errno == EOVERFLOW) return -75;
+        return dw_io_errno(errno);
+    }
+    return r;
+}
+static int64_t positional_io(const struct dw_io_posix *streams, struct dw_x86 *cpu)
+{
+    const uint64_t *a = cpu->frame.arg;
+    bool reading = cpu->frame.number == 17;
+    uint32_t guest_fd = (uint32_t)a[0];
+    int64_t offset = (int64_t)a[3];
+    if (offset < 0) return -22;
+    int fd;
+    if (reading && guest_fd == 0) fd = streams->input;
+    else if (!reading && guest_fd == 1) fd = streams->output;
+    else if (!reading && guest_fd == 2) fd = streams->error;
+    else return -9;
+    unsigned char buffer[DW_IO_LIMIT];
+    size_t n = a[2] > sizeof buffer ? sizeof buffer : (size_t)a[2];
+    if (n && dw_mmu_check(cpu->mmu, a[1], n, reading ? DW_MMU_W : DW_MMU_R, 0))
+        return -14;
+    if (!reading && n && dw_mmu_read(cpu->mmu, a[1], buffer, n, 0))
+        return -14;
+    int64_t r = positioned_transfer(fd, reading, buffer, n, offset);
+    if (r < 0) return r;
+    if (reading && r && dw_mmu_write(cpu->mmu, a[1], buffer, (size_t)r, 0))
+        return -14;
+    return r;
+}
+'''
+VECTOR = r'''
+/* One host transfer per guest syscall, bounded by the existing I/O window. */
+static int64_t vector_io(struct dw_io *io, struct dw_x86 *cpu)
+{
+    const uint64_t *a = cpu->frame.arg;
+    bool positioned = cpu->frame.number == 295 || cpu->frame.number == 296;
+    bool reading = cpu->frame.number == 19 || cpu->frame.number == 295;
+    int64_t offset = (int64_t)a[3];
+    if (positioned && offset < 0) return -22;
+    uint32_t fd = (uint32_t)a[0], count = (uint32_t)a[2];
+    if (reading ? fd != 0 : (fd != 1 && fd != 2)) return -9;
+    if (count > 1024) return -22;
+    if (!count && !positioned) return 0;
+    struct guest_iov { uint64_t address, length; } vectors[1024];
+    _Static_assert(sizeof(struct guest_iov) == 16, "Linux amd64 iovec layout");
+    if (count && dw_mmu_read(cpu->mmu, a[1], vectors, count * sizeof(*vectors), 0)) return -14;
+    unsigned char buffer[DW_IO_LIMIT];
+    size_t total = 0;
+    for (uint32_t i = 0; i < count; ++i) {
+        uint64_t length = vectors[i].length, addr = vectors[i].address;
+        if (length > INT64_MAX) return -22;
+        size_t remaining = sizeof buffer - total;
+        size_t n = length > remaining ? remaining : (size_t)length;
+        vectors[i].length = n;
+        if (!n) continue;
+        int status = reading ? dw_mmu_check(cpu->mmu, addr, n, DW_MMU_W, 0)
+                             : dw_mmu_read(cpu->mmu, addr, buffer + total, n, 0);
+        if (status) return -14;
+        total += n;
+    }
+    int64_t received;
+    if (positioned) {
+        const struct dw_io_posix *streams = io->ctx;
+        int host_fd = reading ? streams->input : (fd == 1 ? streams->output : streams->error);
+        received = positioned_transfer(host_fd, reading, buffer, total, offset);
+        if (!reading) return received;
+    } else {
+        if (!total) return 0;
+        if (!reading) return io->write(io->ctx, fd, buffer, total);
+        received = io->read(io->ctx, buffer, total);
+    }
+    if (received <= 0) return received;
+    if ((uint64_t)received > total) return -5;
+    size_t copied = 0;
+    for (uint32_t i = 0; i < count && copied < (size_t)received; ++i) {
+        size_t n = vectors[i].length;
+        if (n > (size_t)received - copied) n = (size_t)received - copied;
+        if (n && dw_mmu_write(cpu->mmu, vectors[i].address, buffer + copied, n, 0)) return -14;
+        copied += n;
+    }
+    return received;
+}
+'''
+def digest(p):
+    return hashlib.sha256(p.read_bytes()).hexdigest()
+
+def once(text, anchor, replacement):
+    if text.count(anchor) != 1:
+        sys.exit('Unexpected 032k1 runner source near ' + anchor)
+    return text.replace(anchor, replacement)
+
+def candidate(source):
+    work = Path(tempfile.mkdtemp(prefix='abi-033a-universal-batch.', dir=source.parent))
+    pins = set((source / 'pins.sha256').read_text().splitlines())
+    inputs = ['abi-frame-032.h', 'guest-cpu-032.h', 'soft-mmu-032.h', 'soft-x86-032.h',
+              'soft-elf-032.h', 'soft-stack-032.h', 'soft-io-032.h', 'soft-io-posix-032.h',
+              'soft-runner.c', 'runner-test.py', 'io-fixture.elf', 'stack-fixture.elf', 'fixture.elf']
+    for name in inputs:
+        original = source / name
+        shutil.copyfile(original, work / name)
+        if not ({f'{digest(work/name)}  {original}', f'{digest(work/name)}  {name}'} & pins):
+            sys.exit('Checksum mismatch: ' + name)
+    src = work / 'soft-runner.c'
+    text = once(src.read_text(), 'int main(', SEEK + POSITIONAL + VECTOR + '\nint main(')
+    text = once(text, 'const struct dw_stack_identity id={1000,1000,1000,1000};',
+                'const struct dw_stack_identity id={DW_GUEST_UID,DW_GUEST_UID,DW_GUEST_GID,DW_GUEST_GID};')
+    anchor = 'r=dw_io_service(&io,&cpu);'
+    src.write_text(once(text, anchor, '''
+   switch (cpu.frame.number) {
+   case 24: case 95: case 111: case 115: case 121: case 124:
+   case 143: case 145: case 146: case 147: case 148: case 204: case 309:
+       if (!dw_x86_complete(&cpu, (uint64_t)guest_batch(&cpu))) {
+           error("batch completion failed"); goto done;
+       }
+       continue;
+   case 39: case 186: case 110: case 102: case 107: case 104: case 108:
+   case 118: case 120:
+       if (!dw_x86_complete(&cpu, (uint64_t)guest_process_identity(&cpu))) {
+           error("identity completion failed"); goto done;
+       }
+       continue;
+   default: break;
+   }
+   if (cpu.frame.number == 19 || cpu.frame.number == 20 ||
+       cpu.frame.number == 295 || cpu.frame.number == 296) {
+       int64_t result = vector_io(&io, &cpu);
+       if (!dw_x86_complete(&cpu, (uint64_t)result)) {
+           error("vector I/O completion failed"); goto done;
+       }
+       continue;
+   }
+   if (cpu.frame.number == 8 || cpu.frame.number == 17 || cpu.frame.number == 18 ||
+       cpu.frame.number == 74 || cpu.frame.number == 75 || cpu.frame.number == 77 ||
+       cpu.frame.number == 228 || cpu.frame.number == 229 ||
+       cpu.frame.number == 96 || cpu.frame.number == 201 ||
+       cpu.frame.number == 35 || cpu.frame.number == 230 || cpu.frame.number == 318 ||
+       cpu.frame.number == 63) {
+       int64_t result;
+       if (cpu.frame.number == 8) result = seek_stdio(&host, cpu.frame.arg);
+       else if (cpu.frame.number == 74 || cpu.frame.number == 75)
+           result = sync_stream(&host, (uint32_t)cpu.frame.arg[0], cpu.frame.number == 75);
+       else if (cpu.frame.number == 228 || cpu.frame.number == 229) result = guest_clock(&cpu);
+       else if (cpu.frame.number == 96 || cpu.frame.number == 201) result = guest_legacy_time(&cpu);
+       else if (cpu.frame.number == 35 || cpu.frame.number == 230) result = guest_sleep(&cpu);
+       else if (cpu.frame.number == 318) result = guest_random(&cpu);
+       else if (cpu.frame.number == 63) result = guest_uname(&cpu);
+       else if (cpu.frame.number == 77) result = resize_output(&host, cpu.frame.arg);
+       else result = positional_io(&host, &cpu);
+       if (!dw_x86_complete(&cpu, (uint64_t)result)) {
+           error("file I/O completion failed"); goto done;
+       }
+       continue;
+   }
+   ''' + anchor))
+    flags = ['-std=c11', '-O1', '-Wall', '-Wextra', '-Werror']
+    env = {k:v for k,v in os.environ.items() if not k.startswith(('DYLD_', 'PYTHON'))
+           and k not in ('SDKROOT','CPATH','C_INCLUDE_PATH','CFLAGS','LDFLAGS','LIBRARY_PATH','MACOSX_DEPLOYMENT_TARGET')}
+    def run(cmd):
+        subprocess.run(list(map(str,cmd)),check=True,timeout=120,env=env)
+    if sys.platform == 'darwin':
+        for arch in ('x86_64','arm64'):
+            exe = work/('soft-runner-'+arch)
+            run(['/usr/bin/clang','-arch',arch,*flags,src,'-o',exe])
+            run(['/usr/bin/lipo',exe,'-verify_arch',arch])
+            print('WSL033A_LINKED',arch,flush=True)
+        run(['/usr/bin/lipo','-create',work/'soft-runner-x86_64',work/'soft-runner-arm64','-output',work/'soft-runner'])
+        run(['/usr/bin/lipo',work/'soft-runner','-verify_arch','x86_64','arm64'])
+        run(['/usr/bin/codesign','--force','--sign','-',work/'soft-runner'])
+        run(['/usr/bin/codesign','--verify',work/'soft-runner'])
+        print('WSL033A_UNIVERSAL_LINKED',flush=True)
+    else:
+        run(['cc',*flags,src,'-o',work/'soft-runner'])
+    # Transfer the unmodified base and the builder, not host-specific paths.
+    portable = work/'portable-base'
+    portable.mkdir()
+    for name in inputs:
+        shutil.copyfile(source/name,portable/name)
+        if digest(portable/name) != digest(source/name):
+            sys.exit('Portable input checksum mismatch: '+name)
+    (portable/'pins.sha256').write_text(''.join(f'{digest(portable/n)}  {n}\n' for n in inputs))
+    shutil.copyfile(Path(__file__).resolve(),work/'build.py')
+    return work
+
+def cases(work, direct):
+    base = (work/'io-fixture.elf').read_bytes()
+    exe = work/'seek-probe.elf'
+    # fd, signed offset, Linux whence, initial position, expected return, pipe
+    vectors = [
+        (0, 3, 0, 0, 3, False), (1, 5, 0, 0, 5, False), (2, 7, 0, 0, 7, False),
+        (0, -2, 1, 5, 3, False), (0, -1, 2, 0, 15, False), (0, 0, 2, 0, 16, False),
+        (0, 0, 1, 9, 9, False), (0, -1, 0, 4, -22, False),
+        (0, 2**32+7, 0, 0, 2**32+7, False), (0, 1, 1, 2**32, 2**32+1, False),
+        (0, 0, 99, 4, -22, False), (65535, 0, 0, 4, -9, False),
+        (0, 0, 0, 0, -29, True), (1, 0, 1, 0, -29, True), (2, 0, 2, 0, -29, True)
+    ]
+    for fd, offset, whence, initial, expected, pipe in vectors:
+        # lseek(fd, offset, whence); exit((int)return_value)
+        code = (b'\xb8'+struct.pack('<I',8)+b'\xbf'+struct.pack('<I',fd)
+                +b'\x48\xbe'+struct.pack('<q',offset)+b'\xba'+struct.pack('<I',whence)
+                +bytes.fromhex('0f05 89c7 b83c000000 0f05'))
+        elf = bytearray(base)
+        elf[4096:4096+len(code)] = code
+        exe.write_bytes(elf)
+        exe.chmod(0o700)
+        with tempfile.TemporaryFile() as backing:
+            backing.write(b'.'*16)
+            backing.seek(initial)
+            streams = [subprocess.PIPE]*3
+            if not pipe:
+                streams[fd if fd in (0,1,2) else 0] = backing
+            cmd = [str(exe)] if direct else [str(work/'soft-runner'), '--', str(exe)]
+            r = subprocess.run(cmd, stdin=streams[0], stdout=streams[1], stderr=streams[2], timeout=10)
+            position = os.lseek(backing.fileno(), 0, os.SEEK_CUR)
+            if (r.returncode != expected % 256 or position != (initial if expected < 0 else expected)
+                    or r.stdout or r.stderr):
+                sys.exit(f'FAIL fd={fd} offset={offset} whence={whence} exit={r.returncode} '
+                         f'position={position} stdout={r.stdout!r} stderr={r.stderr!r}')
+    return len(vectors)
+
+def replay_io(work):
+    fixture = (work/"io-fixture.elf").read_bytes()
+    prefix = [str(work/"soft-runner"), "--"]
+    # The pinned ELF reads stdin once, writes the returned bytes, and exits 42.
+    # Vary the two instruction immediates for read length and destination fd.
+    data = bytes(range(256)) + b'\x00\xff'
+    count = 0
+    with tempfile.TemporaryDirectory(prefix='wsl032m-') as tmp:
+        guest = Path(tmp) / 'io.elf'
+        for fd in (1, 2):
+            for size in (0, 1, 5, 255, 258):
+                elf = bytearray(fixture)
+                struct.pack_into('<I', elf, 0x1015, size)
+                struct.pack_into('<I', elf, 0x1023, fd)
+                guest.write_bytes(elf)
+                guest.chmod(0o700)
+                for payload in (b'', data[:3], data):
+                    result = subprocess.run([*prefix, str(guest)], input=payload,
+                                            capture_output=True, timeout=10)
+                    output = payload[:size]
+                    expected = (42, output if fd == 1 else b'', output if fd == 2 else b'')
+                    if (result.returncode, result.stdout, result.stderr) != expected:
+                        sys.exit(f'FAIL fd={fd} read={size} input={len(payload)} '
+                                 f'exit={result.returncode} stdout={result.stdout!r} '
+                                 f'stderr={result.stderr!r}')
+                    count += 1
+    print(f'WSL033A_IO_REPLAY_OK {count}/30', flush=True)
+
+def positional_cases(work, direct):
+    base = (work/'io-fixture.elf').read_bytes()
+    exe = work/'positioned-io.elf'
+    header, buf = 0x400000, 0x402000
+    marker = b'\x7fELF'
+    # syscall, descriptor, offset, length, guest pointer, Linux result, pipe
+    vectors = [
+        (17,0,2,4,buf,4,False), (17,0,6,4,buf,2,False),
+        (17,0,8,4,buf,0,False), (17,0,0,0,buf,0,False),
+        (17,0,-1,4,buf,-22,False), (17,0,0,4,header,-14,False),
+        (17,0,2**32+3,4,buf,4,False), (17,0,0,4,buf,-29,True),
+        (17,77,0,4,buf,-9,False), (18,1,2,4,header,4,False),
+        (18,2,8,4,header,4,False), (18,2,3,0,header,0,False),
+        (18,1,-1,4,header,-22,False), (18,2,0,4,0,-14,False),
+        (18,1,2**32+3,4,header,4,False), (18,2,0,4,header,-29,True),
+        (18,77,0,4,header,-9,False)
+    ]
+    for nr, fd, offset, length, address, expected, pipe in vectors:
+        reading = nr == 17
+        code = (b'\xb8'+struct.pack('<I',nr)+b'\xbf'+struct.pack('<I',fd)
+                +b'\x48\xbe'+struct.pack('<Q',address)+b'\xba'+struct.pack('<I',length)
+                +b'\x49\xba'+struct.pack('<q',offset)+bytes.fromhex('0f05 89c3'))
+        if reading:
+            # Write all four destination bytes to expose EOF and short-copy behavior.
+            code += bytes.fromhex('b801000000 bf01000000 be00204000 ba04000000 0f05')
+        code += bytes.fromhex('89df b83c000000 0f05')
+        elf = bytearray(base[:4096]) + code
+        struct.pack_into('<QQ', elf, 64+56+32, len(code), len(code))
+        exe.write_bytes(elf)
+        exe.chmod(0o700)
+        with tempfile.TemporaryFile(buffering=0) as backing:
+            seed = b'abcdefgh'
+            backing.write(seed)
+            far = offset > 2**32
+            if far:
+                os.pwrite(backing.fileno(), b'WXYZ', offset)
+            backing.seek(5)
+            streams = [subprocess.PIPE]*3
+            if not pipe and fd in (0,1,2):
+                streams[fd] = backing
+            cmd = [str(exe)] if direct else [str(work/'soft-runner'), '--', str(exe)]
+            result = subprocess.run(cmd,stdin=streams[0],stdout=streams[1],stderr=streams[2],timeout=10)
+            count = max(0, expected)
+            observed_position = backing.tell()
+            wanted = bytearray(seed)
+            if not reading and count and not far:
+                wanted[offset:offset+count] = marker[:count]
+            payload = (b'WXYZ' if far else seed[offset:offset+count]) if reading and count else b''
+            output = payload.ljust(4,b'\0') if reading else b''
+            size = offset+4 if far else len(wanted)
+            ok = (result.returncode == expected % 256 and (result.stdout or b'') == output
+                  and not result.stderr and observed_position == 5
+                  and os.fstat(backing.fileno()).st_size == size
+                  and os.pread(backing.fileno(), len(wanted), 0) == wanted)
+            if far:
+                ok = ok and os.pread(backing.fileno(),4,offset) == (b'WXYZ' if reading else marker)
+            if not ok:
+                sys.exit(f'Positioned I/O mismatch {nr=} {fd=} {offset=} {length=} '
+                         f'{expected=} {observed_position=} {result!r}')
+    return len(vectors)
+
+def vector_cases(work, direct):
+    fixture = (work/'io-fixture.elf').read_bytes()
+    exe = work/'vector-io.elf'
+    buf, header, table = 0x402000, 0x400000, 0x400200
+    parts = [(buf+4,2),(buf,3)]
+    zeros = bytes(8)
+    def scattered(data):
+        result = bytearray(zeros)
+        for i, b in enumerate(data[:5]):
+            result[(4,5,0,1,2)[i]] = b
+        return bytes(result)
+    cases = []
+    for data in (b'', b'x', b'xy', b'xyz', b'abcde', b'abcdefg'):
+        cases.append((19,0,parts,table,2,data,min(5,len(data)),scattered(data),b''))
+    cases += [
+        (19,0,[(buf,2),(buf,2)],table,2,b'0123',4,b'23'+bytes(6),b''),
+        (19,0,[(0,0),(buf,1)],table,2,b'k',1,b'k'+bytes(7),b''),
+        (19,0,[],0,0,b'',0,zeros,b''),
+        (19,0,[],0,1,b'x',-14,zeros,b''),
+        (19,0,[(header,1)],table,1,b'x',-14,zeros,b''),
+        (19,71,[],0,0,b'',-9,zeros,b''),
+        (20,1,[(header,2),(0,0),(header+2,2)],table,3,b'',4,b'\x7fELF',b''),
+        (20,2,[(header+1,3),(header,1)],table,2,b'',4,b'',b'ELF\x7f'),
+        (20,1,[(0,0)],table,1,b'',0,b'',b''),
+        (20,1,[],0,0,b'',0,b'',b''),
+        (20,1,[],0,1,b'',-14,b'',b''),
+        (20,1,[(0,2)],table,1,b'',-14,b'',b''),
+        (20,1,[],0,1025,b'',-22,b'',b''),
+        (20,71,[],0,0,b'',-9,b'',b''),
+    ]
+    for index,(nr,fd,rows,ptr,count,data,ret,out,err) in enumerate(cases,1):
+        code = (b'\xb8'+struct.pack('<I',nr)+b'\xbf'+struct.pack('<I',fd)
+                +b'\xbe'+struct.pack('<I',ptr)+b'\xba'+struct.pack('<I',count)
+                +bytes.fromhex('0f05 89c3'))
+        if nr == 19:
+            code += bytes.fromhex('b801000000 bf01000000 be00204000 ba08000000 0f05')
+        code += bytes.fromhex('89df b83c000000 0f05')
+        elf = bytearray(fixture[:4096]) + code
+        struct.pack_into('<QQ',elf,64+56+32,len(code),len(code))
+        for i,(address,length) in enumerate(rows):
+            struct.pack_into('<QQ',elf,512+16*i,address,length)
+        exe.write_bytes(elf)
+        exe.chmod(0o700)
+        cmd = [str(exe)] if direct else [str(work/'soft-runner'),'--',str(exe)]
+        result = subprocess.run(cmd,input=data,capture_output=True,timeout=10)
+        if (result.returncode,result.stdout,result.stderr) != (ret % 256,out,err):
+            sys.exit(f'Vector I/O case {index}: {result!r} expected {(ret % 256,out,err)!r}')
+    return len(cases)
+
+def positioned_vectors(work, direct):
+    base = (work/'io-fixture.elf').read_bytes()
+    exe = work/'positioned-vector.elf'
+    buf, header = 0x402000, 0x400000
+    readers = [(buf+4,2),(0,0),(buf,3)]
+    writers = [(header+1,3),(0,0),(header,1)]
+    far = 2**32+11
+    cases = []
+    for offset in (0, 3, 5, 6, 8, far):
+        cases.append((295,0,readers,offset,False,None))
+    for fd in (1,2):
+        for offset in (0,3,8,far):
+            cases.append((296,fd,writers,offset,False,None))
+    for nr,fd,rows in ((295,0,readers),(296,1,writers)):
+        cases.extend([(nr,fd,rows,-1,False,-22),(nr,63,rows,0,False,-9),
+                      (nr,fd,rows,0,True,-29),(nr,fd,[],0,False,0),
+                      (nr,fd,[(0,2)],0,False,-14)])
+    for index,(nr,fd,rows,offset,pipe,expected) in enumerate(cases,1):
+        reading = nr == 295
+        # The x86-64 ABI supplies the signed 64-bit offset in r10.
+        code = (b'\xb8'+struct.pack('<I',nr)+b'\xbf'+struct.pack('<I',fd)
+                +b'\xbe'+struct.pack('<I',header+512)+b'\xba'+struct.pack('<I',len(rows))
+                +b'\x49\xba'+struct.pack('<q',offset)+bytes.fromhex('0f05 89c3'))
+        if reading:
+            code += bytes.fromhex('b801000000 bf01000000 be00204000 ba08000000 0f05')
+        code += bytes.fromhex('89df b83c000000 0f05')
+        elf = bytearray(base[:4096]) + code
+        struct.pack_into('<QQ',elf,64+56+32,len(code),len(code))
+        for i,row in enumerate(rows):
+            struct.pack_into('<QQ',elf,512+i*16,*row)
+        exe.write_bytes(elf)
+        exe.chmod(0o700)
+        with tempfile.TemporaryFile(buffering=0) as backing:
+            seed = b'abcdefgh'
+            backing.write(seed)
+            distant = offset == far
+            if distant:
+                os.pwrite(backing.fileno(),b'XYZ',far)
+            backing.seek(4)
+            streams = [subprocess.PIPE]*3
+            if fd < 3 and not pipe:
+                streams[fd] = backing
+            cmd = [str(exe)] if direct else [str(work/'soft-runner'),'--',str(exe)]
+            result = subprocess.run(cmd,stdin=streams[0],stdout=streams[1],stderr=streams[2],timeout=10)
+            target = bytearray(seed)
+            tail = b'XYZ'
+            scattered = bytearray(8)
+            if expected is None and reading:
+                payload = tail if distant else seed[offset:offset+5]
+                expected = len(payload)
+                for pos,b in zip((4,5,0,1,2),payload):
+                    scattered[pos] = b
+            elif expected is None:
+                payload = b'ELF\x7f'
+                expected = len(payload)
+                if distant:
+                    tail = payload
+                else:
+                    target[offset:offset+4] = payload
+            ok = (result.returncode == expected % 256 and not result.stderr
+                  and (result.stdout or b'') == (bytes(scattered) if reading else b'')
+                  and backing.tell() == 4 and os.pread(backing.fileno(),len(target),0) == target
+                  and os.fstat(backing.fileno()).st_size == (far+len(tail) if distant else len(target)))
+            if distant:
+                ok = ok and os.pread(backing.fileno(),len(tail),far) == tail
+            if not ok:
+                sys.exit(f'Positioned vector case {index}: {nr=} {offset=} {expected=} {result!r}')
+    return len(cases)
+
+def resize_cases(work, direct):
+    base = (work/'io-fixture.elf').read_bytes()
+    exe = work/'resize.elf'
+    seed = b'abcdefgh'
+    cases = [(fd, length, 'rw', 0) for fd in (1, 2) for length in (0, 3, 8, 24)]
+    cases.extend([(1,-1,'rw',-22), (2,4,'ro',-22), (1,3,'pipe',-22),
+                  (77,4,'rw',-9), (1,2**32+5,'rw',0)])
+    for fd, length, mode, expected in cases:
+        code = (b'\xb8'+struct.pack('<I',77)+b'\xbf'+struct.pack('<I',fd)
+                +b'\x48\xbe'+struct.pack('<q',length)+bytes.fromhex('0f05 89c7 b83c000000 0f05'))
+        elf = bytearray(base[:4096]) + code
+        struct.pack_into('<QQ', elf,64+56+32,len(code),len(code))
+        exe.write_bytes(elf)
+        exe.chmod(0o700)
+        with tempfile.TemporaryDirectory() as tmp:
+            path = Path(tmp)/'target'
+            path.write_bytes(seed)
+            with path.open('rb' if mode == 'ro' else 'r+b', buffering=0) as backing:
+                backing.seek(6)
+                streams = [subprocess.PIPE]*3
+                if mode != 'pipe' and fd in (1,2):
+                    streams[fd] = backing
+                cmd = [str(exe)] if direct else [str(work/'soft-runner'),'--',str(exe)]
+                result = subprocess.run(cmd,stdin=streams[0],stdout=streams[1],stderr=streams[2],timeout=10)
+                size = len(seed) if expected else length
+                prefix = seed[:size].ljust(min(size,32),b'\0')
+                ok = (result.returncode == expected % 256 and not result.stdout and not result.stderr
+                      and backing.tell() == 6 and path.stat().st_size == size
+                      and os.pread(backing.fileno(),32,0) == prefix)
+                if size > 32:
+                    ok = ok and os.pread(backing.fileno(),4,size-4) == bytes(4)
+                if not ok:
+                    sys.exit(f'ftruncate mismatch {fd=} {length=} {mode=} {expected=} {result!r}')
+    return len(cases)
+
+def sync_cases(work, direct):
+    base = (work/'io-fixture.elf').read_bytes()
+    exe = work/'sync.elf'
+    count = 0
+    for nr in (74,75):
+        cases = [(fd,mode,0) for fd in (0,1,2) for mode in ('rw','ro')]
+        cases += [(1,'write',0), (2,'write',0), (0,'pipe',-22),
+                  (1,'pipe',-22), (2,'pipe',-22), (77,'unused',-9)]
+        for fd, mode, expected in cases:
+            code = bytearray()
+            if mode == 'write':
+                # Write the ELF magic at the shared current offset before syncing.
+                code += bytes.fromhex('b801000000 bf')+struct.pack('<I',fd)
+                code += bytes.fromhex('be00004000 ba04000000 0f05')
+            code += b'\xb8'+struct.pack('<I',nr)+b'\xbf'+struct.pack('<I',fd)
+            code += bytes.fromhex('0f05 89c7 b83c000000 0f05')
+            elf = bytearray(base[:4096]) + code
+            struct.pack_into('<QQ',elf,64+56+32,len(code),len(code))
+            exe.write_bytes(elf)
+            exe.chmod(0o700)
+            with tempfile.TemporaryDirectory() as tmp:
+                path = Path(tmp)/'target'
+                path.write_bytes(b'abcdefgh')
+                with path.open('rb' if mode=='ro' else 'r+b',buffering=0) as backing:
+                    backing.seek(2)
+                    streams = [subprocess.PIPE]*3
+                    if mode not in ('pipe','unused'):
+                        streams[fd] = backing
+                    cmd = [str(exe)] if direct else [str(work/'soft-runner'),'--',str(exe)]
+                    r = subprocess.run(cmd,stdin=streams[0],stdout=streams[1],stderr=streams[2],timeout=10)
+                    wrote = mode == 'write'
+                    if (r.returncode != expected % 256 or r.stdout or r.stderr
+                            or backing.tell() != (6 if wrote else 2)
+                            or path.read_bytes() != (b'ab\x7fELFgh' if wrote else b'abcdefgh')):
+                        sys.exit(f'sync mismatch {nr=} {fd=} {mode=} {expected=} {r!r}')
+            count += 1
+    return count
+
+def clock_cases(work, direct):
+    base = (work/'io-fixture.elf').read_bytes()
+    exe = work/'clock.elf'
+    buf = 0x402000
+    cases = []
+    for nr in (228,229):
+        for clock in (0,1):
+            cases.extend([(nr,clock,buf,0),(nr,clock,buf+1,0),
+                          (nr,clock,0,0 if nr == 229 else -14),
+                          (nr,clock,0x400000,-14),(nr,clock,buf+4090,-14)])
+        cases.extend([(nr,999,buf,-22),(nr,999,0,-22)])
+    for nr,clock,address,expected in cases:
+        def call(addr):
+            return (b'\xb8'+struct.pack('<I',nr)+b'\xbf'+struct.pack('<I',clock)
+                    +b'\xbe'+struct.pack('<I',addr)+bytes.fromhex('0f05'))
+        code = call(address)
+        samples = expected == 0 and address != 0
+        if samples:
+            # Preserve the second return across write; validate both timespecs.
+            code += call(address+16)+bytes.fromhex('4189c0')
+            code += bytes.fromhex('b801000000 bf01000000 be')+struct.pack('<I',address)
+            code += bytes.fromhex('ba20000000 0f05 4489c7')
+        else:
+            code += bytes.fromhex('89c7')
+        code += bytes.fromhex('b83c000000 0f05')
+        elf = bytearray(base[:4096]) + code
+        struct.pack_into('<QQ',elf,64+56+32,len(code),len(code))
+        exe.write_bytes(elf)
+        exe.chmod(0o700)
+        cmd = [str(exe)] if direct else [str(work/'soft-runner'),'--',str(exe)]
+        before = time.time_ns()
+        result = subprocess.run(cmd,capture_output=True,timeout=10)
+        after = time.time_ns()
+        ok = (result.returncode == expected % 256 and not result.stderr
+              and len(result.stdout) == (32 if samples else 0))
+        if samples and ok:
+            s1,n1,s2,n2 = struct.unpack('<qqqq',result.stdout)
+            a,b = s1*10**9+n1,s2*10**9+n2
+            ok = 0 <= n1 < 10**9 and 0 <= n2 < 10**9 and min(a,b) > 0
+            if nr == 229:
+                host_clock = time.CLOCK_REALTIME if clock == 0 else time.CLOCK_MONOTONIC
+                ok = ok and a == b == round(time.clock_getres(host_clock)*10**9)
+            elif clock == 1:
+                ok = ok and a <= b
+            else:
+                ok = ok and all(before <= t <= after for t in (a,b))
+        if not ok:
+            sys.exit(f'Clock mismatch {nr=} {clock=} {address=:#x} {expected=} {result!r}')
+    return len(cases)
+
+def legacy_time_cases(work, direct):
+    base = (work/'io-fixture.elf').read_bytes()
+    exe = work/'legacy-time.elf'
+    buf, ro, bad = 0x402000, 0x400000, 0x403000
+    # syscall, first pointer, second pointer, errno or None (time returns seconds),
+    # output range, expected timeval/seconds, expected timezone copy.
+    vectors = [
+        (96,0,0,0,buf,False,False),
+        (96,buf,0,0,buf,True,False),
+        (96,buf+1,0,0,buf,True,False),
+        (96,0,buf+24,0,buf,False,True),
+        (96,0,buf+25,0,buf,False,True),
+        (96,buf,buf+24,0,buf,True,True),
+        (96,buf+1,buf+25,0,buf,True,True),
+        (96,ro,0,-14,buf,False,False),
+        (96,bad,buf+24,-14,buf,False,False),
+        (96,0,ro,-14,buf,False,False),
+        (96,0,bad,-14,buf,False,False),
+        (96,buf,ro,-14,buf,True,False),
+        (96,buf,bad,-14,buf,True,False),
+        (96,buf+4080,0,0,buf+4080,True,False),
+        (96,0,buf+4088,0,buf+4088,False,True),
+        (96,0x800000000000,0,-14,buf,False,False),
+        (201,0,0,None,buf,False,False),
+        (201,buf,0,None,buf,True,False),
+        (201,buf+1,0,None,buf,True,False),
+        (201,buf+4088,0,None,buf+4088,True,False),
+        (201,ro,0,-14,buf,False,False),
+        (201,bad,0,-14,buf,False,False),
+        (201,0x800000000000,0,-14,buf,False,False),
+        (201,buf+4092,0,-14,buf,False,False),
+    ]
+    for nr, a, b, expected, out, copied, tz in vectors:
+        length = min(48, buf+4096-out)
+        # Save guest return value in r8d across write(), then exit with it.
+        code = (bytes.fromhex('b800000000 bf00000000 be')+struct.pack('<I',out)
+                +b'\xba'+struct.pack('<I',length)+bytes.fromhex('0f05'))
+        code += (b'\xb8'+struct.pack('<I',nr)+b'\x48\xbf'+struct.pack('<Q',a)
+                +b'\x48\xbe'+struct.pack('<Q',b)+bytes.fromhex('0f05 4189c0'))
+        code += (bytes.fromhex('b801000000 bf01000000 be')+struct.pack('<I',out)
+                 +b'\xba'+struct.pack('<I',length)+bytes.fromhex('0f05 4489c7 b83c000000 0f05'))
+        elf = bytearray(base[:4096]) + code
+        struct.pack_into('<QQ',elf,64+56+32,len(code),len(code))
+        exe.write_bytes(elf)
+        exe.chmod(0o700)
+        cmd = [str(exe)] if direct else [str(work/'soft-runner'),'--',str(exe)]
+        before = time.time_ns()
+        result = subprocess.run(cmd,input=b'\xa5'*length,capture_output=True,timeout=10)
+        after = time.time_ns()
+        if result.stderr or len(result.stdout) != length:
+            sys.exit(f'Legacy time output mismatch {nr=} {a=:#x} {b=:#x} {result!r}')
+        data = bytearray(result.stdout)
+        ok = True
+        if expected is not None:
+            ok = result.returncode == expected % 256
+        else:
+            lo,hi = before//10**9,after//10**9
+            ok = any(s % 256 == result.returncode for s in range(lo,hi+1))
+        if copied:
+            start = a-out
+            if nr == 96:
+                seconds,micro = struct.unpack_from('<qq',data,start)
+                stamp = seconds*10**9+micro*1000
+                ok = ok and 0 <= micro < 10**6 and before//1000*1000 <= stamp <= after
+                data[start:start+16] = b'\xa5'*16
+            else:
+                seconds, = struct.unpack_from('<q',data,start)
+                ok = ok and lo <= seconds <= hi and seconds % 256 == result.returncode
+                data[start:start+8] = b'\xa5'*8
+        if tz:
+            # Native Linux in the UTC reference environment must agree with policy.
+            start = b-out
+            ok = ok and struct.unpack_from('<ii',data,start) == (0,0)
+            data[start:start+8] = b'\xa5'*8
+        if not ok or data != b'\xa5'*length:
+            sys.exit(f'Legacy time mismatch {nr=} {a=:#x} {b=:#x} {expected=} {result!r}')
+    return len(vectors)
+
+def sleep_cases(work, direct):
+    base = (work/'io-fixture.elf').read_bytes()
+    exe = work/'sleep.elf'
+    req, buf, bad = 0x400200, 0x402000, 0x403000
+    # nr, clock, flags, request pointer, remainder pointer, seconds, ns, expected, mode
+    vectors = []
+    for nr,clock in ((35,0),(230,0),(230,1)):
+        for ptr,rem,sec,ns,expected,mode in (
+                (req,buf,0,0,0,'zero'), (req,0,0,20000000,0,'relative'),
+                (req,bad,0,1000000,0,'relative'), (req,0,-1,0,-22,'error'),
+                (req,buf,0,-1,-22,'error'), (req,buf,0,1000000000,-22,'error'),
+                (0,buf,0,0,-14,'error'), (bad,buf,0,0,-14,'error'),
+                (req+1,buf,0,0,0,'zero')):
+            vectors.append((nr,clock,0,ptr,rem,sec,ns,expected,mode))
+    for clock in (0,1):
+        vectors.extend([(230,clock,1,req,bad,0,0,0,'past'),
+                        (230,clock,1,req,buf,0,0,0,'future'),
+                        (230,clock,2,req,buf,0,0,0,'zero'),
+                        (230,clock,1,req,buf,-1,0,-22,'error'),
+                        (230,clock,1,0,buf,0,0,-14,'error')])
+    vectors.extend((230,c,0,req,buf,0,0,e,'error') for c,e in
+                   ((3,-95),(4,-95),(5,-95),(6,-95),(999,-22)))
+    for nr,clock,flags,ptr,rem,sec,ns,expected,mode in vectors:
+        host_clock = time.CLOCK_REALTIME if clock == 0 else time.CLOCK_MONOTONIC
+        deadline = None
+        if mode == 'future':
+            deadline = time.clock_gettime_ns(host_clock) + 60_000_000
+            sec,ns = divmod(deadline,10**9)
+        # Seed remainder with a sentinel; a successful or invalid sleep must not touch it.
+        code = bytes.fromhex('b800000000 bf00000000 be00204000 ba10000000 0f05')
+        # Sample guest monotonic time around the actual sleep, excluding startup.
+        code += bytes.fromhex('b8e4000000 bf01000000 be10204000 0f05')
+        def mov(op, val):
+            return bytes.fromhex(op) + struct.pack('<Q',val)
+        code += b'\xb8'+struct.pack('<I',nr)
+        if nr == 35:
+            code += mov('48bf',ptr)+mov('48be',rem)
+        else:
+            code += mov('48bf',clock)+mov('48be',flags)+mov('48ba',ptr)+mov('49ba',rem)
+        code += bytes.fromhex('0f05 4189c0 b8e4000000 bf01000000 be20204000 0f05')
+        code += bytes.fromhex('b801000000 bf01000000 be00204000 ba30000000 0f05 4489c7 b83c000000 0f05')
+        elf = bytearray(base[:4096]) + code
+        struct.pack_into('<QQ',elf,64+56+32,len(code),len(code))
+        struct.pack_into('<qq',elf,512+(1 if ptr==req+1 else 0),sec,ns)
+        exe.write_bytes(elf)
+        exe.chmod(0o700)
+        cmd = [str(exe)] if direct else [str(work/'soft-runner'),'--',str(exe)]
+        before = time.monotonic_ns()
+        result = subprocess.run(cmd,input=b'\xa5'*16,capture_output=True,timeout=10)
+        elapsed = time.monotonic_ns()-before
+        ok = (result.returncode == expected % 256 and len(result.stdout) == 48
+              and result.stdout[:16] == b'\xa5'*16 and not result.stderr)
+        if ok:
+            s1,n1,s2,n2 = struct.unpack('<qqqq',result.stdout[16:])
+            guest_elapsed = (s2-s1)*10**9+n2-n1
+            ok = 0 <= n1 < 10**9 and 0 <= n2 < 10**9 and guest_elapsed >= 0
+            if mode == 'relative':
+                ok = ok and guest_elapsed >= sec*10**9+ns
+        if deadline is not None:
+            ok = ok and time.clock_gettime_ns(host_clock) >= deadline
+        if not ok:
+            sys.exit(f'Sleep mismatch {nr=} {clock=} {flags=} {ptr=:#x} {rem=:#x} {mode=} {expected=} {elapsed=} {result!r}')
+    return len(vectors)
+
+def random_cases(work, direct):
+    base = (work/'io-fixture.elf').read_bytes()
+    exe = work/'random.elf'
+    buf, bad, ro = 0x402000, 0x403000, 0x400000
+    # Initialize the entire writable page and inspect it after each call.
+    sentinel = b'\xa5' * 4096
+    cases = []
+    for flag in (0,1,2,3,4,5):
+        cases.extend([(buf+7,32,flag,32), (buf+13,257,flag,257), (0,0,flag,0)])
+    cases += [(buf,1,0,1),(buf,256,0,256),(buf,513,0,513),
+              (buf,4096,0,4096),(buf+4095,1,0,1),
+              (buf+4088,16,0,8),(buf+3840,512,0,256),
+              (0,1,0,-14),(bad,1,0,-14),(ro,1,0,-14),
+              (bad,0,0,0),(ro,0,0,0),
+              (buf,32,6,-22),(buf,32,7,-22),(buf,32,8,-22),
+              (buf,32,0xffffffff,-22),(0,0,8,-22),
+              (buf,32,0x100000000,32)]
+    samples = []
+    for ptr,n,flags,expected in cases:
+        def mov(op,val):
+            return bytes.fromhex(op)+struct.pack('<Q',val)
+        code = bytes.fromhex('b800000000 bf00000000 be00204000 ba00100000 0f05')
+        code += bytes.fromhex('b83e010000')+mov('48bf',ptr)+mov('48be',n)+mov('48ba',flags)
+        code += bytes.fromhex('0f05 4189c0 b801000000 bf01000000 be00204000 ba00100000 0f05 4489c7 b83c000000 0f05')
+        elf = bytearray(base[:4096])+code
+        struct.pack_into('<QQ',elf,64+56+32,len(code),len(code))
+        exe.write_bytes(elf)
+        exe.chmod(0o700)
+        cmd = [str(exe)] if direct else [str(work/'soft-runner'),'--',str(exe)]
+        with tempfile.TemporaryFile() as backing:
+            backing.write(sentinel)
+            backing.seek(0)
+            result = subprocess.run(cmd,stdin=backing,capture_output=True,timeout=10)
+        ok = (result.returncode == expected % 256 and not result.stderr
+              and len(result.stdout) == len(sentinel))
+        if ok and expected > 0:
+            start = ptr-buf
+            end = start+expected
+            random_bytes = result.stdout[start:end]
+            ok = result.stdout[:start] == sentinel[:start] and result.stdout[end:] == sentinel[end:]
+            # Avoid probabilistic assertions for a single random byte.
+            if expected >= 32:
+                ok = ok and random_bytes != sentinel[start:end] and random_bytes != bytes(expected)
+            if expected == 32:
+                samples.append(random_bytes)
+        elif ok:
+            ok = result.stdout == sentinel
+        if not ok:
+            sys.exit(f'Random mismatch {ptr=:#x} {n=} {flags=:#x} {expected=} exit={result.returncode} bytes={len(result.stdout)} stderr={result.stderr!r}')
+    if len(set(samples)) != len(samples):
+        sys.exit('Repeated 32-byte random samples')
+    return len(cases)
+
+def uname_cases(work, direct):
+    base = (work/'io-fixture.elf').read_bytes()
+    exe = work/'uname.elf'
+    buf = 0x402000
+    sentinel = b'\xa5' * 4096
+    identity = b''.join(x.ljust(65,b'\0') for x in (
+        b'Linux', b'wsl', b'0.32.0-wsl-for-mac',
+        b'#1 WSL for Mac software runner', b'x86_64', b'(none)'))
+    if direct:
+        import ctypes
+        libc = ctypes.CDLL(None, use_errno=True)
+        libc.syscall.restype = ctypes.c_long
+        reference = ctypes.create_string_buffer(390)
+        if libc.syscall(ctypes.c_long(63), ctypes.byref(reference)) != 0:
+            sys.exit('Linux uname reference failed')
+        identity = reference.raw
+    assert len(identity) == 390
+    cases = [(buf+i,0) for i in (0,1,7,63,64,65,255,512,1024,2048,3705,3706)]
+    cases += [(i,-14) for i in (0,1,0x400000,0x403000,0x0000800000000000,0xffffffffffffffff)]
+    cases += [(buf+i,-14) for i in (3707,3776,3840,3968,4032,4095)]
+    for ptr,expected in cases:
+        code = bytes.fromhex('b800000000 bf00000000 be00204000 ba00100000 0f05')
+        code += bytes.fromhex('b83f000000 48bf')+struct.pack('<Q',ptr)
+        code += bytes.fromhex('0f05 4189c0 b801000000 bf01000000 be00204000 ba00100000 0f05 4489c7 b83c000000 0f05')
+        elf = bytearray(base[:4096])+code
+        struct.pack_into('<QQ',elf,64+56+32,len(code),len(code))
+        exe.write_bytes(elf)
+        exe.chmod(0o700)
+        cmd = [str(exe)] if direct else [str(work/'soft-runner'),'--',str(exe)]
+        with tempfile.TemporaryFile() as backing:
+            backing.write(sentinel)
+            backing.seek(0)
+            result = subprocess.run(cmd,stdin=backing,capture_output=True,timeout=10)
+        wanted = bytearray(sentinel)
+        if buf <= ptr < buf+4096:
+            n = min(390,buf+4096-ptr)
+            wanted[ptr-buf:ptr-buf+n] = identity[:n]
+        ok = (result.returncode == expected % 256 and not result.stderr
+              and result.stdout == wanted)
+        # Linux copy_to_user may copy a shorter prefix on a fault. Its exact
+        # fault-path granularity is not an ABI guarantee. Outside that prefix,
+        # memory must be unchanged. The software runner has a page-copy policy.
+        if direct and expected == -14 and buf <= ptr < buf+4096:
+            start = ptr-buf
+            n = min(390,4096-start)
+            ok = (result.returncode == 242 and not result.stderr
+                  and len(result.stdout)==4096 and result.stdout[:start]==sentinel[:start]
+                  and any(result.stdout[start:] == identity[:k]+sentinel[start+k:]
+                          for k in range(n+1)))
+        if not ok:
+            sys.exit(f'Uname mismatch {ptr=:#x} {expected=} exit={result.returncode} bytes={len(result.stdout)} stderr={result.stderr!r}')
+    return len(cases)
+
+
+def identity_cases(work, direct):
+    base = (work/'io-fixture.elf').read_bytes()
+    exe = work/'identity.elf'
+    buf = 0x402000
+    sentinel = b'\xa5' * 4096
+    def emit(code):
+        elf = bytearray(base[:4096]) + code
+        struct.pack_into('<QQ', elf, 64+56+32, len(code), len(code))
+        exe.write_bytes(elf)
+        exe.chmod(0o700)
+    def call(nr, args):
+        return (b'\xb8'+struct.pack('<I',nr)+b'\x48\xbf'+struct.pack('<Q',args[0])
+                +b'\x48\xbe'+struct.pack('<Q',args[1])+b'\x48\xba'+struct.pack('<Q',args[2])+b'\x0f\x05')
+    count = 0
+    cmd = [str(exe)] if direct else [str(work/'soft-runner'),'--',str(exe)]
+    # The fixture uses only the existing interpreter instruction subset.
+    # Exit status checks the low byte; the C unit test checks full scalar values.
+    for nr, virtual in ((39,1),(186,1),(110,0),(102,1000),(107,1000),(104,1000),(108,1000)):
+        for args in ((0,0,0),(1,2,3),(2**64-1,0x400000,0x800000000000)):
+            emit(call(nr,args)+bytes.fromhex('89c7 b83c000000 0f05'))
+            with subprocess.Popen(cmd,stdin=subprocess.DEVNULL,stdout=subprocess.PIPE,stderr=subprocess.PIPE) as proc:
+                expected = virtual
+                if direct:
+                    expected = {39:proc.pid,186:proc.pid,110:os.getpid(),102:os.getuid(),107:os.geteuid(),104:os.getgid(),108:os.getegid()}[nr]
+                out,err = proc.communicate(timeout=10)
+                if (proc.returncode,out,err) != (expected%256,b'',b''):
+                    sys.exit(f'Identity scalar mismatch {nr=} {args=} {expected=} exit={proc.returncode} {err!r}')
+            count += 1
+    layouts = [
+        (buf,buf+4,buf+8), (buf+1,buf+9,buf+17), (buf+4092,buf+4,buf+8),
+        (buf,buf,buf), (buf,buf+2,buf+4), (buf+1024,buf+2048,buf+3072),
+        (0,buf+4,buf+8), (buf,0,buf+8), (buf,buf+4,0),
+        (0x400000,buf+4,buf+8), (buf,0x403000,buf+8), (buf,buf+4,2**64-1),
+    ]
+    for nr in (118,120):
+        ids = (os.getresuid() if nr==118 else os.getresgid()) if direct else (1000,1000,1000)
+        for args in layouts:
+            code = call(0,(0,buf,4096))+call(nr,args)+bytes.fromhex('4189c0')
+            code += call(1,(1,buf,4096))+bytes.fromhex('4489c7 b83c000000 0f05')
+            emit(code)
+            wanted = bytearray(sentinel)
+            expected = 0
+            for addr,value in zip(args,ids):
+                if not buf <= addr <= buf+4092:
+                    expected = -14
+                    break
+                struct.pack_into('<I',wanted,addr-buf,value)
+            result = subprocess.run(cmd,input=sentinel,capture_output=True,timeout=10)
+            if (result.returncode,result.stdout,result.stderr) != (expected%256,wanted,b''):
+                sys.exit(f'Identity credentials mismatch {nr=} {args=} {expected=} exit={result.returncode} {result.stderr!r}')
+            count += 1
+    return count
+
+
+def batch_cases(work, direct=False):
+    base=(work/'io-fixture.elf').read_bytes()
+    exe=work/'process-batch.elf'; buf=0x402000; header=0x400000
+    rows=[]
+    def add(nr,args,ret,stores=(),native=False): rows.append((nr,args,ret,stores,native))
+    for a in ((0,0,0),(2**64-1,header,5)):
+        add(24,a,0,native=True); add(111,a,1)
+    for nr in (121,124):
+        for pid in (0,1): add(nr,(pid,0,0),1)
+        for pid in (-1,2,2147483647): add(nr,(pid,0,0),-3,native=pid in (-1,2147483647))
+    for n in (0,1,16,65536): add(115,(n,buf,0),0)
+    add(115,(-1,buf,0),-22,native=True)
+    for nr in (146,147):
+        for policy in (0,1,2,3,5,6,4,99,-1):
+            val=(99 if nr==146 else 1) if policy in (1,2) else 0 if policy in (0,3,5,6) else -22
+            add(nr,(policy,0,0),val,native=True)
+    for pid in (0,1):
+        add(145,(pid,0,0),0)
+        for addr in (buf,buf+1,buf+4092): add(143,(pid,addr,0),0,((addr,bytes(4)),))
+        add(143,(pid,0,0),-22); add(143,(pid,header,0),-14)
+        for addr in (buf,buf+1,buf+4080): add(148,(pid,addr,0),0,((addr,bytes(16)),))
+        add(148,(pid,0,0),-14)
+        for length in (8,16,128): add(204,(pid,length,buf),8,((buf,struct.pack('<Q',1)),))
+        for length in (0,1,7,9): add(204,(pid,length,buf),-22)
+        add(204,(pid,8,header),-14)
+    for nr in (143,145,148,204):
+        add(nr,(2147483647,8 if nr==204 else buf,buf),-3,native=True)
+    for a,b in ((0,0),(buf,0),(0,buf),(buf,buf+4),(buf+1,buf+9),(buf,buf)):
+        add(309,(a,b,2**64-1),0,tuple((x,bytes(4)) for x in (a,b) if x))
+    add(309,(header,0,0),-14); add(309,(buf,header,0),-14,((buf,bytes(4)),))
+    def call(nr,args):
+        return b'\xb8'+struct.pack('<I',nr)+b'\x48\xbf'+struct.pack('<Q',args[0]%(2**64))+b'\x48\xbe'+struct.pack('<Q',args[1]%(2**64))+b'\x48\xba'+struct.pack('<Q',args[2]%(2**64))+b'\x0f\x05'
+    def emit(code):
+        elf=bytearray(base[:4096])+code
+        struct.pack_into('<QQ',elf,64+56+32,len(code),len(code));exe.write_bytes(elf);exe.chmod(0o700)
+    cmd=[str(exe)] if direct else [str(work/'soft-runner'),'--',str(exe)]
+    seed=b'\xa5'*4096;count=0
+    for nr,args,ret,stores,native in rows:
+        if direct and not native: continue
+        code=call(0,(0,buf,4096))+call(nr,args)+bytes.fromhex('4189c0')+call(1,(1,buf,4096))+bytes.fromhex('4489c7 b83c000000 0f05')
+        emit(code); wanted=bytearray(seed)
+        for addr,data in stores: wanted[addr-buf:addr-buf+len(data)]=data
+        result=subprocess.run(cmd,input=seed,capture_output=True,timeout=10)
+        if (result.returncode,result.stdout,result.stderr)!=(ret%256,wanted,b''):
+            sys.exit(f'Batch mismatch {nr=} {args=} {ret=} exit={result.returncode} stdout_len={len(result.stdout)} stderr={result.stderr!r}')
+        count+=1
+    if not direct:
+        # Two calls in one guest verify persistence, masking, and reset per exec.
+        for mask in (0,0o777,0o123,0xffffffff):
+            for previous in (0o22,):
+                emit(call(95,(mask,0,0))+bytes.fromhex('89c7 b83c000000 0f05'))
+                r=subprocess.run(cmd,capture_output=True,timeout=10)
+                if (r.returncode,r.stdout,r.stderr)!=(previous,b'',b''): sys.exit('umask default mismatch')
+                count+=1
+                emit(call(95,(mask,0,0))+call(95,(0,0,0))+bytes.fromhex('89c7 b83c000000 0f05'))
+                r=subprocess.run(cmd,capture_output=True,timeout=10)
+                if (r.returncode,r.stdout,r.stderr)!=((mask&0o777)%256,b'',b''): sys.exit('umask state mismatch')
+                count+=1
+    return count
+
+def main():
+    if platform.machine() not in ('x86_64','arm64','aarch64') or platform.system() not in ('Linux','Darwin'):
+        sys.exit('Requires a 64-bit x86 or ARM Linux/macOS host')
+    if len(sys.argv)>2:
+        sys.exit('Usage: python3 script.py [032k1 workspace]')
+    work = candidate((Path(sys.argv[1]) if len(sys.argv)==2 else BASE).resolve(strict=True))
+    print('WSL033A_WORKSPACE',work,flush=True)
+    subprocess.run([sys.executable,'-I',str(work/'runner-test.py'),str(work),str(work/'soft-runner')],
+                   check=True,timeout=120)
+    replay_io(work)
+    if sys.platform.startswith('linux') and platform.machine() == 'x86_64':
+        print('WSL033A_LINUX_REFERENCE_OK',cases(work, True),flush=True)
+    count = cases(work, False)
+    print(f'WSL033A_{platform.system().upper()}_X86_64_SEEK_OK {count}/{count}')
+
+    if sys.platform.startswith('linux') and platform.machine() == 'x86_64':
+        print('WSL033A_LINUX_POSITIONAL_REFERENCE_OK', positional_cases(work, True))
+    total = positional_cases(work, False)
+    print(f'WSL033A_{platform.system().upper()}_POSITIONAL_IO_OK {total}/{total}')
+
+    if sys.platform.startswith('linux') and platform.machine() == 'x86_64':
+        print('WSL033A_LINUX_VECTOR_REFERENCE_OK', vector_cases(work, True))
+    total = vector_cases(work, False)
+    print(f'WSL033A_{platform.system().upper()}_VECTOR_IO_OK {total}/{total}')
+
+    if sys.platform.startswith('linux') and platform.machine() == 'x86_64':
+        print('WSL033A_LINUX_POSITIONAL_VECTOR_REFERENCE_OK', positioned_vectors(work, True))
+    total = positioned_vectors(work, False)
+    print(f'WSL033A_{platform.system().upper()}_POSITIONAL_VECTOR_OK {total}/{total}')
+
+    if sys.platform.startswith('linux') and platform.machine() == 'x86_64':
+        print('WSL033A_LINUX_FTRUNCATE_REFERENCE_OK',resize_cases(work, True))
+    total = resize_cases(work, False)
+    print(f'WSL033A_{platform.system().upper()}_FTRUNCATE_OK {total}/{total}')
+
+    if sys.platform.startswith('linux') and platform.machine() == 'x86_64':
+        print('WSL033A_LINUX_SYNC_REFERENCE_OK',sync_cases(work, True))
+    total = sync_cases(work, False)
+    print(f'WSL033A_{platform.system().upper()}_SYNC_OK {total}/{total}')
+
+    if sys.platform.startswith('linux') and platform.machine() == 'x86_64':
+        print('WSL033A_LINUX_CLOCK_REFERENCE_OK',clock_cases(work, True))
+    total = clock_cases(work, False)
+    print(f'WSL033A_{platform.system().upper()}_CLOCK_OK {total}/{total}')
+
+    if sys.platform.startswith('linux') and platform.machine() == 'x86_64':
+        print('WSL033A_LINUX_LEGACY_TIME_REFERENCE_OK',legacy_time_cases(work, True))
+    total = legacy_time_cases(work, False)
+    print(f'WSL033A_{platform.system().upper()}_LEGACY_TIME_OK {total}/{total}',flush=True)
+
+    if sys.platform.startswith('linux') and platform.machine() == 'x86_64':
+        print('WSL033A_LINUX_SLEEP_REFERENCE_OK',sleep_cases(work, True))
+    total = sleep_cases(work, False)
+    print(f'WSL033A_{platform.system().upper()}_SLEEP_OK {total}/{total}',flush=True)
+
+    if sys.platform.startswith('linux') and platform.machine() == 'x86_64':
+        print('WSL033A_LINUX_RANDOM_REFERENCE_OK',random_cases(work, True))
+    total = random_cases(work, False)
+    print(f'WSL033A_{platform.system().upper()}_RANDOM_OK {total}/{total}',flush=True)
+
+    if sys.platform.startswith('linux') and platform.machine() == 'x86_64':
+        print('WSL033A_LINUX_UNAME_REFERENCE_OK',uname_cases(work, True),flush=True)
+    total = uname_cases(work, False)
+    print(f'WSL033A_{platform.system().upper()}_UNAME_OK {total}/{total}',flush=True)
+
+    if sys.platform.startswith('linux') and platform.machine() == 'x86_64':
+        print('WSL033A_LINUX_IDENTITY_REFERENCE_OK',identity_cases(work, True),flush=True)
+    total = identity_cases(work, False)
+    print(f'WSL033A_{platform.system().upper()}_IDENTITY_OK {total}/{total}',flush=True)
+
+    if sys.platform.startswith('linux') and platform.machine() == 'x86_64':
+        print('WSL033A_LINUX_BATCH_REFERENCE_OK',batch_cases(work,True),flush=True)
+    total=batch_cases(work)
+    print(f'WSL033A_{platform.system().upper()}_PROCESS_BATCH_OK {total}/{total}',flush=True)
+    arch=platform.machine()
+    report={'native_arch':arch,'host':platform.system(),'legacy_cases':358,'new_cases':total,
+            'total_passed':358+total,'arm64_linked':sys.platform=='darwin',
+            'arm64_executed':arch in ('arm64','aarch64'),'engine_integration':False,
+            'scope':'standalone runner; single virtual process and thread'}
+    (work/'report.json').write_text(json.dumps(report,indent=2)+'\n')
+    archive=work/'wsl-033a-portable-source.tar.gz'
+    with tarfile.open(archive,'w:gz') as tar:
+        tar.add(work/'build.py',arcname='build.py')
+        tar.add(work/'portable-base',arcname='portable-base')
+    files=sorted(p for p in work.iterdir() if p.is_file() and p.name!='pins.sha256')
+    (work/'pins.sha256').write_text(''.join(f'{digest(p)}  {p}\n' for p in files))
+    print('WSL033A_TOTAL_OK',358+total,flush=True)
+    print('WSL033A_ARM64_EXECUTED',report['arm64_executed'],flush=True)
+    print('WSL033A_PORTABLE_SOURCE',archive,flush=True)
+
+if __name__ == '__main__':
+    main()

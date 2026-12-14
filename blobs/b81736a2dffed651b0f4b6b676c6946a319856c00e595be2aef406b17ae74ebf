@@ -1,0 +1,46 @@
+Darwin WSL 0.19f.1. Modified for Noah x86-64.
+https://raw.githubusercontent.com/sysprog21/elfuse/main/src/syscall/io.c
+SHA256 26d4eb83c2ef0c43c4aa20c3a079c136e74a9a363ed10ef7a481953089f22cb1
+https://raw.githubusercontent.com/freebsd/freebsd-src/main/sys/compat/linux/linux_misc.c
+SHA256 d50bc164185df6669ac9e13a20f90c9d1b6509fded4b3a5d93d8464187a082da
+elfuse: process_vm_import_iov, process_vm_advance_iov, process_vm_copy adapted for guest-local memory. Apache-2.0, see ELFUSE-LICENSE.txt. Copyright 2026 elfuse contributors, 2025 Moritz Angermann, zw3rk pte. ltd.
+FreeBSD Linuxulator: adapted times conversion and policy bounds. Redistribute the following notice with binaries.
+Linux v6.12 sources consulted for interface semantics. Independent Darwin implementations.
+https://github.com/torvalds/linux/blob/v6.12/fs/aio.c 74b9ae09351a805894501deed4772372890605cdcd1273a49c29cc5b6813dbdb
+https://github.com/torvalds/linux/blob/v6.12/kernel/time/posix-timers.c 0fa1d351877b13d5df44d293f4418b567db37aac95822ae88c0573e2565b92a0
+https://github.com/torvalds/linux/blob/v6.12/kernel/sched/syscalls.c a9c89bc6e1eca2587f39518718aa0a53fd8ef646f16927a0252e5fa7f25b5804
+https://github.com/torvalds/linux/blob/v6.12/ipc/sem.c 90ceb133a960be01b8c6f865a931752594df83a6c9dbee9d92853974cb1c8943
+https://github.com/torvalds/linux/blob/v6.12/mm/mincore.c 78e7483660a12fd27d07e6ed2d75784126b7efa9d431decb4ab6d1b59ea8d524
+https://github.com/torvalds/linux/blob/v6.12/fs/utimes.c 46bf2d1bf8bb22f604cc6ca05877010b987f9b90389f64cf275f0782598bab44
+https://github.com/torvalds/linux/blob/v6.12/kernel/signal.c e93c014e2354c8806dfe3504c4f274cab250df0251745e1fd9af9c60616e9326
+https://github.com/torvalds/linux/blob/v6.12/kernel/exec_domain.c 3598a408c67b7f7291f5ae436a021ac262891649816856bb9a1b55cab1f8260f
+/*-
+ * SPDX-License-Identifier: BSD-3-Clause
+ *
+ * Copyright (c) 2002 Doug Rabson
+ * Copyright (c) 1994-1995 Søren Schmidt
+ * All rights reserved.
+ *
+ * Redistribution and use in source and binary forms, with or without
+ * modification, are permitted provided that the following conditions
+ * are met:
+ * 1. Redistributions of source code must retain the above copyright
+ *    notice, this list of conditions and the following disclaimer
+ *    in this position and unchanged.
+ * 2. Redistributions in binary form must reproduce the above copyright
+ *    notice, this list of conditions and the following disclaimer in the
+ *    documentation and/or other materials provided with the distribution.
+ * 3. The name of the author may not be used to endorse or promote products
+ *    derived from this software without specific prior written permission
+ *
+ * THIS SOFTWARE IS PROVIDED BY THE AUTHOR ``AS IS'' AND ANY EXPRESS OR
+ * IMPLIED WARRANTIES, INCLUDING, BUT NOT LIMITED TO, THE IMPLIED WARRANTIES
+ * OF MERCHANTABILITY AND FITNESS FOR A PARTICULAR PURPOSE ARE DISCLAIMED.
+ * IN NO EVENT SHALL THE AUTHOR BE LIABLE FOR ANY DIRECT, INDIRECT,
+ * INCIDENTAL, SPECIAL, EXEMPLARY, OR CONSEQUENTIAL DAMAGES (INCLUDING, BUT
+ * NOT LIMITED TO, PROCUREMENT OF SUBSTITUTE GOODS OR SERVICES; LOSS OF USE,
+ * DATA, OR PROFITS; OR BUSINESS INTERRUPTION) HOWEVER CAUSED AND ON ANY
+ * THEORY OF LIABILITY, WHETHER IN CONTRACT, STRICT LIABILITY, OR TORT
+ * (INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE OF
+ * THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
+ */

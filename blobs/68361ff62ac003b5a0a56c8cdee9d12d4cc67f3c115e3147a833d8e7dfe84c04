@@ -1,0 +1,65 @@
+#!/usr/bin/env python3
+"""Read-only evidence extraction for the 035e3f candidate. No build or guest execution."""
+import argparse
+import collections
+import hashlib
+import json
+from pathlib import Path
+import re
+import tempfile
+
+EVENT = re.compile(r'pid=(\d+)\s+NOAH035E3F_(ENTER|RETURN|REJECT) hosttid=(\d+) guesttid=(-?\d+) seq=(\d+) nr=(\d+) a0=([0-9a-f]+) a1=([0-9a-f]+) a2=([0-9a-f]+) ret=(-?\d+)')
+PROCESS_CALLS = {56,57,58,59,322}
+NAMES = {56:'clone',57:'fork',58:'vfork',59:'execve',60:'exit',202:'futex',218:'set_tid_address',231:'exit_group',273:'set_robust_list',322:'execveat'}
+FOCUS = ('fork-joined','exec-joined','popen-joined','fork-joined-delay','popen-joined-delay','direct-exec','rearm','live-refusal','tls','c-joined-fork','c-joined-exec','condition','threadexit')
+
+def analyse(events):
+    seen={}; pending={}; history=collections.defaultdict(lambda: collections.deque(maxlen=8)); rejected=[]; terminal=[]
+    for i,line in enumerate(events):
+        m=EVENT.search(line)
+        if not m: continue
+        pid,phase,host,guest,seq,nr,a0,a1,a2,ret=m.groups()
+        nr=int(nr); thread=(pid,host,guest); key=(*thread,seq,nr)
+        if phase=='ENTER': pending[key]=line
+        else: pending.pop(key,None)
+        if phase=='REJECT' and nr in PROCESS_CALLS:
+            rejected.append({'event':line,'preceding_same_process_threads':{'/'.join(t):list(h) for t,h in history.items() if t[0]==pid},'open_calls_same_process':[v for k,v in pending.items() if k[0]==pid]})
+        if nr in {60,231} and phase=='ENTER': terminal.append(line)
+        history[thread].append(line);seen[thread]=line
+    return {'threads_last_events':{'/'.join(k):v for k,v in seen.items()}, 'unpaired_enters_in_retained_window':list(pending.values()),'process_rejections':rejected,'exit_entries':terminal,'warning':'The retained event window is truncated; an unpaired ENTER can be a normal non-returning exit or exec, or an incomplete window. It does not by itself prove a deadlock.'}
+
+def selftest():
+    a='pid=8 NOAH035E3F_ENTER hosttid=22 guesttid=9 seq=1 nr=202 a0=100 a1=80 a2=2 ret=0'
+    b='pid=8 NOAH035E3F_ENTER hosttid=21 guesttid=8 seq=2 nr=56 a0=1200011 a1=0 a2=0 ret=0'
+    c=b.replace('ENTER','REJECT').replace('ret=0','ret=-95')
+    r=analyse([a,b,c]);assert len(r['process_rejections'])==1 and r['process_rejections'][0]['open_calls_same_process']==[a]
+    assert len(r['threads_last_events'])==2
+    print('WSL035E3G_SELFTEST_OK')
+
+def main():
+    ap=argparse.ArgumentParser(description=__doc__);ap.add_argument('--run',action='store_true');ap.add_argument('--selftest',action='store_true');ap.add_argument('--report',type=Path,default=Path.home()/'Downloads/wsl-for-mac-035e3f-report-fr6_uovf.json');a=ap.parse_args()
+    if a.selftest: selftest();return
+    if not a.run: ap.error('Use --run or --selftest')
+    p=a.report.expanduser();
+    if not p.is_file() or p.is_symlink() or p.stat().st_size>64*1024**2: raise SystemExit('Missing or unsafe report: '+str(p))
+    raw=p.read_bytes();data=json.loads(raw);evidence=data.get('thread_evidence')
+    if not isinstance(evidence,dict) or not evidence: raise SystemExit('Report has no 035e3f thread_evidence')
+    result={'input_sha256':hashlib.sha256(raw).hexdigest(),'input_verdict':data.get('verdict'),'baseline_unchanged':data.get('baseline_unchanged'),'workspace_removed':data.get('workspace_removed'),'cases':{},'limitations':'Read-only extraction from existing report. No new runtime tests, no backend patch. Event tails are not full traces.'}
+    for name in FOCUS:
+        item=evidence.get('lifecycle-'+name)
+        if not isinstance(item,dict): print('MISSING',name);continue
+        events=item.get('events_tail',[]);critical=item.get('critical',[]);audit=analyse(events)
+        result['cases'][name]={'case_result':data.get('candidate',{}).get('quiescent_cases',{}).get(name),'critical':critical,'events_tail':events,'event_counts':item.get('event_counts',{}),'analysis':audit}
+        print('CASE',name,'events',len(events),'threads',len(audit['threads_last_events']),'rejections',len(audit['process_rejections']))
+        for line in critical:
+            if any(s in line for s in ('HOST_BUSY','QUIESCENT','REFUSED','CPU_ERROR','STATE_MISMATCH')):print(line)
+        for refusal in audit['process_rejections'][-2:]:
+            print('REJECT',refusal['event'])
+            for k,lines in refusal['preceding_same_process_threads'].items():
+                print('LAST_BEFORE_REJECT',k,lines[-1])
+    fd,out=tempfile.mkstemp(prefix='wsl-for-mac-035e3g-evidence-',suffix='.json',dir=Path.home()/'Downloads')
+    import os
+    with os.fdopen(fd,'w') as stream:json.dump(result,stream,indent=2);stream.write('\n')
+    print('WSL035E3G_REPORT',out)
+    print('WSL035E3G_VERDICT EVIDENCE_EXTRACTED')
+if __name__=='__main__':main()

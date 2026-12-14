@@ -1,0 +1,36 @@
+import sys, pathlib as P, subprocess as S, tempfile, os
+root=P.Path(sys.argv[1]); runner=P.Path(sys.argv[2]); total=0
+with tempfile.TemporaryDirectory(prefix='runner-tests-') as tmp:
+ t=P.Path(tmp); io=root/'io-fixture.elf'; stack=root/'stack-fixture.elf'
+ def check(name,args,code,out=b'',err=None,data=b''):
+  global total
+  r=S.run([str(runner),*map(str,args)],input=data,capture_output=True,timeout=10,env=dict(os.environ,WSL_TEST_SECRET='do-not-inherit'))
+  if r.returncode!=code or r.stdout!=out or (err is None and r.stderr) or (err is not None and err.encode() not in r.stderr):raise RuntimeError((name,r.returncode,r.stdout,r.stderr))
+  total+=1;print('RUNNER_CASE_OK',name,flush=True)
+ def alter(name,code):
+  b=bytearray(stack.read_bytes());b[4096:4096+len(code)]=code;p=t/name;p.write_bytes(b);return p
+ check('pipe-five',['--',io],42,b'hello',data=b'hello')
+ check('pipe-short',['--',io],42,b'ab',data=b'ab')
+ check('pipe-eof',['--',io],42)
+ check('stack-arguments',['--env','MODE=demo\n','--',stack,'hello\n'],2,b'hello\nMODE=demo\n')
+ # Guest writes argc to exit, no environment inheritance: inspect envp[0] via exit.
+ # mov rdi,[rsp+24]; mov eax,60; syscall. argc=1, envp[0] at rsp+24.
+ noenv=alter('no-env',bytes.fromhex('488b7c2418 b83c000000 0f05'))
+ check('empty-env',['--',noenv],0)
+ check('bad-env',['--env','X','--',stack],125,err='invalid environment')
+ check('too-many-args',['--',stack]+['a']*16,125,err='usage:')
+ check('oversize-string',['--',stack,'a'*4096],125,err='initial stack rejected')
+ check('missing', [t/'missing'],125,err='ELF input rejected')
+ check('directory',[t],125,err='ELF input rejected')
+ sy=t/'symlink';sy.symlink_to(io);check('symlink',[sy],125,err='ELF input rejected')
+ fifo=t/'fifo';os.mkfifo(fifo);check('fifo',[fifo],125,err='ELF input rejected')
+ big=t/'big';big.write_bytes(b'\0'*(1024*1024+1));check('oversize-file',[big],125,err='ELF input rejected')
+ malformed=t/'bad';malformed.write_bytes(b'\0'*64);check('malformed',[malformed],125,err='ELF format')
+ dynamic=t/'dyn';b=bytearray(stack.read_bytes());b[16]=3;dynamic.write_bytes(b);check('dynamic-rejected',[dynamic],125,err='ELF format')
+ check('unsupported',[alter('unsupported',b'\xcc')],125,err='unsupported guest instruction')
+ check('budget',[alter('loop',b'\xeb\xfe')],125,err='instruction budget exhausted')
+ # jmp to unmapped 0x403000
+ check('fault',[alter('fault',bytes.fromhex('e9fb1f0000'))],125,err='guest memory fault')
+ check('unknown-syscall',[alter('unknown',bytes.fromhex('b8e7030000 0f05 89c7 b83c000000 0f05'))],218)
+ check('unmapped-phdr',[root/'fixture.elf'],125,err='initial stack rejected')
+ print('SOFT_RUNNER_OK %d/%d'%(total,total))

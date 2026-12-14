@@ -1,0 +1,14 @@
+/Users/fernando/.noah/releases/0.24.nApHQHxO/abi-029f63.portable032e.dmnojyqx/abi-033l-interpreter.l37ag_k1/source/src/main.c:204:1: warning: function declared 'noreturn' should not return [-Winvalid-noreturn]
+  204 | }
+      | ^
+In file included from /Users/fernando/.noah/releases/0.24.nApHQHxO/abi-029f63.portable032e.dmnojyqx/abi-033l-interpreter.l37ag_k1/source/src/main.c:331:
+/Users/fernando/.noah/releases/0.24.nApHQHxO/abi-029f63.portable032e.dmnojyqx/abi-033l-interpreter.l37ag_k1/source/include/cpu-bridge-033f.inc:415:1: warning: duplicate 'static' declaration specifier [-Wduplicate-decl-specifier]
+  415 | static int dw033k1_record(int dbfd,const struct stat *st,uint32_t mode,bool create){
+      | ^~~~~~
+/Users/fernando/.noah/releases/0.24.nApHQHxO/abi-029f63.portable032e.dmnojyqx/abi-033l-interpreter.l37ag_k1/source/src/main.c:521:16: warning: unknown attribute '_Noreturn' ignored [-Wunknown-attributes]
+  521 | __attribute__((noreturn))
+      |                ^~~~~~~~
+/Library/Developer/CommandLineTools/usr/lib/clang/17/include/stdnoreturn.h:17:18: note: expanded from macro 'noreturn'
+   17 | #define noreturn _Noreturn
+      |                  ^~~~~~~~~
+3 warnings generated.

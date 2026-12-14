@@ -1,0 +1,108 @@
+{
+  "prior_checkpoint": "/Users/fernando/.noah/releases/0.24.nApHQHxO/abi-029f63.portable032e.dmnojyqx/abi-034a7-native-home.m9_b56ul",
+  "prior_report_sha256": "e5b2ac7ce66871d8c822119a67f7834ed27a7060b8e40282afbe2a2b9b0dfa52",
+  "prior_regressions_historical": 151,
+  "prior_regressions_rerun": false,
+  "focused_regressions_reused": 26,
+  "pure_intel": {
+    "arch": "x86_64",
+    "sha256": "dea521d8fed118e7483efd3881e8d99d3915827f5e3278dd4c99a0082b6cc893",
+    "dependencies": "/Users/fernando/.noah/releases/0.24.nApHQHxO/abi-029f63.portable032e.dmnojyqx/abi-034a7-native-home.m9_b56ul/noah-x86_64:\n\t/usr/lib/libsqlite3.dylib (compatibility version 9.0.0, current version 360.1.0)\n\t/usr/lib/libSystem.B.dylib (compatibility version 1.0.0, current version 1351.0.0)\n",
+    "hypervisor_free": true
+  },
+  "intel_test_executable": {
+    "path": "/Users/fernando/.noah/releases/0.24.nApHQHxO/abi-029f63.portable032e.dmnojyqx/abi-034a7-native-home.m9_b56ul/noah-x86_64",
+    "sha256": "dea521d8fed118e7483efd3881e8d99d3915827f5e3278dd4c99a0082b6cc893"
+  },
+  "unicorn_sha256": "51c4a6f3ce22628ecd3acd1c49b921a818ffb989ca2c473134cc7eb06094f256",
+  "arm64_runtime_executed": false,
+  "full_root_volume": {
+    "image": "/Users/fernando/.noah/releases/0.24.nApHQHxO/abi-029f63.portable032e.dmnojyqx/abi-034a8-dpkg-layout.v6ai2m31/full-xenial/xenial-case-sensitive.sparseimage",
+    "mountpoint": "/Users/fernando/.noah/releases/0.24.nApHQHxO/abi-029f63.portable032e.dmnojyqx/abi-034a8-dpkg-layout.v6ai2m31/full-xenial/volume",
+    "format": "Case-sensitive APFS",
+    "mounted": false,
+    "case_sensitive": true,
+    "detached": true
+  },
+  "import_checkpoint": {
+    "path": "/Users/fernando/.noah/releases/0.24.nApHQHxO/abi-029f63.portable032e.dmnojyqx/abi-034a3-native-inode.n68x5xur",
+    "image_sha256": "d483abd6a8d59d2758f806637e3064747eea7b0f4a8904df54fa5df77f5d44ab",
+    "report_sha256": "87c8979c989e6ca0a87e7be09109512c6f9dc02b824a7bdc35cdafce98224dd7"
+  },
+  "native_inode_key_verified": true,
+  "reused_inode_records": 13081,
+  "full_rootfs": {
+    "source": "/Users/fernando/.noah/experimental/022s.yNaeNdi6/xenial-amd64.tgz",
+    "sha256": "e62cfaadc8221dfa1d6ddd0439a35e7e0b5b2a9840561a16156b257937b9c56c",
+    "entries": 13066,
+    "regular": 10864,
+    "directories": 1346,
+    "hardlinks": 0,
+    "symlinks": 863,
+    "bytes": 338322497,
+    "special_not_materialized": [],
+    "owner_records": 13081,
+    "passed": true,
+    "exit": 0,
+    "stdout": "Linux x86_64\nID=501\nHOME=/home/fernando\nID=ubuntu\nbash\nWSL034A_WRITE=42\nWSL034A_FULL_ROOT_OK\n",
+    "archive_unchanged": true
+  },
+  "identity_preflight": {
+    "created": [
+      "home",
+      "tmp"
+    ],
+    "records": {
+      ".": {
+        "uid": 0,
+        "gid": 0,
+        "mode": "0o755",
+        "host_mode": "0o700"
+      },
+      "etc": {
+        "uid": 0,
+        "gid": 0,
+        "mode": "0o755",
+        "host_mode": "0o700"
+      },
+      "etc/passwd": {
+        "uid": 0,
+        "gid": 0,
+        "mode": "0o644",
+        "host_mode": "0o600"
+      },
+      "etc/group": {
+        "uid": 0,
+        "gid": 0,
+        "mode": "0o644",
+        "host_mode": "0o600"
+      },
+      "home": {
+        "uid": 0,
+        "gid": 0,
+        "mode": "0o755",
+        "host_mode": "0o700"
+      },
+      "tmp": {
+        "uid": 0,
+        "gid": 0,
+        "mode": "0o1777",
+        "host_mode": "0o700"
+      }
+    },
+    "primary_gid_matches": 1,
+    "uid_matches": 1,
+    "legacy_home": true,
+    "name": "fernando"
+  },
+  "dpkg_preflight": {
+    "created": [
+      "var/lib/dpkg/updates"
+    ],
+    "status_sha256": "e2ae33d160173c942be858844bd20935d7bd16b00743b42048bdb32ef7442779"
+  },
+  "legacy_identity_migrated": true,
+  "dpkg_status_unchanged": true,
+  "production_unchanged": true,
+  "source_unchanged": true
+}

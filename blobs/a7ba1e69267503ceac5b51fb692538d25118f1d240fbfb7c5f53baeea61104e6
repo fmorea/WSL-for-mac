@@ -1,0 +1,780 @@
+
+/* DARWIN_WSL_MM_VALIDATOR_015F7 */
+
+struct mm;
+
+extern void dw_mm_check(
+    const char *, unsigned long long);
+
+extern void dw_mm_check_one(
+    struct mm *, const char *);
+#include <assert.h>
+
+/* DARWIN_WSL_ASSERT_HOOK_015F4 */
+
+extern void dw_assert_rtn(
+    const char *, const char *,
+    int, const char *)
+    __attribute__((noreturn));
+
+extern void dw_host_trace(
+    const char *, ...);
+
+#define __assert_rtn dw_assert_rtn
+
+#include <stdlib.h>
+#include <stdbool.h>
+#include <sys/mman.h>
+#include <strings.h>
+
+#include "common.h"
+#include "util/list.h"
+#include "mm.h"
+#include "vmm.h"
+#include "noah.h"
+
+#include "linux/mman.h"
+
+#include "x86/vm.h"
+#include "x86/specialreg.h"
+
+/* 
+ * Manage kernel memory space allocated by kmap.
+ * Some members related to user memory space such as start_brk are meaningless in vkern_mm.
+ */
+struct mm vkern_mm;
+
+void init_mmap(struct mm *mm);
+
+const gaddr_t user_addr_max = 0x0000007fc0000000ULL;
+
+gaddr_t
+kmap(void *ptr, size_t size, hv_memory_flags_t flags)
+{
+  static uint64_t noah_kern_brk = user_addr_max;
+
+  assert((size & 0xfff) == 0);
+  assert(((uint64_t) ptr & 0xfff) == 0);
+
+  pthread_rwlock_wrlock(&vkern_mm.alloc_lock);
+
+  record_region(&vkern_mm, ptr, noah_kern_brk, size, hv_mflag_to_linux_mprot(flags), -1, -1, 0);
+  vmm_mmap(noah_kern_brk, size, flags, ptr);
+  noah_kern_brk += size;
+
+  pthread_rwlock_unlock(&vkern_mm.alloc_lock);
+
+  return noah_kern_brk - size;
+}
+
+uint64_t pml4[NR_PAGE_ENTRY] __page_aligned = {
+  [0] = PTE_U | PTE_W | PTE_P,
+};
+gaddr_t pml4_ptr;
+
+uint64_t pdp[NR_PAGE_ENTRY] __page_aligned = {
+  /* straight mapping */
+#include "pdp.h"
+};
+
+void
+init_page()
+{
+  pml4_ptr = kmap(pml4, 0x1000, HV_MEMORY_READ | HV_MEMORY_WRITE);
+  pml4[0] |= kmap(pdp, 0x1000, HV_MEMORY_READ | HV_MEMORY_WRITE) & 0x000ffffffffff000ul;
+
+  vmm_write_vmcs(VMCS_GUEST_CR0, CR0_PG | CR0_PE | CR0_NE);
+  vmm_write_vmcs(VMCS_GUEST_CR3, pml4_ptr);
+}
+
+uint64_t gdt[3] __page_aligned = {
+  [SEG_NULL] = 0,                  // NULL SEL
+  [SEG_CODE] = 0x0020980000000000, // CODE SEL
+  [SEG_DATA] = 0x0000900000000000, // DATA SEL
+};
+gaddr_t gdt_ptr;
+
+void
+init_segment()
+{
+  kmap(gdt, 0x1000, HV_MEMORY_READ | HV_MEMORY_WRITE);
+
+  vmm_write_vmcs(VMCS_GUEST_GDTR_BASE, gdt_ptr);
+  vmm_write_vmcs(VMCS_GUEST_GDTR_LIMIT, 3 * 8 - 1);
+
+  vmm_write_vmcs(VMCS_GUEST_TR_BASE, 0);
+  vmm_write_vmcs(VMCS_GUEST_TR_LIMIT, 0);
+  vmm_write_vmcs(VMCS_GUEST_TR_AR, 0x0000008b);
+
+  vmm_write_vmcs(VMCS_GUEST_LDTR_BASE, 0);
+  vmm_write_vmcs(VMCS_GUEST_LDTR_LIMIT, 0);
+  vmm_write_vmcs(VMCS_GUEST_LDTR_AR, DESC_UNUSABLE);
+
+  vmm_write_vmcs(VMCS_GUEST_IDTR_BASE, 0);
+  vmm_write_vmcs(VMCS_GUEST_IDTR_LIMIT, 0xffff);
+
+  uint32_t codeseg_ar = 0x0000209B;
+  uint32_t dataseg_ar = 0x00000093;
+  vmm_write_vmcs(VMCS_GUEST_CS_BASE, 0);
+  vmm_write_vmcs(VMCS_GUEST_CS_LIMIT, 0);
+  vmm_write_vmcs(VMCS_GUEST_CS_AR, codeseg_ar);
+
+  vmm_write_vmcs(VMCS_GUEST_DS_BASE, 0);
+  vmm_write_vmcs(VMCS_GUEST_DS_LIMIT, 0);
+  vmm_write_vmcs(VMCS_GUEST_DS_AR, dataseg_ar);
+
+  vmm_write_vmcs(VMCS_GUEST_ES, 0);
+  vmm_write_vmcs(VMCS_GUEST_ES_BASE, 0);
+  vmm_write_vmcs(VMCS_GUEST_ES_LIMIT, 0);
+  vmm_write_vmcs(VMCS_GUEST_ES_AR, dataseg_ar);
+
+  vmm_write_vmcs(VMCS_GUEST_FS, 0);
+  vmm_write_vmcs(VMCS_GUEST_FS_BASE, 0);
+  vmm_write_vmcs(VMCS_GUEST_FS_LIMIT, 0);
+  vmm_write_vmcs(VMCS_GUEST_FS_AR, dataseg_ar);
+
+  vmm_write_vmcs(VMCS_GUEST_GS, 0);
+  vmm_write_vmcs(VMCS_GUEST_GS_BASE, 0);
+  vmm_write_vmcs(VMCS_GUEST_GS_LIMIT, 0);
+  vmm_write_vmcs(VMCS_GUEST_GS_AR, dataseg_ar);
+
+  vmm_write_vmcs(VMCS_GUEST_SS, 0);
+  vmm_write_vmcs(VMCS_GUEST_SS_BASE, 0);
+  vmm_write_vmcs(VMCS_GUEST_SS_LIMIT, 0);
+  vmm_write_vmcs(VMCS_GUEST_SS_AR, dataseg_ar);
+
+  vmm_write_register(HV_X86_CS, GSEL(SEG_CODE, 0));
+  vmm_write_register(HV_X86_DS, GSEL(SEG_DATA, 0));
+  vmm_write_register(HV_X86_ES, GSEL(SEG_DATA, 0));
+  vmm_write_register(HV_X86_FS, GSEL(SEG_DATA, 0));
+  vmm_write_register(HV_X86_GS, GSEL(SEG_DATA, 0));
+  vmm_write_register(HV_X86_SS, GSEL(SEG_DATA, 0));
+  vmm_write_register(HV_X86_TR, 0);
+  vmm_write_register(HV_X86_LDTR, 0);
+}
+
+void
+init_mm(struct mm *mm)
+{
+  bzero(mm, sizeof(struct mm));
+  init_mmap(mm);
+
+  INIT_LIST_HEAD(&mm->mm_regions);
+  RB_INIT(&mm->mm_region_tree);
+  pthread_rwlock_init(&mm->alloc_lock, NULL);
+}
+
+void *
+guest_to_host(gaddr_t gaddr)
+{
+  struct mm_region *region = find_region(gaddr, proc.mm);
+  if (!region) {
+    region = find_region(gaddr, &vkern_mm);
+  }
+  if (!region) {
+    return NULL;
+  }
+  return region->haddr + gaddr - region->gaddr;
+}
+
+
+int
+region_compare(struct mm_region *r1, struct mm_region *r2)
+{
+  if (r1->gaddr >= r2->gaddr + r2->size) {
+    return 1;
+  }
+  if (r1->gaddr + r1->size <= r2->gaddr) {
+    return -1;
+  }
+  
+  return 0;
+}
+
+RB_GENERATE(mm_region_tree, mm_region, tree, region_compare);
+
+struct mm_region*
+/* Look up the mm_region which gaddr in [mm_region->gaddr, +size) */
+find_region(gaddr_t gaddr, struct mm *mm)
+{
+  struct mm_region find = {.gaddr = gaddr, .size = 1};
+  return RB_FIND(mm_region_tree, &mm->mm_region_tree, &find);
+}
+
+struct mm_region*
+/* Look up the lowest mm_region that overlaps with the region */
+find_region_range(gaddr_t gaddr, size_t size, struct mm *mm)
+{
+
+  /* DARWIN_WSL_MEMORY_015F6 */
+
+  if (size == 0 || gaddr + size < gaddr)
+    return NULL;
+
+  struct mm_region key = {
+      .gaddr = gaddr,
+      .size = size
+  };
+
+  struct mm_region *first =
+      RB_FIND(mm_region_tree,
+              &mm->mm_region_tree,
+              &key);
+
+  if (!first)
+    return NULL;
+
+  /*
+   * Walk predecessors in address order.
+   * The immediate left child of an RB node
+   * is not necessarily its predecessor.
+   */
+
+  for (;;) {
+
+    struct mm_region *previous =
+        RB_PREV(mm_region_tree,
+                &mm->mm_region_tree,
+                first);
+
+    if (!previous ||
+        region_compare(&key, previous) != 0)
+      break;
+
+    first = previous;
+  }
+
+  return first;
+
+}
+
+void
+split_region(struct mm *mm, struct mm_region *region, gaddr_t gaddr)
+{
+  dw_mm_check_one(mm, "split-before");
+
+  assert(is_page_aligned((void*)gaddr, PAGE_4KB));
+
+  struct mm_region *tail = malloc(sizeof(struct mm_region));
+  int offset = gaddr - region->gaddr;
+  tail->haddr = region->haddr + offset;
+  tail->gaddr = gaddr;
+  tail->size = region->size - offset;
+  tail->prot = region->prot;
+  tail->mm_flags = region->mm_flags;
+  tail->mm_fd = region->mm_fd;
+  tail->pgoff = region->pgoff;
+
+  region->size = offset;
+  list_add(&tail->list, &region->list);
+  RB_INSERT(mm_region_tree, &mm->mm_region_tree, tail);
+  dw_mm_check_one(mm, "split-after");
+
+}
+
+struct mm_region*
+record_region(struct mm *mm, void *haddr, gaddr_t gaddr, size_t size, int prot, int mm_flags, int mm_fd, int pgoff)
+{
+  dw_mm_check_one(mm, "record-before");
+
+  assert(gaddr != 0);
+
+  struct mm_region *region = malloc(sizeof *region);
+  *region = (struct mm_region) {
+    .haddr = haddr,
+    .gaddr = gaddr,
+    .size = size,
+    .prot = prot,
+    .mm_flags = mm_flags,
+    .mm_fd = mm_fd,
+    .pgoff = pgoff
+  };
+
+  if (RB_INSERT(mm_region_tree, &mm->mm_region_tree, region) != NULL) {
+    panic("recording overlapping regions\n");
+  }
+  struct mm_region *prev = RB_PREV(mm_region_tree, &mm->mm_region_tree, region);
+  if (prev == NULL) {
+    list_add(&region->list, &mm->mm_regions);
+  } else {
+    list_add(&region->list, &prev->list);
+  }
+
+  dw_mm_check_one(mm, "record-after");
+  return region;
+}
+
+bool
+is_region_private(struct mm_region *region)
+{
+  return !(region->mm_flags & LINUX_MAP_SHARED) && region->mm_fd == -1;
+}
+
+void
+destroy_mm(struct mm *mm)
+{
+  dw_mm_check_one(mm, "destroy-before");
+
+  struct list_head *list, *t;
+  list_for_each_safe (list, t, &mm->mm_regions) {
+    struct mm_region *r = list_entry(list, struct mm_region, list);
+    munmap(r->haddr, r->size);
+    vmm_munmap(r->gaddr, r->size);
+    free(r);
+  }
+  RB_INIT(&mm->mm_region_tree);
+  INIT_LIST_HEAD(&mm->mm_regions);
+  dw_mm_check_one(mm, "destroy-after");
+
+}
+
+DEFINE_SYSCALL(madvise, gaddr_t, addr, size_t, length, int, advice)
+{
+  printk("madvise is not implemented\n");
+  return 0;
+
+}
+
+DEFINE_SYSCALL(mlock, gaddr_t, addr, size_t, length)
+{
+  printk("mlock is not implemented\n");
+  return 0;
+}
+
+DEFINE_SYSCALL(munlock, gaddr_t, addr, size_t, length)
+{
+  printk("munlock is not implemented\n");
+  return 0;
+}
+
+DEFINE_SYSCALL(brk, unsigned long, brk)
+{
+
+  pthread_rwlock_wrlock(
+      &proc.mm->alloc_lock);
+
+  uint64_t current =
+      proc.mm->current_brk;
+
+  uint64_t result = current;
+
+  const uint64_t page =
+      PAGE_SIZE(PAGE_4KB);
+
+  /*
+   * Linux brk(0) reports the current break.
+   * Failed requests return the old break.
+   */
+
+  if (brk == 0 ||
+      brk < proc.mm->start_brk ||
+      brk >= user_addr_max ||
+      brk > UINT64_MAX - page)
+    goto out;
+
+  uint64_t old_page =
+      roundup(current, page);
+
+  uint64_t new_page =
+      roundup(brk, page);
+
+  if (new_page > old_page) {
+
+    size_t length =
+        new_page - old_page;
+
+    /*
+     * Do not overwrite an existing mapping
+     * unrelated to the heap.
+     */
+
+    if (find_region_range(
+            old_page, length, proc.mm))
+      goto out;
+
+    gaddr_t mapped = do_mmap(
+        old_page,
+        length,
+        PROT_READ | PROT_WRITE,
+        LINUX_PROT_READ | LINUX_PROT_WRITE,
+        LINUX_MAP_PRIVATE |
+        LINUX_MAP_FIXED |
+        LINUX_MAP_ANONYMOUS,
+        -1,
+        0);
+
+    if (mapped != old_page)
+      goto out;
+
+  } else if (new_page < old_page) {
+
+    int rc = do_munmap(
+        new_page,
+        old_page - new_page);
+
+    if (rc < 0)
+      goto out;
+  }
+
+  /*
+   * Preserve the exact byte-level break,
+   * not merely its rounded page address.
+   */
+
+  proc.mm->current_brk = brk;
+
+  result = brk;
+
+out:
+
+  pthread_rwlock_unlock(
+      &proc.mm->alloc_lock);
+
+  return result;
+
+}
+
+DEFINE_SYSCALL(get_mempolicy, gaddr_t, policy, gaddr_t, nmask, unsigned long, maxnode, unsigned long, addr, unsigned long, flags)
+{
+  maxnode = roundup(maxnode, sizeof(unsigned long));
+  if (flags != 0) {
+    printk("get_mempolicy: unsupported flags: 0x%lx\n", flags);
+    return -LINUX_ENOSYS;
+  }
+  assert(addr == 0);
+  int policy_val = LINUX_MPOL_DEFAULT;
+  if (copy_to_user(policy, &policy_val, sizeof policy_val))
+    return -LINUX_EFAULT;
+  size_t size = maxnode / 64;
+  unsigned long mask[size];
+  memset(mask, 0, sizeof mask);
+  if (copy_to_user(nmask, mask, sizeof mask))
+    return -LINUX_EFAULT;
+  return 0;
+}
+
+DEFINE_SYSCALL(msync, gaddr_t, addr, size_t, len, int, flags)
+{
+  struct mm_region *region = find_region(addr, proc.mm);
+  if (!region || addr - region->gaddr >= len || len + addr - region->gaddr > region->size) {
+    return -LINUX_ENOMEM;
+  }
+  
+  if (flags & ~(LINUX_MS_ASYNC | LINUX_MS_SYNC | LINUX_MS_INVALIDATE)) {
+    return -LINUX_EINVAL;
+  }
+  int dflags = 0;
+  if (flags & LINUX_MS_ASYNC) dflags |= MS_ASYNC;
+  if (flags & LINUX_MS_SYNC) dflags |= MS_SYNC;
+  if (flags & LINUX_MS_INVALIDATE) dflags |= MS_INVALIDATE;
+  
+  return syswrap(msync(addr - region->gaddr + region->haddr, len, dflags));
+}
+
+
+/* DARWIN_WSL_MM_VALIDATOR_015F7 */
+
+#include <mach/mach.h>
+#include <mach/mach_vm.h>
+#include <stddef.h>
+#include <stdint.h>
+#include <errno.h>
+#include <unistd.h>
+#include <stdio.h>
+
+extern void dw_host_trace(const char *, ...);
+
+static _Thread_local const char *
+dw_mm_last_stage = "initial";
+
+static _Thread_local unsigned long long
+dw_mm_last_syscall;
+
+struct dw_mm_context {
+    const char *stage;
+    const char *space;
+
+    struct list_head *head;
+    struct list_head *next;
+    struct list_head *previous;
+
+    uint64_t previous_end;
+    unsigned int count;
+};
+
+/*
+ * Read metadata through Mach.
+ * An invalid pointer becomes a diagnostic
+ * error instead of an immediate dereference.
+ */
+
+static bool
+dw_mm_read(const void *source,
+           void *destination,
+           size_t length)
+{
+    if (!source)
+        return false;
+
+    mach_vm_size_t copied = 0;
+
+    kern_return_t rc =
+        mach_vm_read_overwrite(
+            mach_task_self(),
+            (mach_vm_address_t)
+                (uintptr_t)source,
+            (mach_vm_size_t)length,
+            (mach_vm_address_t)
+                (uintptr_t)destination,
+            &copied);
+
+    return rc == KERN_SUCCESS &&
+           copied == length;
+}
+
+static void
+dw_mm_failure(struct dw_mm_context *c,
+              const char *reason,
+              const void *node,
+              const struct mm_region *r)
+{
+    dw_host_trace(
+        "MM_INVARIANT_FAILED "
+        "space=%s stage=%s reason=%s "
+        "node=%p visited=%u "
+        "last_good=%s last_syscall=%llu",
+        c->space,
+        c->stage,
+        reason,
+        node,
+        c->count,
+        dw_mm_last_stage,
+        dw_mm_last_syscall);
+
+    if (r) {
+
+        dw_host_trace(
+            "MM_INVALID_REGION "
+            "node=%p host=%p "
+            "guest=0x%llx size=0x%llx "
+            "prot=0x%x prev=%p next=%p",
+            node,
+            r->haddr,
+            (unsigned long long)r->gaddr,
+            (unsigned long long)r->size,
+            r->prot,
+            (void *)r->list.prev,
+            (void *)r->list.next);
+    }
+
+    /*
+     * Do not invoke interactive panic().
+     * Stop this corrupted process only.
+     */
+
+    fprintf(stderr,
+        "DW_MM_INVARIANT_FAILED "
+        "%s %s %s\n",
+        c->space,
+        c->stage,
+        reason);
+
+    _exit(87);
+}
+
+/*
+ * Walk the RB tree in address order.
+ * Compare every node with the corresponding
+ * element of the linked list.
+ */
+
+static void
+dw_mm_walk(struct dw_mm_context *c,
+           struct mm_region *node,
+           struct mm_region *parent,
+           unsigned int depth)
+{
+    if (!node)
+        return;
+
+    if (depth >= 128 ||
+        c->count >= 65536) {
+
+        dw_mm_failure(
+            c, "TREE_LIMIT_OR_CYCLE",
+            node, NULL);
+    }
+
+    struct mm_region r;
+
+    if (!dw_mm_read(
+            node, &r, sizeof r)) {
+
+        dw_mm_failure(
+            c, "UNREADABLE_TREE_NODE",
+            node, NULL);
+    }
+
+    if (RB_PARENT(&r, tree) != parent) {
+
+        dw_mm_failure(
+            c, "TREE_PARENT_MISMATCH",
+            node, &r);
+    }
+
+    dw_mm_walk(
+        c,
+        RB_LEFT(&r, tree),
+        node,
+        depth + 1);
+
+    struct list_head *link =
+        (struct list_head *)(
+            (uintptr_t)node +
+            offsetof(struct mm_region, list));
+
+    if (c->next != link) {
+
+        dw_mm_failure(
+            c, "TREE_LIST_NODE_MISMATCH",
+            node, &r);
+    }
+
+    if (r.list.prev != c->previous) {
+
+        dw_mm_failure(
+            c, "LIST_PREVIOUS_MISMATCH",
+            node, &r);
+    }
+
+    if (!r.haddr ||
+        !r.gaddr ||
+        !r.size) {
+
+        dw_mm_failure(
+            c, "ZERO_REGION_FIELD",
+            node, &r);
+    }
+
+    if (((uintptr_t)r.haddr & 4095) ||
+        (r.gaddr & 4095) ||
+        (r.size & 4095)) {
+
+        dw_mm_failure(
+            c, "REGION_NOT_PAGE_ALIGNED",
+            node, &r);
+    }
+
+    if (r.gaddr + r.size < r.gaddr ||
+        (uintptr_t)r.haddr + r.size <
+            (uintptr_t)r.haddr) {
+
+        dw_mm_failure(
+            c, "REGION_ADDRESS_OVERFLOW",
+            node, &r);
+    }
+
+    if (r.gaddr < c->previous_end) {
+
+        dw_mm_failure(
+            c, "OVERLAPPING_REGIONS",
+            node, &r);
+    }
+
+    if (r.prot & ~7) {
+
+        dw_mm_failure(
+            c, "INVALID_PROTECTION",
+            node, &r);
+    }
+
+    c->count++;
+
+    c->previous_end =
+        r.gaddr + r.size;
+
+    c->previous = link;
+    c->next = r.list.next;
+
+    dw_mm_walk(
+        c,
+        RB_RIGHT(&r, tree),
+        node,
+        depth + 1);
+}
+
+void
+dw_mm_check_one(struct mm *mm,
+                const char *stage)
+{
+    int saved_errno = errno;
+
+    if (!getenv("DARWIN_WSL_MM_CHECK"))
+        return;
+
+    /*
+     * Avoid unsynchronized checks of
+     * multi-threaded guest processes.
+     */
+
+    if (proc.nr_tasks > 1)
+        return;
+
+    struct mm snapshot;
+
+    struct dw_mm_context c = {
+        .stage = stage,
+        .space = mm == &vkern_mm ?
+            "kernel" : "user"
+    };
+
+    if (!dw_mm_read(
+            mm, &snapshot, sizeof snapshot)) {
+
+        dw_mm_failure(
+            &c, "UNREADABLE_MM", mm, NULL);
+    }
+
+    c.head = &mm->mm_regions;
+    c.previous = c.head;
+    c.next = snapshot.mm_regions.next;
+
+    dw_mm_walk(
+        &c,
+        RB_ROOT(&snapshot.mm_region_tree),
+        NULL,
+        0);
+
+    if (c.next != c.head) {
+
+        dw_mm_failure(
+            &c, "LIST_HAS_EXTRA_NODES",
+            c.next, NULL);
+    }
+
+    if (snapshot.mm_regions.prev !=
+        c.previous) {
+
+        dw_mm_failure(
+            &c, "LIST_TAIL_MISMATCH",
+            snapshot.mm_regions.prev,
+            NULL);
+    }
+
+    dw_mm_last_stage = stage;
+
+    errno = saved_errno;
+}
+
+void
+dw_mm_check(const char *stage,
+            unsigned long long syscall_number)
+{
+    if (!getenv("DARWIN_WSL_MM_CHECK"))
+        return;
+
+    dw_mm_last_syscall = syscall_number;
+
+    dw_mm_check_one(&vkern_mm, stage);
+    dw_mm_check_one(proc.mm, stage);
+}

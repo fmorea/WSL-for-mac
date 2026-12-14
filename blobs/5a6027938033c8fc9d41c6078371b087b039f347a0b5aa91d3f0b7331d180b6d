@@ -1,0 +1,1550 @@
+{
+  "engine_path": "/Users/fernando/.noah/releases/0.24.nApHQHxO/abi-029f63.portable032e.dmnojyqx/abi-035b-package-install.vgmbf0r3/noah-x86_64",
+  "engine_sha256": "b03fc55fc182c83a13a20231e2639af89ea8bc2d3228b05a867b1a68bfcf9f21",
+  "unicorn_sha256": "51c4a6f3ce22628ecd3acd1c49b921a818ffb989ca2c473134cc7eb06094f256",
+  "prior_image_sha256": "c6174c1dee9fa11c0e386ce158895f7202af10c9beda70f6496ae4682995f5b4",
+  "donor": "/Users/fernando/.noah/sequoia/terminal-015a.xW1Kpz/candidate-021h.5ykreu7e/ubuntu",
+  "restored": true,
+  "payload_clean": false,
+  "resolved_companions": [
+    "python3.5-minimal.list",
+    "python3.5-minimal.md5sums",
+    "python3.5-minimal.postinst",
+    "python3.5-minimal.postrm",
+    "python3.5-minimal.preinst",
+    "python3.5-minimal.prerm",
+    "python3.5.list",
+    "python3.5.md5sums",
+    "python3.5.postinst",
+    "python3.5.prerm"
+  ],
+  "runtime_provisioned": [
+    "/var/cache/apt/archives/partial",
+    "/var/lib/apt/lists/partial",
+    "/run/lock"
+  ],
+  "restored_paths": [
+    {
+      "path": "/etc/rcS.d",
+      "kind": "directory",
+      "mode": "0o755",
+      "uid": 0,
+      "gid": 0,
+      "packages": [
+        "sysv-rc:all"
+      ],
+      "sha256": null,
+      "donor": "/Users/fernando/.noah/sequoia/apt-gcc-fixed.TFDlyr/ubuntu"
+    },
+    {
+      "path": "/var/lock",
+      "kind": "symlink",
+      "mode": "0o37777777777",
+      "uid": 0,
+      "gid": 0,
+      "packages": [
+        "base-files:amd64"
+      ],
+      "sha256": null,
+      "donor": "/Users/fernando/.noah/sequoia/native-final-014g.fpXuCP/ubuntu"
+    },
+    {
+      "path": "/etc/default/rcS",
+      "kind": "regular",
+      "mode": "0o644",
+      "uid": 0,
+      "gid": 0,
+      "packages": [
+        "initscripts:amd64"
+      ],
+      "sha256": "61e8cdf3debb2b4f53b83926e65178ddec8937663d6971e608d8e1660fdf9afd",
+      "donor": "/Users/fernando/.noah/sequoia/apt-gcc-fixed.TFDlyr/ubuntu"
+    },
+    {
+      "path": "/etc/init.d/README",
+      "kind": "regular",
+      "mode": "0o644",
+      "uid": 0,
+      "gid": 0,
+      "packages": [
+        "sysv-rc:all"
+      ],
+      "sha256": "048f72671888694f442e17c8f3d1ec5b6509fab537eacfb5acf95c6cdff91691",
+      "donor": "/Users/fernando/.noah/sequoia/apt-gcc-fixed.TFDlyr/ubuntu"
+    },
+    {
+      "path": "/etc/init.d/rcS",
+      "kind": "regular",
+      "mode": "0o755",
+      "uid": 0,
+      "gid": 0,
+      "packages": [
+        "sysv-rc:all"
+      ],
+      "sha256": "93ddb20455e8dc3ad6dcd9aa178bf908e0e1ae88afaa9a470d040e90c0846c0c",
+      "donor": "/Users/fernando/.noah/sequoia/apt-gcc-fixed.TFDlyr/ubuntu"
+    },
+    {
+      "path": "/etc/perl/CPAN",
+      "kind": "directory",
+      "mode": "0o755",
+      "uid": 0,
+      "gid": 0,
+      "packages": [
+        "perl:amd64"
+      ],
+      "sha256": null,
+      "donor": "/Users/fernando/.noah/sequoia/native-final-014g.fpXuCP/ubuntu"
+    },
+    {
+      "path": "/etc/perl/Net",
+      "kind": "directory",
+      "mode": "0o755",
+      "uid": 0,
+      "gid": 0,
+      "packages": [
+        "perl:amd64"
+      ],
+      "sha256": null,
+      "donor": "/Users/fernando/.noah/sequoia/native-final-014g.fpXuCP/ubuntu"
+    },
+    {
+      "path": "/etc/rc0.d/README",
+      "kind": "regular",
+      "mode": "0o644",
+      "uid": 0,
+      "gid": 0,
+      "packages": [
+        "sysv-rc:all"
+      ],
+      "sha256": "734513538d7b4604d402e97838ed1ba7ccf935ce3fec0473d0ef6014f4f019e5",
+      "donor": "/Users/fernando/.noah/sequoia/apt-gcc-fixed.TFDlyr/ubuntu"
+    },
+    {
+      "path": "/etc/rc1.d/README",
+      "kind": "regular",
+      "mode": "0o644",
+      "uid": 0,
+      "gid": 0,
+      "packages": [
+        "sysv-rc:all"
+      ],
+      "sha256": "78ff58e9676705920c84fd0931b0042eac523ee72f288f9dbc0aa2bb92a3320b",
+      "donor": "/Users/fernando/.noah/sequoia/apt-gcc-fixed.TFDlyr/ubuntu"
+    },
+    {
+      "path": "/etc/rc2.d/README",
+      "kind": "regular",
+      "mode": "0o644",
+      "uid": 0,
+      "gid": 0,
+      "packages": [
+        "sysv-rc:all"
+      ],
+      "sha256": "c79b5a500bb0db214e600f1701841320f15c28604ed845116dd52342e208e1dd",
+      "donor": "/Users/fernando/.noah/sequoia/apt-gcc-fixed.TFDlyr/ubuntu"
+    },
+    {
+      "path": "/etc/rc3.d/README",
+      "kind": "regular",
+      "mode": "0o644",
+      "uid": 0,
+      "gid": 0,
+      "packages": [
+        "sysv-rc:all"
+      ],
+      "sha256": "c79b5a500bb0db214e600f1701841320f15c28604ed845116dd52342e208e1dd",
+      "donor": "/Users/fernando/.noah/sequoia/apt-gcc-fixed.TFDlyr/ubuntu"
+    },
+    {
+      "path": "/etc/rc4.d/README",
+      "kind": "regular",
+      "mode": "0o644",
+      "uid": 0,
+      "gid": 0,
+      "packages": [
+        "sysv-rc:all"
+      ],
+      "sha256": "c79b5a500bb0db214e600f1701841320f15c28604ed845116dd52342e208e1dd",
+      "donor": "/Users/fernando/.noah/sequoia/apt-gcc-fixed.TFDlyr/ubuntu"
+    },
+    {
+      "path": "/etc/rc5.d/README",
+      "kind": "regular",
+      "mode": "0o644",
+      "uid": 0,
+      "gid": 0,
+      "packages": [
+        "sysv-rc:all"
+      ],
+      "sha256": "c79b5a500bb0db214e600f1701841320f15c28604ed845116dd52342e208e1dd",
+      "donor": "/Users/fernando/.noah/sequoia/apt-gcc-fixed.TFDlyr/ubuntu"
+    },
+    {
+      "path": "/etc/rc6.d/README",
+      "kind": "regular",
+      "mode": "0o644",
+      "uid": 0,
+      "gid": 0,
+      "packages": [
+        "sysv-rc:all"
+      ],
+      "sha256": "8e67f275c0fbd881ad1221ab9d19b542b81f5c3e07fe55dc78e13d233d733439",
+      "donor": "/Users/fernando/.noah/sequoia/apt-gcc-fixed.TFDlyr/ubuntu"
+    },
+    {
+      "path": "/etc/rcS.d/README",
+      "kind": "regular",
+      "mode": "0o644",
+      "uid": 0,
+      "gid": 0,
+      "packages": [
+        "sysv-rc:all"
+      ],
+      "sha256": "e8773ddc9e9982969a50a5901f868c38fdd3e4f4dda7bcd11c1c72f3c145d66e",
+      "donor": "/Users/fernando/.noah/sequoia/apt-gcc-fixed.TFDlyr/ubuntu"
+    },
+    {
+      "path": "/etc/sysctl.d/README",
+      "kind": "regular",
+      "mode": "0o644",
+      "uid": 0,
+      "gid": 0,
+      "packages": [
+        "procps:amd64"
+      ],
+      "sha256": "88978d4781eba81cbfc8a041b12d355534022fad2c76381f52df968b23e51740",
+      "donor": "/Users/fernando/.noah/sequoia/apt-gcc-fixed.TFDlyr/ubuntu"
+    },
+    {
+      "path": "/etc/terminfo/README",
+      "kind": "regular",
+      "mode": "0o644",
+      "uid": 0,
+      "gid": 0,
+      "packages": [
+        "ncurses-base:all"
+      ],
+      "sha256": "cfc3399b782bb0ecb14b9727dbd5ffd82ef774d473f6c47c39e621f8f4850603",
+      "donor": "/Users/fernando/.noah/sequoia/apt-gcc-fixed.TFDlyr/ubuntu"
+    },
+    {
+      "path": "/etc/perl/Net/libnet.cfg",
+      "kind": "regular",
+      "mode": "0o644",
+      "uid": 0,
+      "gid": 0,
+      "packages": [
+        "perl:amd64"
+      ],
+      "sha256": "6179f0c7112f52be4e05571528a5bbfd534e3a6832b4a3fe48c5b62232a02436",
+      "donor": "/Users/fernando/.noah/sequoia/native-final-014g.fpXuCP/ubuntu"
+    }
+  ],
+  "deferred_paths": [
+    {
+      "path": "/etc/X11",
+      "reason": "[Errno 2] No such file or directory: '/Users/fernando/.noah/sequoia/terminal-015a.xW1Kpz/candidate-0201f.8w3xf6rm/ubuntu/etc/X11'; [Errno 2] No such file or directory: '/Users/fernando/.noah/sequoia/terminal-015a.xW1Kpz/candidate-021b.j7ytia6c/ubuntu/etc/X11'; [Errno 2] No such file or directory: '/Users/fernando/.noah/sequoia/terminal-015a.xW1Kpz/candidate-021f.a075klta/ubuntu/etc/X11'; [Errno 2] No such file or directory: '/Users/fernando/.noah/sequoia/terminal-015a.xW1Kpz/candidate-021g.8nxyrof0/ubuntu/etc/X11'; [Errno 2] No such file or directory: '/Users/fernando/.noah/sequoia/terminal-015a.xW1Kpz/candidate-021h.5ykreu7e/ubuntu/etc/X11'",
+      "packages": [
+        "systemd:amd64"
+      ]
+    },
+    {
+      "path": "/etc/X11/xinit",
+      "reason": "missing or unsafe parent",
+      "packages": [
+        "systemd:amd64"
+      ]
+    },
+    {
+      "path": "/etc/modules-load.d/modules.conf",
+      "reason": "unresolved symlink target",
+      "packages": [
+        "systemd:amd64"
+      ]
+    },
+    {
+      "path": "/etc/X11/xinit/xinitrc.d",
+      "reason": "missing or unsafe parent",
+      "packages": [
+        "systemd:amd64"
+      ]
+    },
+    {
+      "path": "/usr/share/man/man7/PAM.7.gz",
+      "reason": "unresolved symlink target",
+      "packages": [
+        "libpam-runtime:all"
+      ]
+    }
+  ],
+  "remaining_paths": [
+    "/etc/X11",
+    "/etc/X11/xinit",
+    "/etc/X11/xinit/xinitrc.d",
+    "/etc/modules-load.d/modules.conf",
+    "/usr/share/man/man7/PAM.7.gz"
+  ],
+  "payload_audit": {
+    "libquadmath0:amd64": {
+      "present": 9,
+      "missing": [],
+      "unresolved": [],
+      "md5_checked": 1,
+      "md5_mismatches": []
+    },
+    "libpam-runtime:all": {
+      "present": 43,
+      "missing": [
+        "/usr/share/man/man7/PAM.7.gz"
+      ],
+      "unresolved": [],
+      "md5_checked": 18,
+      "md5_mismatches": []
+    },
+    "libncurses5:amd64": {
+      "present": 17,
+      "missing": [],
+      "unresolved": [],
+      "md5_checked": 4,
+      "md5_mismatches": []
+    },
+    "libgomp1:amd64": {
+      "present": 9,
+      "missing": [],
+      "unresolved": [],
+      "md5_checked": 1,
+      "md5_mismatches": []
+    },
+    "python3.5:amd64": {
+      "present": 36,
+      "missing": [],
+      "unresolved": [],
+      "md5_checked": 16,
+      "md5_mismatches": []
+    },
+    "libatomic1:amd64": {
+      "present": 9,
+      "missing": [],
+      "unresolved": [],
+      "md5_checked": 1,
+      "md5_mismatches": []
+    },
+    "libpython3-stdlib:amd64": {
+      "present": 8,
+      "missing": [],
+      "unresolved": [],
+      "md5_checked": 3,
+      "md5_mismatches": []
+    },
+    "cpp:amd64": {
+      "present": 20,
+      "missing": [],
+      "unresolved": [],
+      "md5_checked": 6,
+      "md5_mismatches": []
+    },
+    "libapt-pkg5.0:amd64": {
+      "present": 142,
+      "missing": [],
+      "unresolved": [],
+      "md5_checked": 47,
+      "md5_mismatches": []
+    },
+    "libaudit1:amd64": {
+      "present": 11,
+      "missing": [],
+      "unresolved": [],
+      "md5_checked": 3,
+      "md5_mismatches": []
+    },
+    "readline-common:all": {
+      "present": 20,
+      "missing": [],
+      "unresolved": [],
+      "md5_checked": 8,
+      "md5_mismatches": []
+    },
+    "makedev:all": {
+      "present": 15,
+      "missing": [],
+      "unresolved": [],
+      "md5_checked": 5,
+      "md5_mismatches": []
+    },
+    "tree:amd64": {
+      "present": 14,
+      "missing": [],
+      "unresolved": [],
+      "md5_checked": 6,
+      "md5_mismatches": []
+    },
+    "libtinfo5:amd64": {
+      "present": 16,
+      "missing": [],
+      "unresolved": [],
+      "md5_checked": 5,
+      "md5_mismatches": []
+    },
+    "libgdbm3:amd64": {
+      "present": 13,
+      "missing": [],
+      "unresolved": [],
+      "md5_checked": 4,
+      "md5_mismatches": []
+    },
+    "perl-base:amd64": {
+      "present": 594,
+      "missing": [],
+      "unresolved": [],
+      "md5_checked": 484,
+      "md5_mismatches": []
+    },
+    "libudev1:amd64": {
+      "present": 11,
+      "missing": [],
+      "unresolved": [],
+      "md5_checked": 3,
+      "md5_mismatches": []
+    },
+    "libattr1:amd64": {
+      "present": 11,
+      "missing": [],
+      "unresolved": [],
+      "md5_checked": 3,
+      "md5_mismatches": []
+    },
+    "libss2:amd64": {
+      "present": 11,
+      "missing": [],
+      "unresolved": [],
+      "md5_checked": 3,
+      "md5_mismatches": []
+    },
+    "libexpat1:amd64": {
+      "present": 15,
+      "missing": [],
+      "unresolved": [],
+      "md5_checked": 4,
+      "md5_mismatches": []
+    },
+    "libcc1-0:amd64": {
+      "present": 9,
+      "missing": [],
+      "unresolved": [],
+      "md5_checked": 1,
+      "md5_mismatches": []
+    },
+    "less:amd64": {
+      "present": 27,
+      "missing": [],
+      "unresolved": [],
+      "md5_checked": 13,
+      "md5_mismatches": []
+    },
+    "make:amd64": {
+      "present": 24,
+      "missing": [],
+      "unresolved": [],
+      "md5_checked": 15,
+      "md5_mismatches": []
+    },
+    "liblzma5:amd64": {
+      "present": 14,
+      "missing": [],
+      "unresolved": [],
+      "md5_checked": 6,
+      "md5_mismatches": []
+    },
+    "libpam-modules-bin:amd64": {
+      "present": 27,
+      "missing": [],
+      "unresolved": [],
+      "md5_checked": 14,
+      "md5_mismatches": []
+    },
+    "grep:amd64": {
+      "present": 26,
+      "missing": [],
+      "unresolved": [],
+      "md5_checked": 13,
+      "md5_mismatches": []
+    },
+    "libssl1.0.0:amd64": {
+      "present": 27,
+      "missing": [],
+      "unresolved": [],
+      "md5_checked": 16,
+      "md5_mismatches": []
+    },
+    "base-passwd:amd64": {
+      "present": 41,
+      "missing": [],
+      "unresolved": [],
+      "md5_checked": 17,
+      "md5_mismatches": []
+    },
+    "e2fslibs:amd64": {
+      "present": 13,
+      "missing": [],
+      "unresolved": [],
+      "md5_checked": 4,
+      "md5_mismatches": []
+    },
+    "liblz4-1:amd64": {
+      "present": 11,
+      "missing": [],
+      "unresolved": [],
+      "md5_checked": 3,
+      "md5_mismatches": []
+    },
+    "libmpx0:amd64": {
+      "present": 11,
+      "missing": [],
+      "unresolved": [],
+      "md5_checked": 2,
+      "md5_mismatches": []
+    },
+    "debianutils:amd64": {
+      "present": 103,
+      "missing": [],
+      "unresolved": [],
+      "md5_checked": 69,
+      "md5_mismatches": []
+    },
+    "mime-support:all": {
+      "present": 40,
+      "missing": [],
+      "unresolved": [],
+      "md5_checked": 13,
+      "md5_mismatches": []
+    },
+    "python3:amd64": {
+      "present": 30,
+      "missing": [],
+      "unresolved": [],
+      "md5_checked": 6,
+      "md5_mismatches": []
+    },
+    "libgcrypt20:amd64": {
+      "present": 15,
+      "missing": [],
+      "unresolved": [],
+      "md5_checked": 7,
+      "md5_mismatches": []
+    },
+    "libncursesw5:amd64": {
+      "present": 17,
+      "missing": [],
+      "unresolved": [],
+      "md5_checked": 4,
+      "md5_mismatches": []
+    },
+    "bash:amd64": {
+      "present": 43,
+      "missing": [],
+      "unresolved": [],
+      "md5_checked": 22,
+      "md5_mismatches": []
+    },
+    "libuuid1:amd64": {
+      "present": 11,
+      "missing": [],
+      "unresolved": [],
+      "md5_checked": 3,
+      "md5_mismatches": []
+    },
+    "libgpm2:amd64": {
+      "present": 10,
+      "missing": [],
+      "unresolved": [],
+      "md5_checked": 3,
+      "md5_mismatches": []
+    },
+    "libdb5.3:amd64": {
+      "present": 14,
+      "missing": [],
+      "unresolved": [],
+      "md5_checked": 5,
+      "md5_mismatches": []
+    },
+    "vim:amd64": {
+      "present": 14,
+      "missing": [],
+      "unresolved": [],
+      "md5_checked": 4,
+      "md5_mismatches": []
+    },
+    "libcilkrts5:amd64": {
+      "present": 9,
+      "missing": [],
+      "unresolved": [],
+      "md5_checked": 1,
+      "md5_mismatches": []
+    },
+    "libcap2-bin:amd64": {
+      "present": 23,
+      "missing": [],
+      "unresolved": [],
+      "md5_checked": 12,
+      "md5_mismatches": []
+    },
+    "debconf:all": {
+      "present": 195,
+      "missing": [],
+      "unresolved": [],
+      "md5_checked": 146,
+      "md5_mismatches": []
+    },
+    "zlib1g:amd64": {
+      "present": 11,
+      "missing": [],
+      "unresolved": [],
+      "md5_checked": 3,
+      "md5_mismatches": []
+    },
+    "libpython3.5:amd64": {
+      "present": 16,
+      "missing": [],
+      "unresolved": [],
+      "md5_checked": 2,
+      "md5_mismatches": []
+    },
+    "hostname:amd64": {
+      "present": 24,
+      "missing": [],
+      "unresolved": [],
+      "md5_checked": 4,
+      "md5_mismatches": []
+    },
+    "multiarch-support:amd64": {
+      "present": 7,
+      "missing": [],
+      "unresolved": [],
+      "md5_checked": 1,
+      "md5_mismatches": []
+    },
+    "init:amd64": {
+      "present": 7,
+      "missing": [],
+      "unresolved": [],
+      "md5_checked": 2,
+      "md5_mismatches": []
+    },
+    "systemd-sysv:amd64": {
+      "present": 25,
+      "missing": [],
+      "unresolved": [],
+      "md5_checked": 7,
+      "md5_mismatches": []
+    },
+    "mawk:amd64": {
+      "present": 25,
+      "missing": [],
+      "unresolved": [],
+      "md5_checked": 16,
+      "md5_mismatches": []
+    },
+    "gzip:amd64": {
+      "present": 45,
+      "missing": [],
+      "unresolved": [],
+      "md5_checked": 28,
+      "md5_mismatches": []
+    },
+    "libubsan0:amd64": {
+      "present": 9,
+      "missing": [],
+      "unresolved": [],
+      "md5_checked": 1,
+      "md5_mismatches": []
+    },
+    "libtsan0:amd64": {
+      "present": 9,
+      "missing": [],
+      "unresolved": [],
+      "md5_checked": 1,
+      "md5_mismatches": []
+    },
+    "hello:amd64": {
+      "present": 15,
+      "missing": [],
+      "unresolved": [],
+      "md5_checked": 6,
+      "md5_mismatches": []
+    },
+    "libglib2.0-0:amd64": {
+      "present": 36,
+      "missing": [],
+      "unresolved": [],
+      "md5_checked": 15,
+      "md5_mismatches": []
+    },
+    "gpgv:amd64": {
+      "present": 12,
+      "missing": [],
+      "unresolved": [],
+      "md5_checked": 4,
+      "md5_mismatches": []
+    },
+    "libpython3.5-stdlib:amd64": {
+      "present": 586,
+      "missing": [],
+      "unresolved": [],
+      "md5_checked": 538,
+      "md5_mismatches": []
+    },
+    "libcap2:amd64": {
+      "present": 11,
+      "missing": [],
+      "unresolved": [],
+      "md5_checked": 3,
+      "md5_mismatches": []
+    },
+    "bsdutils:amd64": {
+      "present": 30,
+      "missing": [],
+      "unresolved": [],
+      "md5_checked": 18,
+      "md5_mismatches": []
+    },
+    "dash:amd64": {
+      "present": 19,
+      "missing": [],
+      "unresolved": [],
+      "md5_checked": 8,
+      "md5_mismatches": []
+    },
+    "mc-data:all": {
+      "present": 385,
+      "missing": [],
+      "unresolved": [],
+      "md5_checked": 241,
+      "md5_mismatches": []
+    },
+    "gcc-6-base:amd64": {
+      "present": 14,
+      "missing": [],
+      "unresolved": [],
+      "md5_checked": 4,
+      "md5_mismatches": []
+    },
+    "gnupg:amd64": {
+      "present": 50,
+      "missing": [],
+      "unresolved": [],
+      "md5_checked": 31,
+      "md5_mismatches": []
+    },
+    "unzip:amd64": {
+      "present": 28,
+      "missing": [],
+      "unresolved": [],
+      "md5_checked": 16,
+      "md5_mismatches": []
+    },
+    "linux-libc-dev:amd64": {
+      "present": 815,
+      "missing": [],
+      "unresolved": [],
+      "md5_checked": 770,
+      "md5_mismatches": []
+    },
+    "mount:amd64": {
+      "present": 38,
+      "missing": [],
+      "unresolved": [],
+      "md5_checked": 21,
+      "md5_mismatches": []
+    },
+    "libsystemd0:amd64": {
+      "present": 11,
+      "missing": [],
+      "unresolved": [],
+      "md5_checked": 3,
+      "md5_mismatches": []
+    },
+    "libdpkg-perl:all": {
+      "present": 133,
+      "missing": [],
+      "unresolved": [],
+      "md5_checked": 103,
+      "md5_mismatches": []
+    },
+    "libzstd1:amd64": {
+      "present": 11,
+      "missing": [],
+      "unresolved": [],
+      "md5_checked": 3,
+      "md5_mismatches": []
+    },
+    "libc6:amd64": {
+      "present": 326,
+      "missing": [],
+      "unresolved": [],
+      "md5_checked": 287,
+      "md5_mismatches": []
+    },
+    "libasan2:amd64": {
+      "present": 9,
+      "missing": [],
+      "unresolved": [],
+      "md5_checked": 1,
+      "md5_mismatches": []
+    },
+    "libfdisk1:amd64": {
+      "present": 11,
+      "missing": [],
+      "unresolved": [],
+      "md5_checked": 2,
+      "md5_mismatches": []
+    },
+    "libpcre3:amd64": {
+      "present": 24,
+      "missing": [],
+      "unresolved": [],
+      "md5_checked": 9,
+      "md5_mismatches": []
+    },
+    "libdevmapper1.02.1:amd64": {
+      "present": 10,
+      "missing": [],
+      "unresolved": [],
+      "md5_checked": 3,
+      "md5_mismatches": []
+    },
+    "gcc:amd64": {
+      "present": 38,
+      "missing": [],
+      "unresolved": [],
+      "md5_checked": 4,
+      "md5_mismatches": []
+    },
+    "libperl5.22:amd64": {
+      "present": 478,
+      "missing": [],
+      "unresolved": [],
+      "md5_checked": 338,
+      "md5_mismatches": []
+    },
+    "coreutils:amd64": {
+      "present": 234,
+      "missing": [],
+      "unresolved": [],
+      "md5_checked": 216,
+      "md5_mismatches": []
+    },
+    "file:amd64": {
+      "present": 18,
+      "missing": [],
+      "unresolved": [],
+      "md5_checked": 7,
+      "md5_mismatches": []
+    },
+    "e2fsprogs:amd64": {
+      "present": 122,
+      "missing": [],
+      "unresolved": [],
+      "md5_checked": 56,
+      "md5_mismatches": []
+    },
+    "tar:amd64": {
+      "present": 30,
+      "missing": [],
+      "unresolved": [],
+      "md5_checked": 14,
+      "md5_mismatches": []
+    },
+    "libbz2-1.0:amd64": {
+      "present": 12,
+      "missing": [],
+      "unresolved": [],
+      "md5_checked": 3,
+      "md5_mismatches": []
+    },
+    "libkmod2:amd64": {
+      "present": 11,
+      "missing": [],
+      "unresolved": [],
+      "md5_checked": 3,
+      "md5_mismatches": []
+    },
+    "libutempter0:amd64": {
+      "present": 16,
+      "missing": [],
+      "unresolved": [],
+      "md5_checked": 5,
+      "md5_mismatches": []
+    },
+    "zip:amd64": {
+      "present": 21,
+      "missing": [],
+      "unresolved": [],
+      "md5_checked": 12,
+      "md5_mismatches": []
+    },
+    "libblkid1:amd64": {
+      "present": 11,
+      "missing": [],
+      "unresolved": [],
+      "md5_checked": 2,
+      "md5_mismatches": []
+    },
+    "bzip2:amd64": {
+      "present": 34,
+      "missing": [],
+      "unresolved": [],
+      "md5_checked": 14,
+      "md5_mismatches": []
+    },
+    "libmagic1:amd64": {
+      "present": 27,
+      "missing": [],
+      "unresolved": [],
+      "md5_checked": 7,
+      "md5_mismatches": []
+    },
+    "lsb-base:all": {
+      "present": 16,
+      "missing": [],
+      "unresolved": [],
+      "md5_checked": 8,
+      "md5_mismatches": []
+    },
+    "python3.5-minimal:amd64": {
+      "present": 17,
+      "missing": [],
+      "unresolved": [],
+      "md5_checked": 6,
+      "md5_mismatches": []
+    },
+    "liblsan0:amd64": {
+      "present": 9,
+      "missing": [],
+      "unresolved": [],
+      "md5_checked": 1,
+      "md5_mismatches": []
+    },
+    "procps:amd64": {
+      "present": 89,
+      "missing": [],
+      "unresolved": [],
+      "md5_checked": 45,
+      "md5_mismatches": []
+    },
+    "perl:amd64": {
+      "present": 81,
+      "missing": [],
+      "unresolved": [],
+      "md5_checked": 63,
+      "md5_mismatches": []
+    },
+    "libgpg-error0:amd64": {
+      "present": 12,
+      "missing": [],
+      "unresolved": [],
+      "md5_checked": 4,
+      "md5_mismatches": []
+    },
+    "nano:amd64": {
+      "present": 75,
+      "missing": [],
+      "unresolved": [],
+      "md5_checked": 59,
+      "md5_mismatches": []
+    },
+    "pkg-config:amd64": {
+      "present": 29,
+      "missing": [],
+      "unresolved": [],
+      "md5_checked": 13,
+      "md5_mismatches": []
+    },
+    "base-files:amd64": {
+      "present": 97,
+      "missing": [],
+      "unresolved": [],
+      "md5_checked": 30,
+      "md5_mismatches": []
+    },
+    "libisl15:amd64": {
+      "present": 11,
+      "missing": [],
+      "unresolved": [],
+      "md5_checked": 3,
+      "md5_mismatches": []
+    },
+    "libgmp10:amd64": {
+      "present": 12,
+      "missing": [],
+      "unresolved": [],
+      "md5_checked": 4,
+      "md5_mismatches": []
+    },
+    "sensible-utils:all": {
+      "present": 52,
+      "missing": [],
+      "unresolved": [],
+      "md5_checked": 15,
+      "md5_mismatches": []
+    },
+    "dpkg-dev:all": {
+      "present": 242,
+      "missing": [],
+      "unresolved": [],
+      "md5_checked": 199,
+      "md5_mismatches": []
+    },
+    "libssh2-1:amd64": {
+      "present": 13,
+      "missing": [],
+      "unresolved": [],
+      "md5_checked": 5,
+      "md5_mismatches": []
+    },
+    "patch:amd64": {
+      "present": 19,
+      "missing": [],
+      "unresolved": [],
+      "md5_checked": 9,
+      "md5_mismatches": []
+    },
+    "passwd:amd64": {
+      "present": 393,
+      "missing": [],
+      "unresolved": [],
+      "md5_checked": 298,
+      "md5_mismatches": []
+    },
+    "init-system-helpers:all": {
+      "present": 31,
+      "missing": [],
+      "unresolved": [],
+      "md5_checked": 13,
+      "md5_mismatches": []
+    },
+    "ncurses-base:all": {
+      "present": 75,
+      "missing": [],
+      "unresolved": [],
+      "md5_checked": 45,
+      "md5_mismatches": []
+    },
+    "libc-bin:amd64": {
+      "present": 58,
+      "missing": [],
+      "unresolved": [],
+      "md5_checked": 32,
+      "md5_mismatches": []
+    },
+    "libsemanage1:amd64": {
+      "present": 10,
+      "missing": [],
+      "unresolved": [],
+      "md5_checked": 3,
+      "md5_mismatches": []
+    },
+    "perl-modules-5.22:all": {
+      "present": 1236,
+      "missing": [],
+      "unresolved": [],
+      "md5_checked": 1043,
+      "md5_mismatches": []
+    },
+    "libseccomp2:amd64": {
+      "present": 11,
+      "missing": [],
+      "unresolved": [],
+      "md5_checked": 3,
+      "md5_mismatches": []
+    },
+    "libapparmor1:amd64": {
+      "present": 11,
+      "missing": [],
+      "unresolved": [],
+      "md5_checked": 3,
+      "md5_mismatches": []
+    },
+    "sysvinit-utils:amd64": {
+      "present": 23,
+      "missing": [],
+      "unresolved": [],
+      "md5_checked": 10,
+      "md5_mismatches": []
+    },
+    "xz-utils:amd64": {
+      "present": 45,
+      "missing": [],
+      "unresolved": [],
+      "md5_checked": 20,
+      "md5_mismatches": []
+    },
+    "libsemanage-common:all": {
+      "present": 13,
+      "missing": [],
+      "unresolved": [],
+      "md5_checked": 3,
+      "md5_mismatches": []
+    },
+    "python3-minimal:amd64": {
+      "present": 30,
+      "missing": [],
+      "unresolved": [],
+      "md5_checked": 15,
+      "md5_mismatches": []
+    },
+    "libgcc-5-dev:amd64": {
+      "present": 157,
+      "missing": [],
+      "unresolved": [],
+      "md5_checked": 131,
+      "md5_mismatches": []
+    },
+    "libdebconfclient0:amd64": {
+      "present": 11,
+      "missing": [],
+      "unresolved": [],
+      "md5_checked": 3,
+      "md5_mismatches": []
+    },
+    "libselinux1:amd64": {
+      "present": 10,
+      "missing": [],
+      "unresolved": [],
+      "md5_checked": 3,
+      "md5_mismatches": []
+    },
+    "systemd:amd64": {
+      "present": 700,
+      "missing": [
+        "/etc/X11",
+        "/etc/X11/xinit",
+        "/etc/X11/xinit/xinitrc.d",
+        "/etc/modules-load.d/modules.conf"
+      ],
+      "unresolved": [],
+      "md5_checked": 426,
+      "md5_mismatches": []
+    },
+    "dpkg:amd64": {
+      "present": 279,
+      "missing": [],
+      "unresolved": [],
+      "md5_checked": 131,
+      "md5_mismatches": []
+    },
+    "vim-common:amd64": {
+      "present": 96,
+      "missing": [],
+      "unresolved": [],
+      "md5_checked": 37,
+      "md5_mismatches": []
+    },
+    "libsqlite3-0:amd64": {
+      "present": 12,
+      "missing": [],
+      "unresolved": [],
+      "md5_checked": 4,
+      "md5_mismatches": []
+    },
+    "tmux:amd64": {
+      "present": 25,
+      "missing": [],
+      "unresolved": [],
+      "md5_checked": 16,
+      "md5_mismatches": []
+    },
+    "sysv-rc:all": {
+      "present": 39,
+      "missing": [],
+      "unresolved": [],
+      "md5_checked": 17,
+      "md5_mismatches": []
+    },
+    "apt:amd64": {
+      "present": 331,
+      "missing": [],
+      "unresolved": [],
+      "md5_checked": 156,
+      "md5_mismatches": []
+    },
+    "libmpfr4:amd64": {
+      "present": 17,
+      "missing": [],
+      "unresolved": [],
+      "md5_checked": 9,
+      "md5_mismatches": []
+    },
+    "diffutils:amd64": {
+      "present": 21,
+      "missing": [],
+      "unresolved": [],
+      "md5_checked": 12,
+      "md5_mismatches": []
+    },
+    "mc:amd64": {
+      "present": 112,
+      "missing": [],
+      "unresolved": [],
+      "md5_checked": 76,
+      "md5_mismatches": []
+    },
+    "g++:amd64": {
+      "present": 12,
+      "missing": [],
+      "unresolved": [],
+      "md5_checked": 0,
+      "md5_mismatches": []
+    },
+    "vim-runtime:all": {
+      "present": 1723,
+      "missing": [],
+      "unresolved": [],
+      "md5_checked": 1587,
+      "md5_mismatches": []
+    },
+    "libpam-modules:amd64": {
+      "present": 128,
+      "missing": [],
+      "unresolved": [],
+      "md5_checked": 99,
+      "md5_mismatches": []
+    },
+    "libmpc3:amd64": {
+      "present": 11,
+      "missing": [],
+      "unresolved": [],
+      "md5_checked": 3,
+      "md5_mismatches": []
+    },
+    "insserv:amd64": {
+      "present": 30,
+      "missing": [],
+      "unresolved": [],
+      "md5_checked": 10,
+      "md5_mismatches": []
+    },
+    "libstdc++6:amd64": {
+      "present": 23,
+      "missing": [],
+      "unresolved": [],
+      "md5_checked": 6,
+      "md5_mismatches": []
+    },
+    "binutils:amd64": {
+      "present": 221,
+      "missing": [],
+      "unresolved": [],
+      "md5_checked": 156,
+      "md5_mismatches": []
+    },
+    "libffi6:amd64": {
+      "present": 11,
+      "missing": [],
+      "unresolved": [],
+      "md5_checked": 3,
+      "md5_mismatches": []
+    },
+    "libaudit-common:all": {
+      "present": 12,
+      "missing": [],
+      "unresolved": [],
+      "md5_checked": 3,
+      "md5_mismatches": []
+    },
+    "gcc-5:amd64": {
+      "present": 67,
+      "missing": [],
+      "unresolved": [],
+      "md5_checked": 32,
+      "md5_mismatches": []
+    },
+    "libc-dev-bin:amd64": {
+      "present": 22,
+      "missing": [],
+      "unresolved": [],
+      "md5_checked": 11,
+      "md5_mismatches": []
+    },
+    "screen:amd64": {
+      "present": 74,
+      "missing": [],
+      "unresolved": [],
+      "md5_checked": 52,
+      "md5_mismatches": []
+    },
+    "libcomerr2:amd64": {
+      "present": 11,
+      "missing": [],
+      "unresolved": [],
+      "md5_checked": 3,
+      "md5_mismatches": []
+    },
+    "findutils:amd64": {
+      "present": 23,
+      "missing": [],
+      "unresolved": [],
+      "md5_checked": 13,
+      "md5_mismatches": []
+    },
+    "libpam0g:amd64": {
+      "present": 23,
+      "missing": [],
+      "unresolved": [],
+      "md5_checked": 11,
+      "md5_mismatches": []
+    },
+    "libmount1:amd64": {
+      "present": 11,
+      "missing": [],
+      "unresolved": [],
+      "md5_checked": 2,
+      "md5_mismatches": []
+    },
+    "g++-5:amd64": {
+      "present": 21,
+      "missing": [],
+      "unresolved": [],
+      "md5_checked": 4,
+      "md5_mismatches": []
+    },
+    "htop:amd64": {
+      "present": 18,
+      "missing": [],
+      "unresolved": [],
+      "md5_checked": 8,
+      "md5_mismatches": []
+    },
+    "login:amd64": {
+      "present": 183,
+      "missing": [],
+      "unresolved": [],
+      "md5_checked": 108,
+      "md5_mismatches": []
+    },
+    "bc:amd64": {
+      "present": 27,
+      "missing": [],
+      "unresolved": [],
+      "md5_checked": 15,
+      "md5_mismatches": []
+    },
+    "libevent-2.0-5:amd64": {
+      "present": 11,
+      "missing": [],
+      "unresolved": [],
+      "md5_checked": 3,
+      "md5_mismatches": []
+    },
+    "adduser:all": {
+      "present": 132,
+      "missing": [],
+      "unresolved": [],
+      "md5_checked": 60,
+      "md5_mismatches": []
+    },
+    "initscripts:amd64": {
+      "present": 60,
+      "missing": [],
+      "unresolved": [],
+      "md5_checked": 10,
+      "md5_mismatches": []
+    },
+    "libacl1:amd64": {
+      "present": 11,
+      "missing": [],
+      "unresolved": [],
+      "md5_checked": 3,
+      "md5_mismatches": []
+    },
+    "ncurses-bin:amd64": {
+      "present": 36,
+      "missing": [],
+      "unresolved": [],
+      "md5_checked": 21,
+      "md5_mismatches": []
+    },
+    "libprocps4:amd64": {
+      "present": 12,
+      "missing": [],
+      "unresolved": [],
+      "md5_checked": 4,
+      "md5_mismatches": []
+    },
+    "dh-python:all": {
+      "present": 61,
+      "missing": [],
+      "unresolved": [],
+      "md5_checked": 37,
+      "md5_mismatches": []
+    },
+    "libc6-dev:amd64": {
+      "present": 505,
+      "missing": [],
+      "unresolved": [],
+      "md5_checked": 456,
+      "md5_mismatches": []
+    },
+    "libslang2:amd64": {
+      "present": 15,
+      "missing": [],
+      "unresolved": [],
+      "md5_checked": 7,
+      "md5_mismatches": []
+    },
+    "cpp-5:amd64": {
+      "present": 20,
+      "missing": [],
+      "unresolved": [],
+      "md5_checked": 4,
+      "md5_mismatches": []
+    },
+    "libusb-0.1-4:amd64": {
+      "present": 12,
+      "missing": [],
+      "unresolved": [],
+      "md5_checked": 4,
+      "md5_mismatches": []
+    },
+    "libsepol1:amd64": {
+      "present": 10,
+      "missing": [],
+      "unresolved": [],
+      "md5_checked": 3,
+      "md5_mismatches": []
+    },
+    "libitm1:amd64": {
+      "present": 9,
+      "missing": [],
+      "unresolved": [],
+      "md5_checked": 1,
+      "md5_mismatches": []
+    },
+    "libmpdec2:amd64": {
+      "present": 11,
+      "missing": [],
+      "unresolved": [],
+      "md5_checked": 3,
+      "md5_mismatches": []
+    },
+    "ubuntu-keyring:all": {
+      "present": 12,
+      "missing": [],
+      "unresolved": [],
+      "md5_checked": 6,
+      "md5_mismatches": []
+    },
+    "libgcc1:amd64": {
+      "present": 11,
+      "missing": [],
+      "unresolved": [],
+      "md5_checked": 2,
+      "md5_mismatches": []
+    },
+    "libreadline6:amd64": {
+      "present": 19,
+      "missing": [],
+      "unresolved": [],
+      "md5_checked": 8,
+      "md5_mismatches": []
+    },
+    "util-linux:amd64": {
+      "present": 321,
+      "missing": [],
+      "unresolved": [],
+      "md5_checked": 272,
+      "md5_mismatches": []
+    },
+    "gcc-5-base:amd64": {
+      "present": 14,
+      "missing": [],
+      "unresolved": [],
+      "md5_checked": 4,
+      "md5_mismatches": []
+    },
+    "libustr-1.0-1:amd64": {
+      "present": 12,
+      "missing": [],
+      "unresolved": [],
+      "md5_checked": 4,
+      "md5_mismatches": []
+    },
+    "libpython3.5-minimal:amd64": {
+      "present": 237,
+      "missing": [],
+      "unresolved": [],
+      "md5_checked": 218,
+      "md5_mismatches": []
+    },
+    "sed:amd64": {
+      "present": 22,
+      "missing": [],
+      "unresolved": [],
+      "md5_checked": 12,
+      "md5_mismatches": []
+    },
+    "libsmartcols1:amd64": {
+      "present": 11,
+      "missing": [],
+      "unresolved": [],
+      "md5_checked": 3,
+      "md5_mismatches": []
+    },
+    "libstdc++-5-dev:amd64": {
+      "present": 786,
+      "missing": [],
+      "unresolved": [],
+      "md5_checked": 722,
+      "md5_mismatches": []
+    },
+    "libcryptsetup4:amd64": {
+      "present": 12,
+      "missing": [],
+      "unresolved": [],
+      "md5_checked": 4,
+      "md5_mismatches": []
+    }
+  },
+  "payload_summary": {
+    "restored_unique": 18,
+    "runtime_provisioned": 3,
+    "restored_kinds": {
+      "directory": 3,
+      "symlink": 1,
+      "regular": 14
+    },
+    "remaining_unique": 5,
+    "missing_package_paths": 5,
+    "md5_checked": 10826,
+    "md5_mismatches": 0,
+    "unresolved_paths": 0
+  },
+  "unknown_companions": [],
+  "valid_inventories": 173,
+  "status_after_sha256": "25b00aac3073692787591597fc14416bee4277429776fdae34ffda2fa3322ccd",
+  "restored_conffiles": 4,
+  "query_ok": true,
+  "index": {
+    "signature_exit": 0,
+    "hash_matches": true,
+    "files": {
+      "archive.ubuntu.com_ubuntu_dists_xenial_InRelease": {
+        "bytes": 246846,
+        "sha256": "30e9ff343d9ec0b64d28d27010bf472090bb3399b4b6bc5aee077085e920e89b"
+      },
+      "archive.ubuntu.com_ubuntu_dists_xenial_main_binary-amd64_Packages": {
+        "bytes": 7228243,
+        "sha256": "f6bd998e33ce5cc6fa43df47f191a78587e658b1b7fd29c7d065742acd4e5dd9"
+      }
+    }
+  },
+  "update_exit": 0,
+  "root_verified": true,
+  "apt_errors": [],
+  "standard_apt_ok": true,
+  "ordinary_ok": true,
+  "production_unchanged": true,
+  "prior_image_unchanged": true,
+  "engine_unchanged": true,
+  "volume_detached": true
+}

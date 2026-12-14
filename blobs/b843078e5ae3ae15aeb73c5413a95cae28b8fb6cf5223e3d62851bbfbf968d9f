@@ -1,0 +1,58 @@
+#include "soft-x86-032.h"
+#ifdef DW_FREESTANDING
+static struct dw_mmu mmu;
+#else
+#include <stdlib.h>
+static struct dw_mmu *arena;
+#define mmu (*arena)
+#endif
+static struct dw_x86 cpu;
+static unsigned count;
+#define CK(x) do{if(!(x))return __LINE__;count++;}while(0)
+static uint64_t sum(uint64_t a,uint64_t b,uint64_t c,uint64_t d,uint64_t e,uint64_t f){return a+2*b+3*c+4*d+5*e+6*f;}
+static int load(uint64_t a,const unsigned char*b,size_t n){return dw_mmu_write(&mmu,a,b,n,0);}
+int dw_x86_test(void){
+    const uint64_t a=0x10000,p=4096;
+    const unsigned char code[]={0xb8,1,0,0,0,0xbf,1,0,0,0,0xbe,2,0,0,0,0xba,3,0,0,0,0x41,0xba,4,0,0,0,0x41,0xb8,5,0,0,0,0x41,0xb9,6,0,0,0,0x0f,0x05,0x49,0x89,0xc4,0xb8,9,0,0,0,0x0f,0x05,0xcc};
+    dw_mmu_init(&mmu);dw_x86_init(&cpu,&mmu,a);
+    CK(dw_mmu_map(&mmu,a,2*p,3)==0);CK(load(a,code,sizeof code)==0);CK(dw_mmu_protect(&mmu,a,p,5)==0);
+    CK(dw_x86_run(&cpu,6)==DW_X86_BUDGET);CK(cpu.reg[DW_REG_RIP]==a+32);
+    CK(dw_x86_run(&cpu,5)==DW_X86_SYSCALL);CK(cpu.frame.number==1);
+    CK(cpu.frame.arg[0]==1&&cpu.frame.arg[1]==2&&cpu.frame.arg[2]==3);
+    CK(cpu.frame.arg[3]==4&&cpu.frame.arg[4]==5&&cpu.frame.arg[5]==6);
+    CK(cpu.reg[DW_REG_RCX]==a+40&&cpu.reg[DW_REG_R11]==2);
+    CK(dw_x86_run(&cpu,10)==DW_X86_PENDING);
+    const dw_abi_handler table[]={0,sum};
+    CK(dw_x86_complete(&cpu,dw_abi_dispatch(&cpu.frame,table,2,(uint64_t)-38)));
+    CK(cpu.reg[DW_REG_RAX]==91);CK(!dw_x86_complete(&cpu,0));
+    CK(dw_x86_run(&cpu,4)==DW_X86_SYSCALL&&cpu.frame.number==9);
+    CK(cpu.reg[DW_REG_R12]==91);CK(dw_x86_complete(&cpu,dw_abi_dispatch(&cpu.frame,table,2,(uint64_t)-38)));
+    CK(cpu.reg[DW_REG_RAX]==(uint64_t)-38);uint64_t ip=cpu.reg[DW_REG_RIP];
+    CK(dw_x86_step(&cpu)==DW_X86_UNSUPPORTED&&cpu.reg[DW_REG_RIP]==ip);
+    const unsigned char move[]={0x48,0xb8,0x88,0x77,0x66,0x55,0x44,0x33,0x22,0x11,0x41,0x89,0xc1,0x4d,0x8b,0xd1,0x4c,0x8d,0x1d,0xf9,0xff,0xff,0xff,0xeb,0xfe};
+    CK(dw_mmu_protect(&mmu,a,p,3)==0&&load(a,move,sizeof move)==0&&dw_mmu_protect(&mmu,a,p,4)==0);
+    dw_x86_init(&cpu,&mmu,a);CK(dw_x86_step(&cpu)==0&&cpu.reg[DW_REG_RAX]==UINT64_C(0x1122334455667788));
+    cpu.reg[DW_REG_R9]=UINT64_MAX;CK(dw_x86_step(&cpu)==0&&cpu.reg[DW_REG_R9]==0x55667788);
+    CK(dw_x86_step(&cpu)==0&&cpu.reg[DW_REG_R10]==0x55667788);
+    CK(dw_x86_step(&cpu)==0&&cpu.reg[DW_REG_R11]==a+16);
+    CK(dw_x86_run(&cpu,100)==DW_X86_BUDGET&&cpu.reg[DW_REG_RIP]==a+23);
+    unsigned char b;CK(dw_mmu_read(&mmu,a,&b,1,0)==DW_MMU_DENIED);
+    const unsigned char cross[]={0x48,0xb8,1,2,3,4,5,6,7,8};
+    CK(dw_mmu_protect(&mmu,a,p,3)==0&&load(a+p-2,cross,sizeof cross)==0&&dw_mmu_protect(&mmu,a,p,5)==0);
+    dw_x86_init(&cpu,&mmu,a+p-2);cpu.reg[DW_REG_RAX]=99;
+    CK(dw_x86_step(&cpu)==DW_X86_FAULT&&cpu.fault==a+p&&cpu.mmu_error==DW_MMU_DENIED);
+    CK(cpu.reg[DW_REG_RIP]==a+p-2&&cpu.reg[DW_REG_RAX]==99);
+    CK(dw_mmu_protect(&mmu,a+p,p,4)==0);
+    CK(dw_x86_step(&cpu)==0&&cpu.reg[DW_REG_RAX]==UINT64_C(0x0807060504030201));
+    CK(dw_mmu_unmap(&mmu,a+p,p)==0);dw_x86_init(&cpu,&mmu,a+p);
+    CK(dw_x86_step(&cpu)==DW_X86_FAULT&&cpu.mmu_error==DW_MMU_UNMAPPED);
+    CK(cpu.reg[DW_REG_RIP]==a+p);
+    const unsigned char bad[]={0x48,0x89,0x00};
+    CK(dw_mmu_protect(&mmu,a,p,3)==0&&load(a,bad,sizeof bad)==0&&dw_mmu_protect(&mmu,a,p,5)==0);
+    dw_x86_init(&cpu,&mmu,a);CK(dw_x86_step(&cpu)==DW_X86_UNSUPPORTED&&cpu.reg[DW_REG_RIP]==a);
+    return 0;
+}
+#ifndef DW_FREESTANDING
+#include <stdio.h>
+int main(void){arena=aligned_alloc(_Alignof(struct dw_mmu),sizeof(struct dw_mmu));if(!arena)return 2;int r=dw_x86_test();free(arena);if(r){fprintf(stderr,"SOFT_X86_FAIL line=%d after=%u\n",r,count);return 1;}printf("SOFT_X86_OK %u/%u\n",count,count);return 0;}
+#endif

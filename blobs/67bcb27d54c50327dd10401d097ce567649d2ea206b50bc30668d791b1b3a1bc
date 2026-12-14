@@ -1,0 +1,147 @@
+.global _start
+.text
+_start:
+ mov (%rsp),%rax
+ cmp $2,%rax
+ jne 1f
+ movq $1,altmode(%rip)
+ mov $131,%eax
+ lea alt_desc(%rip),%rdi
+ xor %esi,%esi
+ syscall
+ test %rax,%rax
+ jne fail
+1:
+ mov $13,%eax
+ mov $10,%edi
+ lea action(%rip),%rsi
+ xor %edx,%edx
+ mov $8,%r10d
+ syscall
+ test %rax,%rax
+ jne fail
+ mov $14,%eax
+ mov $2,%edi
+ lea blockmask(%rip),%rsi
+ xor %edx,%edx
+ mov $8,%r10d
+ syscall
+ test %rax,%rax
+ jne fail
+ mov $39,%eax
+ syscall
+ test %rax,%rax
+ jle fail
+ mov %rax,%rdi
+ mov $10,%esi
+ mov $62,%eax
+ syscall
+ test %rax,%rax
+ jne fail
+ cmpq $0,seen(%rip)
+ jne fail
+ mov $127,%eax
+ lea pending(%rip),%rdi
+ mov $8,%esi
+ syscall
+ test %rax,%rax
+ jne fail
+ testq $0x200,pending(%rip)
+ jz fail
+ mov %rsp,%r15
+ movabs $0x123456789abcdef0,%r12
+ mov %r12,-64(%rsp)
+ mov $14,%eax
+ mov $1,%edi
+ lea unmask(%rip),%rsi
+ xor %edx,%edx
+ mov $8,%r10d
+ syscall
+ test %rax,%rax
+ jne fail
+ cmp %r15,%rsp
+ jne fail
+ movabs $0x123456789abcdef0,%rax
+ cmp %rax,%r12
+ jne fail
+ cmp %rax,-64(%rsp)
+ jne fail
+ cmpq $1,seen(%rip)
+ jne fail
+ mov $14,%eax
+ xor %edi,%edi
+ xor %esi,%esi
+ lea pending(%rip),%rdx
+ mov $8,%r10d
+ syscall
+ test %rax,%rax
+ jne fail
+ cmpq $0x800,pending(%rip)
+ jne fail
+ mov $231,%eax
+ mov $42,%edi
+ syscall
+handler:
+ cmp $10,%edi
+ jne fail
+ cmpl $10,(%rsi)
+ jne fail
+ test %rdx,%rdx
+ jz fail
+ mov %rsp,%rax
+ and $15,%eax
+ cmp $8,%eax
+ jne fail
+ cmpq $0,altmode(%rip)
+ je normal_stack
+ lea alt_stack(%rip),%rax
+ cmp %rax,%rsp
+ jb fail
+ lea alt_end(%rip),%rax
+ cmp %rax,%rsp
+ jae fail
+ jmp stack_ok
+normal_stack:
+ cmp %r15,%rsp
+ jae fail
+ lea -128(%r15),%rax
+ cmp %rax,%rsp
+ jae fail
+stack_ok:
+ mov $14,%eax
+ xor %edi,%edi
+ xor %esi,%esi
+ lea pending(%rip),%rdx
+ mov $8,%r10d
+ syscall
+ test %rax,%rax
+ jne fail
+ cmpq $0xa00,pending(%rip)
+ jne fail
+ incq seen(%rip)
+ xor %r12,%r12
+ xor %r15,%r15
+ ret
+restorer:
+ mov $15,%eax
+ syscall
+ ud2
+fail:
+ mov $231,%eax
+ mov $99,%edi
+ syscall
+ ud2
+.data
+.align 8
+action: .quad handler,0x0c000004,restorer,0
+blockmask: .quad 0xa00
+unmask: .quad 0x200
+alt_desc: .quad alt_stack,0,8192
+.bss
+.align 16
+seen: .skip 8
+pending: .skip 8
+altmode: .skip 8
+.align 16
+alt_stack: .skip 8192
+alt_end:
