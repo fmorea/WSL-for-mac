@@ -1,0 +1,12 @@
+#pragma once
+#include <stdbool.h>
+bool dw9_enabled(void);
+bool dw9_requested(void);
+int dw9_start_enter(void);
+void dw9_start_leave(int);
+bool dw9_exit_enter(void);
+void dw9_exit_leave(bool);
+void dw9_checkpoint(void);
+int dw9_fork_begin(void);
+void dw9_fork_parent(void);
+void dw9_fork_child(void);

@@ -1,0 +1,3 @@
+Noah adaptation inspired by elfuse src/syscall/io.c (io_pwritev_at) and src/syscall/fs.c (seal checks). Original sources Copyright 2026 elfuse contributors; Copyright 2025 Moritz Angermann, zw3rk pte. ltd.; Apache-2.0. See ELFUSE-LICENSE.txt. No literal copying of those functions; different append OFD and inode metadata implementation.
+https://github.com/sysprog21/elfuse/blob/main/src/syscall/io.c
+https://github.com/sysprog21/elfuse/blob/main/src/syscall/fs.c

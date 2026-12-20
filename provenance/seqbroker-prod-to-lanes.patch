@@ -1,0 +1,335 @@
+--- 0.40.dual-prod/src/net/seqbroker.c
++++ thread-lanes/src/net/seqbroker.c
+@@ -51,6 +51,7 @@
+     uint64_t pending[DW_BROKER_SLOTS];
+ };
+ struct client {
++    size_t group;
+     int fd, pending, replying, received_fd;
+     size_t hdr_in, body_in, hdr_out, body_out;
+     struct dw_broker_reply response;
+@@ -59,6 +60,8 @@
+     unsigned char data[DW_SEQ_MAX];
+ };
+ struct broker {
++    unsigned group_lanes[DW_BROKER_MAX_CLIENTS];
++    int thread_lanes;
+     struct endpoint slots[DW_BROKER_SLOTS];
+     struct client clients[DW_BROKER_MAX_CLIENTS];
+     size_t n, scan;
+@@ -97,7 +100,7 @@
+ static int output_op(uint32_t op){return op==DW_B_RECV || op==DW_B_RECV_RIGHT || op==DW_B_RECV_RIGHTS || op==DW_B_NAME || op==DW_B_ACCEPT || op==DW_B_EP_WAIT || op==DW_B_VPIPE_READ || op==DW_B_VPIPE_PEEK;}
+ int dw_broker_call(int fd,const struct dw_broker_request *q,const void *input,
+                    struct dw_broker_reply *r,void *output,size_t cap) {
+-    if(!q || !r || q->op==DW_B_FORK_CHANNEL || (q->op==DW_B_NATIVE_OPEN || q->op==DW_B_PIDFD_OPEN || q->op==DW_B_PIDFD_LIFE) || (q->op==DW_B_EP_NATIVE_CTL && q->flags==1) || q->length>DW_SEQ_MAX || (input_op(q->op) && q->length && !input) ||
++    if(!q || !r || (q->op==DW_B_FORK_CHANNEL || q->op==DW_B_THREAD_CHANNEL) || (q->op==DW_B_NATIVE_OPEN || q->op==DW_B_PIDFD_OPEN || q->op==DW_B_PIDFD_LIFE) || (q->op==DW_B_EP_NATIVE_CTL && q->flags==1) || q->length>DW_SEQ_MAX || (input_op(q->op) && q->length && !input) ||
+        (output_op(q->op) && (q->length>cap || (q->length && !output)))){errno=EINVAL;return -1;}
+     if(protect(fd)<0 || write_all(fd,q,sizeof *q)<0 ||
+        (input_op(q->op) && write_all(fd,input,q->length)<0) || read_all(fd,r,sizeof *r)<0)return -1;
+@@ -147,10 +150,10 @@
+ }
+ /* SCM_RIGHTS travels in the request, while the caller owns BOTH ends.
+  * The successful reply is the adoption acknowledgement. */
+-int dw_broker_fork_channel(int fd,const uint64_t *ids,size_t count) {
++static int new_channel(int fd,const uint64_t *ids,size_t count,uint32_t op) {
+     if(count>DW_BROKER_SLOTS || (count&&!ids)){errno=EINVAL;return -1;}
+     int sv[2];if(socketpair(AF_UNIX,SOCK_STREAM,0,sv)<0)return -1;
+-    struct dw_broker_request q={.op=DW_B_FORK_CHANNEL,.length=(uint32_t)(count*sizeof *ids)};
++    struct dw_broker_request q={.op=op,.length=(uint32_t)(count*sizeof *ids)};
+     struct dw_broker_reply r;
+     if(protect(fd)<0||protect(sv[0])<0||protect(sv[1])<0||
+        write_all(fd,&q,sizeof q)<0||write_all(fd,ids,q.length)<0)goto fail;
+@@ -167,6 +170,8 @@
+     close(sv[1]);return sv[0];
+ fail: {int e=errno;close(sv[0]);close(sv[1]);errno=e;return -1;}
+ }
++int dw_broker_fork_channel(int fd,const uint64_t *ids,size_t count){return new_channel(fd,ids,count,DW_B_FORK_CHANNEL);}
++int dw_broker_thread_channel(int fd){return new_channel(fd,NULL,0,DW_B_THREAD_CHANNEL);}
+ #ifndef DW_BROKER_CLIENT_ONLY
+ /* 1: complete; 0: wait; -1: malformed or disconnected. */
+ static int receive_control(struct client *c,int native) {
+@@ -295,8 +300,8 @@
+         struct virtual_pipe *p=b->slots[j].vp;
+         if(p&&p->reservation&&p->owner==i)vp_cancel(p);
+     }
+-    for(size_t j=0;j<DW_BROKER_SLOTS;j++){
+-        struct endpoint *e=&b->slots[j];if(e->id && e->refs[i]){e->refs[i]=0;if(!total(e))retire(b,e);}
++    if(--b->group_lanes[c->group]==0)for(size_t j=0;j<DW_BROKER_SLOTS;j++){
++        struct endpoint *e=&b->slots[j];if(e->id && e->refs[c->group]){e->refs[c->group]=0;if(!total(e))retire(b,e);}
+     }
+     collect_cycles(b);
+     while(b->scan>1&&b->clients[b->scan-1].fd<0)--b->scan;
+@@ -304,20 +309,25 @@
+ static int fork_channel(struct broker *b,size_t i) {
+     struct client *c=&b->clients[i];
+     if(!b->dynamic)return EOPNOTSUPP;
++    int same=c->req.op==DW_B_THREAD_CHANNEL;
++    if(same&&!b->thread_lanes)return EOPNOTSUPP;
+     size_t count=c->req.length/sizeof(uint64_t),j;
+     struct endpoint *refs[DW_BROKER_SLOTS];
+     for(j=0;j<count;j++){
+         uint64_t id;memcpy(&id,c->data+j*sizeof id,sizeof id);
+-        refs[j]=find(b,id);if(!refs[j]||!refs[j]->refs[i])return EBADF;
++        refs[j]=find(b,id);if(!refs[j]||!refs[j]->refs[b->clients[i].group])return EBADF;
+         for(size_t k=0;k<j;k++)if(refs[k]==refs[j])return EINVAL;
+     }
+     size_t target;for(target=0;target<b->n;target++)if(b->clients[target].fd<0)break;
+     if(target==b->n)return EAGAIN;
++    size_t group=c->group;
++    if(!same){for(group=0;group<b->n;group++)if(!b->group_lanes[group])break; if(group==b->n)return EAGAIN;}
+     if(c->received_fd<0)return EPROTO;
+     int fd=c->received_fd,fl=fcntl(fd,F_GETFL);
+     if(fl<0||fcntl(fd,F_SETFL,fl|O_NONBLOCK)<0)return errno;
+     struct client *child=&b->clients[target];memset(child,0,sizeof *child);child->fd=fd;child->received_fd=-1;
+-    for(j=0;j<count;j++)refs[j]->refs[target]=1;
++    child->group=group;++b->group_lanes[group];
++    for(j=0;j<count;j++)refs[j]->refs[group]=1;
+     if(target>=b->scan)b->scan=target+1;
+     c->received_fd=-1;return 0;
+ }
+@@ -328,7 +338,7 @@
+     if(b->serial>UINT64_MAX-2)return EOVERFLOW;
+     if(dw_seq_pair(&a->transport,&z->transport)<0)return errno;
+     a->connected=z->connected=1;a->id=++b->serial;z->id=++b->serial;a->peer=z->id;z->peer=a->id;
+-    a->nonblock=z->nonblock=!!b->clients[i].req.flags;a->refs[i]=z->refs[i]=1;r->first=a->id;r->second=z->id;return 0;
++    a->nonblock=z->nonblock=!!b->clients[i].req.flags;a->refs[b->clients[i].group]=z->refs[b->clients[i].group]=1;r->first=a->id;r->second=z->id;return 0;
+ }
+ static int vp_ready(struct endpoint *e){return e->vp_write?dw_pipe_write_ready(&e->vp->fifo):dw_pipe_read_ready(&e->vp->fifo);}
+ static int ready(struct broker *b,struct endpoint *e) {
+@@ -354,8 +364,8 @@
+ }
+ static int named_op(struct broker *b,size_t i,struct endpoint *e,struct dw_broker_reply *r){
+     struct client *c=&b->clients[i];const struct dw_broker_request *q=&c->req;
+-    if(q->op==DW_B_SOCKET){e=free_slot(b);if(!e)return EMFILE;if(b->serial==UINT64_MAX)return EOVERFLOW;e->id=++b->serial;e->named=1;e->nonblock=!!q->flags;e->refs[i]=1;r->first=e->id;return 0;}
+-    if(!e||!e->refs[i])return EBADF;
++    if(q->op==DW_B_SOCKET){e=free_slot(b);if(!e)return EMFILE;if(b->serial==UINT64_MAX)return EOVERFLOW;e->id=++b->serial;e->named=1;e->nonblock=!!q->flags;e->refs[b->clients[i].group]=1;r->first=e->id;return 0;}
++    if(!e||!e->refs[b->clients[i].group])return EBADF;
+     if(q->op==DW_B_ACCEPTCONN){r->result=e->listening;return 0;}
+     if(!e->named && q->op!=DW_B_NAME)return EOPNOTSUPP;
+     if(q->op==DW_B_BIND||q->op==DW_B_CONNECT){if(q->length<4||q->length>110||c->data[0]!=1||c->data[1]||c->data[2])return EINVAL;}
+@@ -385,7 +395,7 @@
+         if(!e->count)return EAGAIN;
+         struct endpoint *p=find(b,e->pending[0]);if(!p||!p->held)return EIO;
+         --e->count;memmove(e->pending,e->pending+1,e->count*sizeof e->pending[0]);
+-        p->held=0;p->refs[i]=1;p->nonblock=!!q->flags;r->first=p->id;
++        p->held=0;p->refs[b->clients[i].group]=1;p->nonblock=!!q->flags;r->first=p->id;
+         address_reply(c,r,p->peer_name,p->peer_len);return 0;}
+     case DW_B_NAME:
+         if(q->flags&&!e->connected)return ENOTCONN;
+@@ -553,7 +563,7 @@
+ static int native_ep_ctl(struct broker *b,size_t i,struct endpoint *ep){
+     struct client *c=&b->clients[i];const struct dw_broker_request *q=&c->req;
+     if(!b->nativewatch)return EOPNOTSUPP;
+-    if(!ep||!ep->epoll_object||!ep->refs[i])return EBADF;
++    if(!ep||!ep->epoll_object||!ep->refs[b->clients[i].group])return EBADF;
+     struct broker_watch *w=NULL,*empty=NULL;
+     for(unsigned j=0;j<DW_B_EP_WATCH;j++){
+         struct broker_watch *x=&ep->watch[j];
+@@ -661,7 +671,7 @@
+ allocate_native:;
+     struct endpoint *e=free_slot(b);if(!e)return EMFILE;
+     if(b->serial==UINT64_MAX)return EOVERFLOW;
+-    memset(e,0,sizeof *e);e->id=++b->serial;e->native_object=kind;e->native_fd=fd;e->refs[i]=1;
++    memset(e,0,sizeof *e);e->id=++b->serial;e->native_object=kind;e->native_fd=fd;e->refs[b->clients[i].group]=1;
+     c->received_fd=-1;r->first=e->id;return 0;
+ }
+ /* The publisher is trusted engine code, never a guest-selected path or FD.
+@@ -677,12 +687,12 @@
+     void *p=mmap(NULL,sizeof(uint32_t),PROT_READ,MAP_SHARED,fd,0);if(p==MAP_FAILED)return errno;
+     uint32_t state=__atomic_load_n((const uint32_t*)p,__ATOMIC_ACQUIRE);
+     if(state>2){munmap(p,sizeof(uint32_t));return EINVAL;}
+-    memset(e,0,sizeof *e);e->id=++b->serial;e->native_object=3;e->native_fd=-1;e->pidfd_word=p;e->pidfd_seen=state;e->refs[i]=1;
++    memset(e,0,sizeof *e);e->id=++b->serial;e->native_object=3;e->native_fd=-1;e->pidfd_word=p;e->pidfd_seen=state;e->refs[b->clients[i].group]=1;
+     r->first=e->id;return 0; /* reply closes transferred FD, mapping remains */
+ }
+ static int pidfd_life(struct broker *b,size_t i,struct endpoint *e){
+     if(!b->pidfdlife)return EOPNOTSUPP;
+-    if(!e||!e->refs[i]||e->native_object!=3)return EBADF;
++    if(!e||!e->refs[b->clients[i].group]||e->native_object!=3)return EBADF;
+     if(e->native_fd>=0)return EEXIST;
+ #ifdef __APPLE__
+     struct client *c=&b->clients[i];const struct dw_broker_request *q=&c->req;
+@@ -744,10 +754,10 @@
+ static int shared_ep_op(struct broker *b,size_t i,struct endpoint *ep,struct dw_broker_reply *r){
+     struct client *c=&b->clients[i];const struct dw_broker_request *q=&c->req;
+     if(q->op==DW_B_EP_CREATE){ep=free_slot(b);if(!ep)return EMFILE;if(b->serial==UINT64_MAX)return EOVERFLOW;
+-        memset(ep,0,sizeof *ep);ep->id=++b->serial;ep->epoll_object=1;ep->refs[i]=1;r->first=ep->id;return 0;}
+-    if(!ep||!ep->refs[i]||!ep->epoll_object)return EBADF;
++        memset(ep,0,sizeof *ep);ep->id=++b->serial;ep->epoll_object=1;ep->refs[b->clients[i].group]=1;r->first=ep->id;return 0;}
++    if(!ep||!ep->refs[b->clients[i].group]||!ep->epoll_object)return EBADF;
+     if(q->op==DW_B_EP_CTL){
+-        struct endpoint *e=find(b,q->target);if(!e||!e->refs[i])return EBADF;if(e->epoll_object)return EOPNOTSUPP;
++        struct endpoint *e=find(b,q->target);if(!e||!e->refs[b->clients[i].group])return EBADF;if(e->epoll_object)return EOPNOTSUPP;
+         if(e->native_object&&q->flags!=2&&(q->rights[1]&~(uint64_t)((e->native_object==3?DW_B_EP_MASK|DW_B_EP_ET:e->native_object==4&&b->streamclose?0x215d:(e->native_object==2||e->native_object==4||e->native_object==5)?0x15d:0x59)|DW_B_EP_ONESHOT|((e->native_object==1&&b->pipeedge)?DW_B_EP_ET:0))))return EINVAL;
+         struct broker_watch *w=NULL,*empty=NULL;
+         for(unsigned j=0;j<DW_B_EP_WATCH;j++){struct broker_watch *x=&ep->watch[j];
+@@ -796,10 +806,10 @@
+ static int pipe_managed_op(struct broker *b,size_t i,struct endpoint *e,struct dw_broker_reply *r){
+     const struct dw_broker_request *q=&b->clients[i].req;
+     if(!b->pipemanaged)return EOPNOTSUPP;
+-    if(!e||!e->refs[i])return EBADF;
++    if(!e||!e->refs[b->clients[i].group])return EBADF;
+     if(q->op==DW_B_PIPE_LINK){
+         struct endpoint *w=find(b,q->target);
+-        if(!w||!w->refs[i])return EBADF;
++        if(!w||!w->refs[b->clients[i].group])return EBADF;
+         if(e->native_object!=1||w->native_object!=2)return EINVAL;
+         if(e->pipe_peer||w->pipe_peer)return EEXIST;
+         int fl=fcntl(w->native_fd,F_GETFL);if(fl<0)return errno;
+@@ -834,10 +844,10 @@
+         for(size_t j=0;j<DW_BROKER_SLOTS;j++)if(!b->slots[j].id){if(!a)a=&b->slots[j];else{z=&b->slots[j];break;}}
+         if(!z)return EMFILE;if(b->serial>UINT64_MAX-2)return EOVERFLOW;
+         struct virtual_pipe *p=calloc(1,sizeof *p);if(!p)return ENOMEM;dw_pipe_init(&p->fifo);p->endpoints=2;
+-        a->vp=z->vp=p;z->vp_write=1;a->id=++b->serial;z->id=++b->serial;a->refs[i]=z->refs[i]=1;
++        a->vp=z->vp=p;z->vp_write=1;a->id=++b->serial;z->id=++b->serial;a->refs[b->clients[i].group]=z->refs[b->clients[i].group]=1;
+         r->first=a->id;r->second=z->id;return 0;
+     }
+-    if(!e||!e->refs[i]||!e->vp)return EBADF;
++    if(!e||!e->refs[b->clients[i].group]||!e->vp)return EBADF;
+     struct virtual_pipe *p=e->vp;int rc=0;
+     switch(q->op){
+     case DW_B_VPIPE_WRITE:
+@@ -857,7 +867,7 @@
+         rc=dw_pipe_read(&p->fifo,c->data,q->flags);if(rc!=(int)q->flags)return EIO;vp_cancel(p);break;
+     case DW_B_VPIPE_XFER:{
+         struct endpoint *z=find(b,q->target);
+-        if(e->vp_write||!z||!z->vp||!z->refs[i]||!z->vp_write)return EBADF;
++        if(e->vp_write||!z||!z->vp||!z->refs[b->clients[i].group]||!z->vp_write)return EBADF;
+         if(p==z->vp)return EINVAL;
+         if(q->length&&p->reservation)return EAGAIN;
+         rc=dw_pipe_transfer(&p->fifo,&z->vp->fifo,q->length,(int)q->flags,c->data);vp_epochs(b,z->vp);
+@@ -869,27 +879,27 @@
+ static int execute(struct broker *b,size_t i,struct dw_broker_reply *r) {
+     struct client *c=&b->clients[i];const struct dw_broker_request *q=&c->req;
+     struct endpoint *e=find(b,q->handle),*p;struct dw_seq_result x;
+-    if(q->op==DW_B_FORK_CHANNEL)return fork_channel(b,i);
++    if(q->op==DW_B_FORK_CHANNEL||q->op==DW_B_THREAD_CHANNEL)return fork_channel(b,i);
+     if(q->op==DW_B_NATIVE_OPEN)return native_open(b,i,r);
+     if(q->op==DW_B_PIDFD_OPEN)return pidfd_open(b,i,r);
+     if(q->op==DW_B_PIDFD_LIFE)return pidfd_life(b,i,e);
+     if(q->op==DW_B_PIPE_LINK||q->op==DW_B_PIPE_WRITE)return pipe_managed_op(b,i,e,r);
+     if(q->op>=DW_B_VPIPE_PAIR&&q->op<=DW_B_VPIPE_XFER)return vp_op(b,i,e,r);
+     if(e&&e->vp){
+-        if(!e->refs[i])return EBADF;
++        if(!e->refs[b->clients[i].group])return EBADF;
+         if(q->op==DW_B_INQ){r->result=(int)e->vp->fifo.used;return 0;}
+         if(q->op==DW_B_READY){int v=vp_ready(e);r->result=((v&POLLIN)?0x41:0)|((v&POLLOUT)?0x104:0)|((v&POLLERR)?8:0)|((v&POLLHUP)?16:0);r->first=e->read_epoch;r->second=e->write_epoch;return 0;}
+         if(q->op!=DW_B_CLOSE&&q->op!=DW_B_DUP&&q->op!=DW_B_GRANT&&q->op!=DW_B_GETFL&&q->op!=DW_B_SETFL)return EOPNOTSUPP;
+     }
+     if(e&&e->native_object){
+-        if(!e->refs[i])return EBADF;
++        if(!e->refs[b->clients[i].group])return EBADF;
+         if(q->op!=DW_B_CLOSE&&q->op!=DW_B_DUP)return EOPNOTSUPP;
+     }
+     if(q->op==DW_B_WAIT_VECTOR){
+         int found=0;for(size_t j=0;j<q->length/sizeof(struct dw_broker_interest);j++){
+             struct dw_broker_interest w;memcpy(&w,c->data+j*sizeof w,sizeof w);
+             if(w.reserved||w.mask&~DW_B_EP_MASK)return EINVAL;
+-            struct endpoint *v=find(b,w.id);if(!v||!v->refs[i]||v->epoll_object||v->native_object)return EBADF;
++            struct endpoint *v=find(b,w.id);if(!v||!v->refs[b->clients[i].group]||v->epoll_object||v->native_object)return EBADF;
+             int err=0;uint32_t state=ep_ready(b,v,w.mask,&err);if(err)return err;if(state&w.mask)found++;
+         }if(!found)return EAGAIN;r->result=found;return 0;
+     }
+@@ -897,15 +907,15 @@
+     if(q->op==DW_B_PAIR)return allocate(b,i,r);
+     if(q->op>=DW_B_EP_CREATE&&q->op<=DW_B_EP_WAIT)return shared_ep_op(b,i,e,r);
+     if(e&&e->epoll_object&&q->op!=DW_B_CLOSE&&q->op!=DW_B_GRANT&&q->op!=DW_B_DUP)return EOPNOTSUPP;
+-    if(q->op==DW_B_INQ){if(!e||!e->refs[i])return EBADF;if(e->listening)return EINVAL;r->result=(int)e->queued_bytes;return 0;}
++    if(q->op==DW_B_INQ){if(!e||!e->refs[b->clients[i].group])return EBADF;if(e->listening)return EINVAL;r->result=(int)e->queued_bytes;return 0;}
+     if(q->op==DW_B_GETTIMEO || q->op==DW_B_SETTIMEO){
+-        if(!e||!e->refs[i])return EBADF;
++        if(!e||!e->refs[b->clients[i].group])return EBADF;
+         unsigned *ms=q->flags?&e->send_ms:&e->recv_ms;
+         if(q->op==DW_B_SETTIMEO)*ms=(unsigned)q->target;
+         r->result=(int)*ms;return 0;
+     }
+     if(q->op==DW_B_SHUT_RDWR){
+-        if(!e||!e->refs[i])return EBADF;
++        if(!e||!e->refs[b->clients[i].group])return EBADF;
+         if(!e->connected)return ENOTCONN;
+         p=find(b,e->peer);
+         if(q->flags!=0&&!e->transport.tx_closed){
+@@ -917,15 +927,15 @@
+         return 0;
+     }
+     if(q->op>=DW_B_SOCKET && q->op<=DW_B_ACCEPTCONN)return named_op(b,i,e,r);
+-    if(!e || !e->refs[i])return EBADF;
++    if(!e || !e->refs[b->clients[i].group])return EBADF;
+     switch(q->op){
+     case DW_B_GRANT:
+         if(q->target>=b->n || b->clients[q->target].fd<0)return ESRCH;
+-        if(e->refs[q->target]>=1024)return EMFILE;
+-        ++e->refs[q->target];return 0;
+-    case DW_B_DUP:if(e->refs[i]>=1024)return EMFILE;++e->refs[i];return 0;
++        if(e->refs[b->clients[q->target].group]>=1024)return EMFILE;
++        ++e->refs[b->clients[q->target].group];return 0;
++    case DW_B_DUP:if(e->refs[b->clients[i].group]>=1024)return EMFILE;++e->refs[b->clients[i].group];return 0;
+     case DW_B_CLOSE:
+-        if(!--e->refs[i]){if(e->vp&&e->vp->reservation&&e->vp->owner==i&&e->vp->owner_endpoint==e->id)vp_cancel(e->vp);if(!total(e))retire(b,e);}return 0;
++        if(!--e->refs[b->clients[i].group]){if(e->vp&&e->vp->reservation&&b->clients[e->vp->owner].group==b->clients[i].group&&e->vp->owner_endpoint==e->id)vp_cancel(e->vp);if(!total(e))retire(b,e);}return 0;
+     case DW_B_ERROR:r->result=e->error;e->error=0;return 0;
+     case DW_B_READY:{int n=ready(b,e);if(n<0)return errno;r->result=n;r->first=e->read_epoch;r->second=e->write_epoch;struct endpoint *peer=find(b,e->peer);r->flags=e->connected&&(e->read_closed||!peer||peer->transport.tx_closed);return 0;}
+     case DW_B_GETFL:r->result=e->nonblock;r->first=e->recv_ms;r->second=e->send_ms;return 0;
+@@ -938,7 +948,7 @@
+     case DW_B_SEND:{
+         struct endpoint *rights[DW_BROKER_RIGHTS_MAX]={0};
+         size_t count=q->op==DW_B_SEND_RIGHT?1:q->op==DW_B_SEND_RIGHTS?(size_t)q->target:0;
+-        for(size_t j=0;j<count;j++){rights[j]=find(b,q->op==DW_B_SEND_RIGHT?q->target:q->rights[j]);if(!rights[j]||!rights[j]->refs[i])return EBADF;if(rights[j]->epoll_object||rights[j]->native_object||rights[j]->vp)return EOPNOTSUPP;}
++        for(size_t j=0;j<count;j++){rights[j]=find(b,q->op==DW_B_SEND_RIGHT?q->target:q->rights[j]);if(!rights[j]||!rights[j]->refs[b->clients[i].group])return EBADF;if(rights[j]->epoll_object||rights[j]->native_object||rights[j]->vp)return EOPNOTSUPP;}
+         if(!e->connected)return ENOTCONN;
+         if(e->error){int err=e->error;e->error=0;return err;}
+         p=find(b,e->peer);if(!p||p->read_closed||e->transport.tx_closed)return EPIPE;
+@@ -962,8 +972,8 @@
+             size_t cap=q->op==DW_B_RECV_RIGHTS?(size_t)q->target:q->op==DW_B_RECV_RIGHT?(size_t)q->target:0;
+             for(size_t j=0;j<DW_BROKER_RIGHTS_MAX&&ids[j];j++){
+                 struct endpoint *right=find(b,ids[j]);
+-                if(r->right_count<cap&&right&&right->refs[i]<1024){
+-                    size_t k=r->right_count++;++right->refs[i];r->rights[k]=ids[j];
++                if(r->right_count<cap&&right&&right->refs[b->clients[i].group]<1024){
++                    size_t k=r->right_count++;++right->refs[b->clients[i].group];r->rights[k]=ids[j];
+                     if(right->named)r->named_mask|=1u<<k;
+                 }else{r->flags|=MSG_CTRUNC;cap=0;}
+             }
+@@ -982,7 +992,7 @@
+     }
+ }
+ static int validate(const struct dw_broker_request *q) {
+-    if(q->op<DW_B_PAIR || q->op>DW_B_VPIPE_XFER || q->length>DW_SEQ_MAX || q->timeout_ms< -1 || q->timeout_ms>DW_BROKER_MAX_WAIT_MS)return 0;
++    if(q->op<DW_B_PAIR || q->op>DW_B_THREAD_CHANNEL || q->length>DW_SEQ_MAX || q->timeout_ms< -1 || q->timeout_ms>DW_BROKER_MAX_WAIT_MS)return 0;
+     if(q->op>=DW_B_VPIPE_PAIR&&q->op<=DW_B_VPIPE_XFER){
+         if(q->timeout_ms)return 0;for(unsigned j=0;j<DW_BROKER_RIGHTS_MAX;j++)if(q->rights[j])return 0;
+         if(q->op==DW_B_VPIPE_PAIR)return !q->handle&&!q->target&&!q->flags&&!q->length;
+@@ -1010,6 +1020,7 @@
+     if(q->op==DW_B_RECV_RIGHT)return q->target<=1&&!(q->flags&~(uint32_t)MSG_PEEK);
+     if(q->op==DW_B_SHUT_RDWR)return !q->length&&q->flags<=2&&!q->timeout_ms&&!q->target;
+     if(q->op==DW_B_INQ)return !q->length&&!q->flags&&!q->timeout_ms&&!q->target;
++    if(q->op==DW_B_THREAD_CHANNEL){for(unsigned j=0;j<DW_BROKER_RIGHTS_MAX;j++)if(q->rights[j])return 0;return !q->flags&&!q->timeout_ms&&!q->handle&&!q->target&&!q->length;}
+     if(q->op==DW_B_FORK_CHANNEL)return !q->flags&&!q->timeout_ms&&!q->handle&&!q->target&&q->length<=DW_BROKER_SLOTS*sizeof(uint64_t)&&!(q->length%sizeof(uint64_t));
+     if(q->op==DW_B_GETTIMEO||q->op==DW_B_SETTIMEO)return !q->length&&!q->timeout_ms&&q->flags<=1&&q->target<=(uint64_t)DW_BROKER_MAX_WAIT_MS;
+     if(q->op>=DW_B_SOCKET){
+@@ -1042,7 +1053,7 @@
+     if(n<=0)return n;
+     if(!validate(&c->req))return -1;
+     if(input_op(c->req.op)){n=step_io(c->fd,c->data,c->req.length,&c->body_in,0);if(n<=0)return n;}
+-    if(c->req.op==DW_B_FORK_CHANNEL||c->req.op==DW_B_NATIVE_OPEN||c->req.op==DW_B_PIDFD_OPEN||c->req.op==DW_B_PIDFD_LIFE||(c->req.op==DW_B_EP_NATIVE_CTL&&c->req.flags==1)){n=receive_control(c,c->req.op!=DW_B_FORK_CHANNEL);if(n<=0)return n;}
++    if(c->req.op==DW_B_FORK_CHANNEL||c->req.op==DW_B_THREAD_CHANNEL||c->req.op==DW_B_NATIVE_OPEN||c->req.op==DW_B_PIDFD_OPEN||c->req.op==DW_B_PIDFD_LIFE||(c->req.op==DW_B_EP_NATIVE_CTL&&c->req.flags==1)){n=receive_control(c,c->req.op!=DW_B_FORK_CHANNEL&&c->req.op!=DW_B_THREAD_CHANNEL);if(n<=0)return n;}
+     int64_t now=now_ms();if(now<0)return -1;
+     c->deadline=now+c->req.timeout_ms;c->pending=1;return 1;
+ }
+@@ -1057,7 +1068,7 @@
+     if(!controls || !n || n>DW_BROKER_MAX_CLIENTS){errno=EINVAL;return -1;}
+     struct broker *b=calloc(1,sizeof *b);if(!b)return -1;b->dynamic=n==1;
+     for(size_t i=0;i<DW_BROKER_MAX_CLIENTS;i++){b->clients[i].fd=-1;b->clients[i].received_fd=-1;}
+-    for(size_t i=0;i<n;i++)b->clients[i].fd=controls[i];
++    for(size_t i=0;i<n;i++){b->clients[i].fd=controls[i];b->clients[i].group=i;b->group_lanes[i]=1;}
+     int result=0;
+     for(size_t i=0;i<n;i++){
+         int flags=fcntl(controls[i],F_GETFL);
+@@ -1070,6 +1081,7 @@
+             if(!*end&&cap>=DW_BROKER_CLIENTS&&cap<=DW_BROKER_MAX_CLIENTS)n=(size_t)cap;}
+     }
+     b->n=n;b->scan=b->dynamic?1:n;
++    const char *lanes=getenv("DARWIN_WSL_BROKER_THREAD_LANES");b->thread_lanes=b->dynamic&&lanes&&!strcmp(lanes,"1");
+     const char *vp=getenv("DARWIN_WSL_BROKER_VPIPE_029F699J");b->virtual_pipes=b->dynamic&&vp&&!strcmp(vp,"1");
+     const char *nativewatch=getenv("DARWIN_WSL_BROKER_NATIVEWATCH_029F6");b->nativewatch=b->dynamic&&nativewatch&&!strcmp(nativewatch,"1");
+     const char *nativeofd=getenv("DARWIN_WSL_BROKER_NATIVEOFD_029F62");b->nativeofd=b->nativewatch&&nativeofd&&!strcmp(nativeofd,"1");

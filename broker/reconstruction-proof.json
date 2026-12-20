@@ -1,0 +1,66 @@
+{
+  "source_origin": {
+    "broker_sha256": "9dd390055d5045e794ef40da80fdbffc7eb8edcc359e6084b6258432da7a84d9",
+    "files": {
+      "bin/seq-broker": "9dd390055d5045e794ef40da80fdbffc7eb8edcc359e6084b6258432da7a84d9",
+      "broker-flags.json": "5a5580ce3c53a7d6d7713aa81fbbf029c83bc8feb6bad50b0e2d6b14c94a69a1",
+      "sources/39a8b8f9a21f820d/proc/wsl028g3b3_identity.h": "39a8b8f9a21f820dc8963939797e0b0a2c069c0e5b66e7d859efafe0a6281a3f",
+      "sources/46a3b444ca133811/net/seqcore.h": "46a3b444ca1338110515c680eaf906e5a4410a235d3b4bf01ba4e3e98ccf5b59",
+      "sources/4a5135579484a034/net/seqcore.c": "4a5135579484a034647e0610e6d8682ccb81b683d5a9702b57225e86170a8804",
+      "sources/7dcdfe2db7f5f0a5/net/seqbroker.h": "7dcdfe2db7f5f0a556685a51bef16fffed77b3d683b9fe2cbc2f9c2d000c8927",
+      "sources/9127313168d92d2f/net/seqbroker_dynamic_test.c": "9127313168d92d2fae3d0bcebe86c3b4f425bdb3af334393bafb0fa4c24f78a9",
+      "sources/9ace9f89163a4348/net/seqbroker_main.c": "9ace9f89163a434807edd89ad7108f17d7552aa440bef16f7a621672ad146b7f",
+      "sources/b67fad194286697a/net/seqbroker.c": "b67fad194286697aa2ef9e7c3f00cf62798a01a7778436a794f01fdd17f9d9f6",
+      "sources/c935c4c57b0058b8/proc/wsl028g1_lifetime.h": "c935c4c57b0058b81df776174ec986da16e8577bfbcee577ff43e91cccd3ed81",
+      "sources/d4292a6bb360035d/net/seqbroker_test.c": "d4292a6bb360035dcf4b646c583273459b0b988737cdb802ce23cb56b897d725"
+    },
+    "known_engine_source_found": true,
+    "source_origins": {
+      "sources/39a8b8f9a21f820d/proc/wsl028g3b3_identity.h": "/Users/fernando/.noah/releases/0.24.nApHQHxO/abi-029f63.portable032e.dmnojyqx/source/src/proc/wsl028g3b3_identity.h",
+      "sources/46a3b444ca133811/net/seqcore.h": "/Users/fernando/.noah/releases/0.24.nApHQHxO/abi-029f63.portable032e.dmnojyqx/source/src/net/seqcore.h",
+      "sources/4a5135579484a034/net/seqcore.c": "/Users/fernando/.noah/releases/0.24.nApHQHxO/abi-029f63.portable032e.dmnojyqx/source/src/net/seqcore.c",
+      "sources/7dcdfe2db7f5f0a5/net/seqbroker.h": "/Users/fernando/.noah/releases/0.24.nApHQHxO/abi-029f63.portable032e.dmnojyqx/source/src/net/seqbroker.h",
+      "sources/9127313168d92d2f/net/seqbroker_dynamic_test.c": "/Users/fernando/.noah/releases/0.24.nApHQHxO/abi-029f63.portable032e.dmnojyqx/source/src/net/seqbroker_dynamic_test.c",
+      "sources/9ace9f89163a4348/net/seqbroker_main.c": "/Users/fernando/.noah/releases/0.24.nApHQHxO/abi-029f63.portable032e.dmnojyqx/source/src/net/seqbroker_main.c",
+      "sources/b67fad194286697a/net/seqbroker.c": "/Users/fernando/.noah/releases/0.24.nApHQHxO/abi-029f63.portable032e.dmnojyqx/source/src/net/seqbroker.c",
+      "sources/c935c4c57b0058b8/proc/wsl028g1_lifetime.h": "/Users/fernando/.noah/releases/0.24.nApHQHxO/abi-029f63.portable032e.dmnojyqx/source/src/proc/wsl028g1_lifetime.h",
+      "sources/d4292a6bb360035d/net/seqbroker_test.c": "/Users/fernando/.noah/releases/0.24.nApHQHxO/abi-029f63.portable032e.dmnojyqx/source/src/net/seqbroker_test.c"
+    }
+  },
+  "candidate_sha256_linux": "7018a24447b979f13f12f669e6aa02b85b956f06311df9ff3e4d3c1e91025f81",
+  "core_differential_operations": 12700,
+  "semantic_wire_checks": 36,
+  "historical_replay_checks": 30,
+  "channel_capacity": 256,
+  "legacy_selftests": {
+    "seq_exit": 0,
+    "dynamic_exit": 0
+  },
+  "asan_ubsan": {
+    "wire_checks": 36,
+    "capacity": 256,
+    "seq_exit": 0,
+    "dynamic_exit": 0
+  },
+  "platform": "Linux x86_64; macOS full broker not executed",
+  "files": {
+    "src/net/pipe_atomic_core.c": "6c32793b4d9a8594f739273022c00b4e6f8d5184add5cde9c73b1c0bddde325e",
+    "src/net/seqbroker.c": "2f27b49da1b5784aa148039b6cae3551629c0114f442cd40ed6843ebb1f4b71d",
+    "src/net/seqbroker_dynamic_test.c": "9127313168d92d2fae3d0bcebe86c3b4f425bdb3af334393bafb0fa4c24f78a9",
+    "src/net/seqbroker_main.c": "9ace9f89163a434807edd89ad7108f17d7552aa440bef16f7a621672ad146b7f",
+    "src/net/seqbroker_test.c": "d4292a6bb360035dcf4b646c583273459b0b988737cdb802ce23cb56b897d725",
+    "src/net/seqcore.c": "4a5135579484a034647e0610e6d8682ccb81b683d5a9702b57225e86170a8804",
+    "src/net/pipe_atomic_core.h": "da4d80585907322cbb0a92de442735364c682b37cb0aae84018125dd7bfe6817",
+    "src/net/seqbroker.h": "0a22a05d681a93a02c1fb0a67fc0a587b77ed6eea328054ee735f38d7b894f6c",
+    "src/net/seqcore.h": "46a3b444ca1338110515c680eaf906e5a4410a235d3b4bf01ba4e3e98ccf5b59",
+    "src/proc/wsl028g1_lifetime.h": "c935c4c57b0058b81df776174ec986da16e8577bfbcee577ff43e91cccd3ed81",
+    "src/proc/wsl028g3b3_identity.h": "39a8b8f9a21f820dc8963939797e0b0a2c069c0e5b66e7d859efafe0a6281a3f",
+    "wire-replay.py": "ffa499c49635aa0fa7461d5fec50fcdc2afe97ef6eb42170528610bb1f873268",
+    "core-differential.py": "b6b5f61d0d7422b307f434244bc5157ae45b2b924cd0a4558e5f537c1abe3a81",
+    "README.txt": "76ce014ac77f0f1f88741736a4d71fb4e2b91af1f54abe54ce94e5135ed892c8",
+    "legacy-seq.log": "80778193c116e801aafa43f4aea16fd6b07c8d000ee3bd4e1cee8e635859bbfe",
+    "legacy-dynamic.log": "8ba89ff805f478fe132aeeced5359351ff0947d72d9ad819d84294775383d9d6",
+    "asan-seq.log": "80778193c116e801aafa43f4aea16fd6b07c8d000ee3bd4e1cee8e635859bbfe",
+    "asan-dynamic.log": "8ba89ff805f478fe132aeeced5359351ff0947d72d9ad819d84294775383d9d6"
+  }
+}

@@ -1,0 +1,66 @@
+--- 0.40rc2/include/cpu-bridge-033f.inc
++++ 0.40.dual/include/cpu-bridge-033f.inc
+@@ -1650,7 +1650,33 @@
+ /* Host-authenticated experimental session, not a guest PAM login or
+  * completion of the 027c password/sudo setup. Reject malformed opt-ins.
+  * Ordinary production first-run remains unchanged. */
++/* WSL 0.40: explicit production entry, separate from the laboratory PTY. */
++static int dw040_prod_entry(const char *root,int argc,char **argv){
++ const char *opt=getenv("DARWIN_WSL_040_PRODUCTION");
++ const char *full=getenv("DARWIN_WSL_034A_FULL"),*interactive=getenv("DARWIN_WSL_034B_INTERACTIVE");
++ const char *own=getenv("DARWIN_WSL_OWNERSHIP"),*dev=getenv("DARWIN_WSL_DEVFS_023F2"),*vr=getenv("DARWIN_WSL_VROOT");
++ const char *scope=getenv("DARWIN_WSL_GUEST_ROOT"),*db=getenv("DARWIN_WSL_OWNER_DB"),*pd=getenv("DARWIN_WSL_PROC_DIR");
++ const char *lib=getenv("DARWIN_WSL_033Y_UNICORN");
++ char path[PATH_MAX],expected[PATH_MAX];struct stat st;
++ if(!opt||strcmp(opt,"1")||!full||strcmp(full,"1")||!interactive||strcmp(interactive,"1")||
++    !own||strcmp(own,"1")||!dev||strcmp(dev,"1")||!vr||(strcmp(vr,"0")&&strcmp(vr,"1"))||
++    getenv("DARWIN_WSL_035B_VROOT_TEST")||getenv("DARWIN_WSL_034B1_HOST_SESSION")||
++    getuid()==0||geteuid()!=getuid()||getegid()!=getgid()||argc<1||!argv||!argv[0]||argv[0][0]!='/'||
++    !scope||strcmp(scope,root)||!db||!pd||!lib||lib[0]!='/')return 0;
++ if(isatty(0)){if(tcgetpgrp(0)!=getpgrp())return 0;}
++ else if(getsid(0)!=getpid()||getpgrp()!=getpid())return 0;
++ if(!realpath(".",path)||strcmp(path,root)||lstat(root,&st)||!S_ISDIR(st.st_mode)||st.st_uid!=getuid())return 0;
++ if(!realpath("../../owner-db",expected)||strcmp(db,expected)||lstat(db,&st)||!S_ISDIR(st.st_mode)||st.st_uid!=getuid()||(st.st_mode&0077))return 0;
++ if(!realpath("../../proc-reg",expected)||strcmp(pd,expected)||lstat(pd,&st)||!S_ISDIR(st.st_mode)||st.st_uid!=getuid()||(st.st_mode&0077))return 0;
++ if(lstat("var/lib/dpkg/status",&st)||!S_ISREG(st.st_mode))return 0;
++ return 1;
++}
++
+ static int dw034b1_host_session(const char *root,int argc,char **argv){
++ if(getenv("DARWIN_WSL_040_PRODUCTION")){
++  if(!dw040_prod_entry(root,argc,argv)){dw_host_trace("NOAH040_PROD_ENTRY_REJECTED");return -1;}
++  return 0;
++ }
+  const char *opt=getenv("DARWIN_WSL_034B1_HOST_SESSION");
+  const char *test=getenv("DARWIN_WSL_035B_VROOT_TEST");
+  if(test&&strcmp(test,"1"))return -1;
+@@ -1674,6 +1700,10 @@
+  const char *full=getenv("DARWIN_WSL_034A_FULL");dw034a_full=full&&!strcmp(full,"1");
+  const char *interactive=getenv("DARWIN_WSL_034B_INTERACTIVE");
+  dw034b_interactive=dw034a_full&&interactive&&!strcmp(interactive,"1");
++ if(getenv("DARWIN_WSL_040_PRODUCTION")){
++  if(!dw040_prod_entry(root,argc,argv)){dw_host_trace("NOAH040_PROD_BOOT_REJECTED");return 98;}
++  dw_host_trace("NOAH040_PROD_BOOT_OK");
++ }else{
+  if(!library||library[0]!='/'||getuid()==0||getsid(0)!=getpid()||getpgrp()!=getpid()||!realpath(dw034a_full?"full-root":"glibc-root",expected)||strcmp(root,expected))return 98;
+  if(dw034b_interactive){if(dw034b1_host_session(root,argc,argv)!=1){dw_host_trace("NOAH034B1_HOST_SESSION_REJECTED");return 98;}}
+  else if(isatty(0)||isatty(1)||isatty(2))return 98;
+@@ -1682,6 +1712,7 @@
+   if(!db||!scope||strcmp(scope,root)||!realpath("owner-db",owner)||strcmp(db,owner))return 98;
+   if(dw034b_interactive){if(argc!=2||strcmp(argv[0],"/bin/bash")||strcmp(argv[1],"-i"))return 98;}
+   else if(argc!=5||strcmp(argv[0],"/bin/bash")||strcmp(argv[1],"--noprofile")||strcmp(argv[2],"--norc")||strcmp(argv[3],"-c")||strcmp(argv[4],dw034a_script))return 98;
++ }
+  }
+  dw033y_bash=argc==5&&!strcmp(argv[0],"/bin/bash")&&!strcmp(argv[1],"--noprofile")&&!strcmp(argv[2],"--norc")&&!strcmp(argv[3],"-c")&&!strcmp(argv[4],dw033y_script);
+  bool known=dw033y_bash||(argc==1&&(!strcmp(argv[0],"/bin/true")||!strcmp(argv[0],"/bin/false")))||(argc==2&&((!strcmp(argv[0],"/bin/echo")&&!strcmp(argv[1],"WSL033Y-main"))||(!strcmp(argv[0],"/bin/uname")&&!strcmp(argv[1],"-sm"))));
+@@ -2717,7 +2748,9 @@
+     }
+    if(f.number==56){
+     if(enabled && (f.arg[0]&UINT64_C(0x10000))){
+-     if(f.arg[0]!=UINT64_C(0x3d0f00)&&f.arg[0]!=UINT64_C(0x13d0f00))reject=95;
++     if(getenv("DARWIN_WSL_040_PRODUCTION") && !getenv("DARWIN_WSL_040_THREAD_PROFILE")){
++      reject=95;dw_host_trace("NOAH040_BROKER_THREAD_REFUSED_BEFORE_ADMISSION");
++     }else if(f.arg[0]!=UINT64_C(0x3d0f00)&&f.arg[0]!=UINT64_C(0x13d0f00))reject=95;
+      else {
+       /* Separate admission gate: do NOT hold the CPU/map gate across clone.
+        * Child bootstrap needs the map gate before publishing readiness. */

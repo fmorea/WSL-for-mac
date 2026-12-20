@@ -1,0 +1,75 @@
+--- 0.35e2b/src/ipc/futex.c
++++ 0.40rc2/src/ipc/futex.c
+@@ -239,6 +239,20 @@
+   return r;
+ }
+ 
++/* Adapted from mSL/NABI src/ipc/futex.c; MIT option of upstream dual license.
++ * Copyright 2016-2017 Takaya Saeki and Yuichi Nishiwaki.
++ * See LICENSE.NABI-MIT in the release. Uses WSL checked guest-memory copy. */
++static int
++dw040_futex_should_block(gaddr_t uaddr, uint32_t val)
++{
++  uint32_t uval;
++  if (dw_copy_from_user(&uval, uaddr, sizeof uval))
++    return -LINUX_EFAULT;
++  if (uval != val)
++    return -LINUX_EAGAIN;
++  return 0;
++}
++
+ static int
+ do_private_futex(gaddr_t uaddr, int op, uint32_t val, gaddr_t timeout_ptr, gaddr_t uaddr2, int val3)
+ {
+@@ -253,14 +267,8 @@
+ 
+   case LINUX_FUTEX_WAIT: {
+ 
+-    uint32_t uval;
+-
+-    if (dw_copy_from_user(
+-          &uval, uaddr, sizeof uval))
+-        return -LINUX_EFAULT;
+-
+-    if (uval != val)
+-        return -LINUX_EAGAIN;
++    int dw040_cmp = dw040_futex_should_block(uaddr, val);
++    if (dw040_cmp < 0) return dw040_cmp;
+ 
+     clockid_t clock =
+         (op & LINUX_FUTEX_CLOCK_REALTIME) ?
+@@ -303,6 +311,8 @@
+         }
+     }
+ 
++    dw040_cmp = dw040_futex_should_block(uaddr, val);
++    if (dw040_cmp < 0) return dw040_cmp;
+     return do_private_wait(
+         uaddr, timeout_ptr != 0,
+         &ts, false, 0, false, 0,
+@@ -422,14 +432,8 @@
+     if ((uint32_t)val3 == 0)
+         return -LINUX_EINVAL;
+ 
+-    uint32_t uval;
+-
+-    if (dw_copy_from_user(
+-          &uval, uaddr, sizeof uval))
+-        return -LINUX_EFAULT;
+-
+-    if (uval != val)
+-        return -LINUX_EAGAIN;
++    int dw040_cmp = dw040_futex_should_block(uaddr, val);
++    if (dw040_cmp < 0) return dw040_cmp;
+ 
+     clockid_t clock =
+         (op & LINUX_FUTEX_CLOCK_REALTIME) ?
+@@ -455,6 +459,8 @@
+         ts.tv_nsec = timeout.tv_nsec;
+     }
+ 
++    dw040_cmp = dw040_futex_should_block(uaddr, val);
++    if (dw040_cmp < 0) return dw040_cmp;
+     return do_private_wait(
+         uaddr, timeout_ptr != 0,
+         &ts, false, 0, true,

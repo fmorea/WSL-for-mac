@@ -1,0 +1,5 @@
+Independent experimental directory bind profile. Design references, SHA256:
+https://github.com/google/gvisor/blob/master/pkg/sentry/vfs/mount.go 569bcd77d595bbabd369b75aa9a6968ec58890b86bf394cc3442e75bb0084a22
+https://github.com/google/gvisor/blob/master/pkg/sentry/vfs/resolving_path.go 6c09a5b98e1debebb2a3b7541a8df59b79eb6b8deda4c4907b1b34cbe04ce736
+https://github.com/torvalds/linux/blob/v6.12/fs/namespace.c 4e6809884d475aeb6b65a35897d55ffe7c11dd6f06d74b5784b84f3d0dc978e6
+https://github.com/torvalds/linux/blob/v6.12/include/uapi/linux/mount.h c44f36eadd0996b677b7266d2dafee3c2a9f13d0d391e7169e43241563d5fde5

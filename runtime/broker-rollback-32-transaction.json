@@ -1,0 +1,17 @@
+{
+  "after": {
+    "promotion-proof.json": "31b32a245b521b6966c1ed02140b91fe76201eeb4294090f93df5f82d1244321",
+    "runtime-profile.json": "374b8e639d866b3bd9f7c4e9e51cb09b390ad5ad792e2a5e7f32a081168ccb14",
+    "seq-broker": "ef863e1f552bea38bcf93f7709cd10d80c6a55986bb5d2a951158ed928238ecc"
+  },
+  "before": {
+    "promotion-proof.json": "acdd629dac0d0322c50c14f00654d52121401df35e6bd0712d2994433df09050",
+    "runtime-profile.json": "0f31a3af634e894c5ecfe38ca6f97a70f7b64a060123d9542fb86e79ddb8ea36",
+    "seq-broker": "9dd390055d5045e794ef40da80fdbffc7eb8edcc359e6084b6258432da7a84d9"
+  },
+  "modes": {
+    "promotion-proof.json": 420,
+    "runtime-profile.json": 420,
+    "seq-broker": 448
+  }
+}

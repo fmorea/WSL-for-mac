@@ -1,0 +1,243 @@
+--- 0.35e2b/src/net/seqbroker.c
++++ 0.40.dual-prod/src/net/seqbroker.c
+@@ -1,4 +1,5 @@
+ #include "seqbroker.h"
++#include "pipe_atomic_core.h"
+ #include <errno.h>
+ #include <signal.h>
+ #include <fcntl.h>
+@@ -27,7 +28,15 @@
+ #include <sys/epoll.h>
+ #endif
+ struct broker_watch { uint64_t id, data, rd, wr; uint32_t key, events, last; int armed,pending,native,native_fd,edge_queue; };
++struct virtual_pipe {
++    struct dw_pipe fifo;
++    unsigned endpoints;
++    uint64_t reservation, owner_endpoint;
++    size_t owner, reserved;
++};
+ struct endpoint {
++    struct virtual_pipe *vp;
++    unsigned vp_write;
+     int epoll_object,native_object,native_fd;unsigned cursor;
+     const uint32_t *pidfd_word;uint32_t pidfd_seen,pidfd_observed,pidfd_pid;uint64_t pidfd_unique;
+     struct broker_watch watch[DW_B_EP_WATCH];
+@@ -52,7 +61,9 @@
+ struct broker {
+     struct endpoint slots[DW_BROKER_SLOTS];
+     struct client clients[DW_BROKER_MAX_CLIENTS];
+-    size_t n;
++    size_t n, scan;
++    uint64_t token;
++    int virtual_pipes;
+     int dynamic, cyclic_rights, nativewatch, nativeofd, nativewrite, pidfdstate, pidfdlife, nativestream, streamclose, namedstream, tcp4, udp4, tcpasync, pipeedge, pipemanaged;
+     uint64_t serial;
+ };
+@@ -210,7 +221,18 @@
+     struct endpoint *e=find(b,id);
+     if(e&&e->inflight){--e->inflight;if(!total(e))retire(b,e);}
+ }
++static void vp_cancel(struct virtual_pipe *p){p->reservation=0;p->owner_endpoint=0;p->reserved=0;p->owner=0;}
++static void vp_epochs(struct broker *b,struct virtual_pipe *p){
++    for(size_t j=0;j<DW_BROKER_SLOTS;j++)if(b->slots[j].vp==p){b->slots[j].read_epoch=p->fifo.read_epoch;b->slots[j].write_epoch=p->fifo.write_epoch;}
++}
+ static void retire(struct broker *b,struct endpoint *e) {
++    if(e->vp){
++        struct virtual_pipe *p=e->vp;
++        for(size_t j=0;j<DW_BROKER_SLOTS;j++)if(b->slots[j].epoll_object)
++            for(unsigned k=0;k<DW_B_EP_WATCH;k++)if(!b->slots[j].watch[k].native&&b->slots[j].watch[k].id==e->id)watch_clear(&b->slots[j].watch[k]);
++        if(e->vp_write)dw_pipe_close_write(&p->fifo);else{vp_cancel(p);dw_pipe_close_read(&p->fifo);}
++        memset(e,0,sizeof *e);if(--p->endpoints==0)free(p);else vp_epochs(b,p);return;
++    }
+     if(e->native_object){
+         /* Watches are weak: remove them before releasing the broker FD. */
+         for(size_t j=0;j<DW_BROKER_SLOTS;j++)if(b->slots[j].epoll_object)
+@@ -270,9 +292,14 @@
+     struct client *c=&b->clients[i];if(c->fd<0)return;
+     close(c->fd);c->fd=-1;c->pending=0;if(c->received_fd>=0){close(c->received_fd);c->received_fd=-1;}
+     for(size_t j=0;j<DW_BROKER_SLOTS;j++){
++        struct virtual_pipe *p=b->slots[j].vp;
++        if(p&&p->reservation&&p->owner==i)vp_cancel(p);
++    }
++    for(size_t j=0;j<DW_BROKER_SLOTS;j++){
+         struct endpoint *e=&b->slots[j];if(e->id && e->refs[i]){e->refs[i]=0;if(!total(e))retire(b,e);}
+     }
+     collect_cycles(b);
++    while(b->scan>1&&b->clients[b->scan-1].fd<0)--b->scan;
+ }
+ static int fork_channel(struct broker *b,size_t i) {
+     struct client *c=&b->clients[i];
+@@ -291,6 +318,7 @@
+     if(fl<0||fcntl(fd,F_SETFL,fl|O_NONBLOCK)<0)return errno;
+     struct client *child=&b->clients[target];memset(child,0,sizeof *child);child->fd=fd;child->received_fd=-1;
+     for(j=0;j<count;j++)refs[j]->refs[target]=1;
++    if(target>=b->scan)b->scan=target+1;
+     c->received_fd=-1;return 0;
+ }
+ static int allocate(struct broker *b,size_t i,struct dw_broker_reply *r) {
+@@ -302,7 +330,9 @@
+     a->connected=z->connected=1;a->id=++b->serial;z->id=++b->serial;a->peer=z->id;z->peer=a->id;
+     a->nonblock=z->nonblock=!!b->clients[i].req.flags;a->refs[i]=z->refs[i]=1;r->first=a->id;r->second=z->id;return 0;
+ }
++static int vp_ready(struct endpoint *e){return e->vp_write?dw_pipe_write_ready(&e->vp->fifo):dw_pipe_read_ready(&e->vp->fifo);}
+ static int ready(struct broker *b,struct endpoint *e) {
++    if(e->vp)return vp_ready(e);
+     if(!e->connected)return e->listening?(e->count?POLLIN:0):POLLOUT|POLLHUP;
+     struct endpoint *p=find(b,e->peer);int events=0;
+     struct pollfd f={e->transport.data,POLLIN,0};
+@@ -515,7 +545,7 @@
+     if(e->native_object){struct broker_watch w={.native_fd=e->native_fd,.events=mask};return native_ep_ready(&w,e->native_object==2,error);}
+     int n=ready(b,e);if(n<0){*error=errno;return 0;}
+     uint32_t v=0;if(n&POLLIN)v|=0x41;if(n&POLLOUT)v|=0x104;if(n&POLLERR)v|=8;if(n&POLLHUP)v|=16;
+-    struct endpoint *p=find(b,e->peer);if(e->connected&&(e->read_closed||!p||p->transport.tx_closed))v|=0x2000;
++    struct endpoint *p=find(b,e->peer);if(!e->vp&&e->connected&&(e->read_closed||!p||p->transport.tx_closed))v|=0x2000;
+     return v&(mask|0x18);
+ }
+ /* Only read-side FIFO descriptors are admitted. Explicit token lifecycle;
+@@ -796,6 +826,46 @@
+     if(n>0&&rd)++rd->read_epoch;
+     r->result=(int)n;return 0;
+ }
++static int vp_op(struct broker *b,size_t i,struct endpoint *e,struct dw_broker_reply *r){
++    struct client *c=&b->clients[i];const struct dw_broker_request *q=&c->req;
++    if(!b->virtual_pipes)return EOPNOTSUPP;
++    if(q->op==DW_B_VPIPE_PAIR){
++        struct endpoint *a=NULL,*z=NULL;
++        for(size_t j=0;j<DW_BROKER_SLOTS;j++)if(!b->slots[j].id){if(!a)a=&b->slots[j];else{z=&b->slots[j];break;}}
++        if(!z)return EMFILE;if(b->serial>UINT64_MAX-2)return EOVERFLOW;
++        struct virtual_pipe *p=calloc(1,sizeof *p);if(!p)return ENOMEM;dw_pipe_init(&p->fifo);p->endpoints=2;
++        a->vp=z->vp=p;z->vp_write=1;a->id=++b->serial;z->id=++b->serial;a->refs[i]=z->refs[i]=1;
++        r->first=a->id;r->second=z->id;return 0;
++    }
++    if(!e||!e->refs[i]||!e->vp)return EBADF;
++    struct virtual_pipe *p=e->vp;int rc=0;
++    switch(q->op){
++    case DW_B_VPIPE_WRITE:
++        if(!e->vp_write)return EBADF;rc=dw_pipe_write(&p->fifo,c->data,q->length);break;
++    case DW_B_VPIPE_READ:
++        if(e->vp_write)return EBADF;if(q->length&&p->reservation)return EAGAIN;
++        rc=dw_pipe_read(&p->fifo,c->data,q->length);if(rc>=0){r->length=(uint32_t)rc;r->eof=!rc&&!p->fifo.write_open;}break;
++    case DW_B_VPIPE_PEEK:
++        if(e->vp_write)return EBADF;if(q->length&&p->reservation)return EAGAIN;
++        rc=dw_pipe_peek(&p->fifo,c->data,q->length);
++        if(rc>0){if(b->token==UINT64_MAX)return EOVERFLOW;p->reservation=++b->token;p->owner=i;p->owner_endpoint=e->id;p->reserved=(size_t)rc;r->first=p->reservation;}
++        if(rc>=0){r->length=(uint32_t)rc;r->eof=!rc&&!p->fifo.write_open;}break;
++    case DW_B_VPIPE_FINISH:
++        if(e->vp_write)return EBADF;
++        if(!p->reservation||p->reservation!=q->target||p->owner!=i||p->owner_endpoint!=e->id)return EINVAL;
++        if(q->flags>p->reserved)return EINVAL;
++        rc=dw_pipe_read(&p->fifo,c->data,q->flags);if(rc!=(int)q->flags)return EIO;vp_cancel(p);break;
++    case DW_B_VPIPE_XFER:{
++        struct endpoint *z=find(b,q->target);
++        if(e->vp_write||!z||!z->vp||!z->refs[i]||!z->vp_write)return EBADF;
++        if(p==z->vp)return EINVAL;
++        if(q->length&&p->reservation)return EAGAIN;
++        rc=dw_pipe_transfer(&p->fifo,&z->vp->fifo,q->length,(int)q->flags,c->data);vp_epochs(b,z->vp);
++        if(rc==0&&q->length&&!p->fifo.write_open&&!p->fifo.used)r->eof=1;break;}
++    default:return EINVAL;
++    }
++    vp_epochs(b,p);if(rc<0)return -rc;r->result=rc;return 0;
++}
+ static int execute(struct broker *b,size_t i,struct dw_broker_reply *r) {
+     struct client *c=&b->clients[i];const struct dw_broker_request *q=&c->req;
+     struct endpoint *e=find(b,q->handle),*p;struct dw_seq_result x;
+@@ -804,6 +874,13 @@
+     if(q->op==DW_B_PIDFD_OPEN)return pidfd_open(b,i,r);
+     if(q->op==DW_B_PIDFD_LIFE)return pidfd_life(b,i,e);
+     if(q->op==DW_B_PIPE_LINK||q->op==DW_B_PIPE_WRITE)return pipe_managed_op(b,i,e,r);
++    if(q->op>=DW_B_VPIPE_PAIR&&q->op<=DW_B_VPIPE_XFER)return vp_op(b,i,e,r);
++    if(e&&e->vp){
++        if(!e->refs[i])return EBADF;
++        if(q->op==DW_B_INQ){r->result=(int)e->vp->fifo.used;return 0;}
++        if(q->op==DW_B_READY){int v=vp_ready(e);r->result=((v&POLLIN)?0x41:0)|((v&POLLOUT)?0x104:0)|((v&POLLERR)?8:0)|((v&POLLHUP)?16:0);r->first=e->read_epoch;r->second=e->write_epoch;return 0;}
++        if(q->op!=DW_B_CLOSE&&q->op!=DW_B_DUP&&q->op!=DW_B_GRANT&&q->op!=DW_B_GETFL&&q->op!=DW_B_SETFL)return EOPNOTSUPP;
++    }
+     if(e&&e->native_object){
+         if(!e->refs[i])return EBADF;
+         if(q->op!=DW_B_CLOSE&&q->op!=DW_B_DUP)return EOPNOTSUPP;
+@@ -847,7 +924,8 @@
+         if(e->refs[q->target]>=1024)return EMFILE;
+         ++e->refs[q->target];return 0;
+     case DW_B_DUP:if(e->refs[i]>=1024)return EMFILE;++e->refs[i];return 0;
+-    case DW_B_CLOSE:if(!--e->refs[i] && !total(e))retire(b,e);return 0;
++    case DW_B_CLOSE:
++        if(!--e->refs[i]){if(e->vp&&e->vp->reservation&&e->vp->owner==i&&e->vp->owner_endpoint==e->id)vp_cancel(e->vp);if(!total(e))retire(b,e);}return 0;
+     case DW_B_ERROR:r->result=e->error;e->error=0;return 0;
+     case DW_B_READY:{int n=ready(b,e);if(n<0)return errno;r->result=n;r->first=e->read_epoch;r->second=e->write_epoch;struct endpoint *peer=find(b,e->peer);r->flags=e->connected&&(e->read_closed||!peer||peer->transport.tx_closed);return 0;}
+     case DW_B_GETFL:r->result=e->nonblock;r->first=e->recv_ms;r->second=e->send_ms;return 0;
+@@ -860,7 +938,7 @@
+     case DW_B_SEND:{
+         struct endpoint *rights[DW_BROKER_RIGHTS_MAX]={0};
+         size_t count=q->op==DW_B_SEND_RIGHT?1:q->op==DW_B_SEND_RIGHTS?(size_t)q->target:0;
+-        for(size_t j=0;j<count;j++){rights[j]=find(b,q->op==DW_B_SEND_RIGHT?q->target:q->rights[j]);if(!rights[j]||!rights[j]->refs[i])return EBADF;if(rights[j]->epoll_object||rights[j]->native_object)return EOPNOTSUPP;}
++        for(size_t j=0;j<count;j++){rights[j]=find(b,q->op==DW_B_SEND_RIGHT?q->target:q->rights[j]);if(!rights[j]||!rights[j]->refs[i])return EBADF;if(rights[j]->epoll_object||rights[j]->native_object||rights[j]->vp)return EOPNOTSUPP;}
+         if(!e->connected)return ENOTCONN;
+         if(e->error){int err=e->error;e->error=0;return err;}
+         p=find(b,e->peer);if(!p||p->read_closed||e->transport.tx_closed)return EPIPE;
+@@ -904,7 +982,15 @@
+     }
+ }
+ static int validate(const struct dw_broker_request *q) {
+-    if(q->op<DW_B_PAIR || q->op>DW_B_PIPE_WRITE || q->length>DW_SEQ_MAX || q->timeout_ms< -1 || q->timeout_ms>DW_BROKER_MAX_WAIT_MS)return 0;
++    if(q->op<DW_B_PAIR || q->op>DW_B_VPIPE_XFER || q->length>DW_SEQ_MAX || q->timeout_ms< -1 || q->timeout_ms>DW_BROKER_MAX_WAIT_MS)return 0;
++    if(q->op>=DW_B_VPIPE_PAIR&&q->op<=DW_B_VPIPE_XFER){
++        if(q->timeout_ms)return 0;for(unsigned j=0;j<DW_BROKER_RIGHTS_MAX;j++)if(q->rights[j])return 0;
++        if(q->op==DW_B_VPIPE_PAIR)return !q->handle&&!q->target&&!q->flags&&!q->length;
++        if(!q->handle)return 0;
++        if(q->op==DW_B_VPIPE_FINISH)return q->target&&!q->length&&q->flags<=DW_SEQ_MAX;
++        if(q->op==DW_B_VPIPE_XFER)return q->target&&q->flags<=1;
++        return !q->target&&!q->flags;
++    }
+     if(q->op==DW_B_PIPE_LINK||q->op==DW_B_PIPE_WRITE){
+         if(!q->handle||q->flags||q->timeout_ms)return 0;
+         for(unsigned j=0;j<DW_BROKER_RIGHTS_MAX;j++)if(q->rights[j])return 0;
+@@ -983,7 +1069,8 @@
+         if(v&&*v){char *end=NULL;long cap=strtol(v,&end,10);
+             if(!*end&&cap>=DW_BROKER_CLIENTS&&cap<=DW_BROKER_MAX_CLIENTS)n=(size_t)cap;}
+     }
+-    b->n=n;
++    b->n=n;b->scan=b->dynamic?1:n;
++    const char *vp=getenv("DARWIN_WSL_BROKER_VPIPE_029F699J");b->virtual_pipes=b->dynamic&&vp&&!strcmp(vp,"1");
+     const char *nativewatch=getenv("DARWIN_WSL_BROKER_NATIVEWATCH_029F6");b->nativewatch=b->dynamic&&nativewatch&&!strcmp(nativewatch,"1");
+     const char *nativeofd=getenv("DARWIN_WSL_BROKER_NATIVEOFD_029F62");b->nativeofd=b->nativewatch&&nativeofd&&!strcmp(nativeofd,"1");
+     const char *nativewrite=getenv("DARWIN_WSL_BROKER_NATIVEWRITE_029F64");b->nativewrite=b->nativeofd&&nativewrite&&!strcmp(nativewrite,"1");
+@@ -1004,7 +1091,7 @@
+         do {
+             progress=0;wait=-1;
+             int64_t now=now_ms();if(now<0){result=-1;goto done;}
+-            for(size_t i=0;i<n;i++){
++            for(size_t i=0;i<b->scan;i++){
+                 struct client *c=&b->clients[i];if(c->fd<0 || !c->pending)continue;
+                 struct dw_broker_reply r={0};int err=execute(b,i,&r);
+                 if(!err&&(c->req.op==DW_B_CLOSE||c->req.op==DW_B_RECV||c->req.op==DW_B_RECV_RIGHT||c->req.op==DW_B_RECV_RIGHTS))collect_cycles(b);
+@@ -1014,17 +1101,18 @@
+                 }else{r.error=err;reply(c,&r);progress=1;}
+             }
+         }while(progress);
+-        for(size_t i=0;i<n;i++){
++        const size_t scan=b->scan;
++        for(size_t i=0;i<scan;i++){
+             struct client *c=&b->clients[i];
+             f[i]=(struct pollfd){c->fd,c->replying?POLLOUT:POLLIN,0};if(c->fd>=0)live++;
+         }
+         if(!live)break;
+         /* Only poll armed native interests of pending waits. Native pipe
+          * readiness can change without any RPC; no timer polling required. */
+-        size_t nf=n;
++        size_t nf=scan;
+         if(b->nativewatch)for(size_t j=0;j<DW_BROKER_SLOTS;j++){
+             struct endpoint *ep=&b->slots[j];if(!ep->id||!ep->epoll_object)continue;
+-            int pending=0;for(size_t i=0;i<n;i++)if(b->clients[i].fd>=0&&b->clients[i].pending&&b->clients[i].req.op==DW_B_EP_WAIT&&b->clients[i].req.handle==ep->id){pending=1;break;}
++            int pending=0;for(size_t i=0;i<scan;i++)if(b->clients[i].fd>=0&&b->clients[i].pending&&b->clients[i].req.op==DW_B_EP_WAIT&&b->clients[i].req.handle==ep->id){pending=1;break;}
+             if(!pending)continue;
+             for(unsigned k=0;k<DW_B_EP_WATCH;k++){
+                 struct broker_watch *w=&ep->watch[k];if(!w->id||!w->armed)continue;
+@@ -1044,7 +1132,7 @@
+             }
+         }
+         int rc=poll(f,(nfds_t)nf,wait);if(rc<0){if(errno==EINTR)continue;result=-1;break;}
+-        for(size_t i=0;i<n;i++){
++        for(size_t i=0;i<scan;i++){
+             struct client *c=&b->clients[i];if(c->fd<0 || f[i].fd!=c->fd || !f[i].revents)continue;
+             if(f[i].revents&(POLLERR|POLLHUP|POLLNVAL)){drop(b,i);continue;}
+             if(c->replying){if((f[i].revents&POLLOUT) && flush_reply(c)<0)drop(b,i);continue;}

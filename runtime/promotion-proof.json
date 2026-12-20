@@ -1,0 +1,77 @@
+{
+  "application_proof": {
+    "default_broker": true,
+    "default_pthread": false,
+    "fixture_sha256": {
+      "broker": "9306710881ed06b57e27b51d6824051fe17a5592b36f62d83c0314ff949918e6",
+      "futex": "4894d6dcb84bbb7ac8fbeb0c262ce8233c91a6b213c91484805654a5941396c9",
+      "thread": "acfed9a6d05994d34eae082fa3ec6ab9d80f44ab96b0afdb7ff663802583725d"
+    },
+    "futex_checks": 40,
+    "gcc_inventory": [
+      "GCC=ABSENT",
+      "GCC_PATH=ABSENT",
+      "GCC_PACKAGE="
+    ],
+    "mode": "explicit-dual-profile",
+    "threads_profile_broker": false,
+    "threads_profile_pidfd_extensions": false,
+    "threads_profile_pthread": true
+  },
+  "arm64_runtime_executed": false,
+  "candidate": "/Users/fernando/.noah/releases/0.40rc2.a96d801bb72c6cf1",
+  "engine_sha256": "d4370eae8e165c14c17cdcb4d13308e7b90903151c4e12490c71f09882a371a1",
+  "general_hvf_backend": false,
+  "identity_sha256": {
+    "False": "b542866763a01bc81553e93f97b6d558a556f37027b1eab3258fbfe74b6003fe",
+    "True": "482bed428b5631f0a933b89cd3dd5f3b837d6d43e5398938cf0b783b2f445f1f"
+  },
+  "maintenance_history": [
+    {
+      "after_sha256": "0f31a3af634e894c5ecfe38ca6f97a70f7b64a060123d9542fb86e79ddb8ea36",
+      "apt_signed_update": true,
+      "before_sha256": "8fa95e4c4cfd0f5f08400d39d09825e0775b3b709808c7c639985e05e1cbb7fc",
+      "capacity_after": 32,
+      "capacity_before": 8,
+      "kind": "broker-capacity",
+      "report": "/Users/fernando/Downloads/wsl-for-mac-040-broker-final-urnlzm77.json"
+    },
+    {
+      "after_sha256": "ef863e1f552bea38bcf93f7709cd10d80c6a55986bb5d2a951158ed928238ecc",
+      "apt_log_sha256": "f7910c58eb7637c8fe8ba57742861edac57269c553692f9bf196bf315b17a596",
+      "apt_signed_update": true,
+      "before_sha256": "9dd390055d5045e794ef40da80fdbffc7eb8edcc359e6084b6258432da7a84d9",
+      "candidate_checks": 36,
+      "capacity_after": 256,
+      "capacity_before": 32,
+      "kind": "reconstructed-broker",
+      "multithreading_default": false,
+      "reference_checks": 30,
+      "report": "/Users/fernando/Downloads/wsl-for-mac-040-broker-reconstruction-6f3w6lrz.json",
+      "report_sha256": "670c7a3b8956ab87deb428213bb892c2d00ca883d31288906a79e5bd7079a1ab",
+      "source_archive_sha256": "e65d6cb1a88d66d36e0eb8714a6c2cbe8ecdf70d98aa261fef59817af112ca05"
+    }
+  ],
+  "new_state": "/Users/fernando/.noah/releases/0.40.dual.a96d801bb72c6cf1/state",
+  "parent_rc_engine_sha256": "a96d801bb72c6cf1e4e13a2f17c2ca068c76386d411661efc81273412dd793da",
+  "rollback_entry": "/Users/fernando/.noah/releases/0.31.8ydw4ls5/wsl",
+  "rollback_state": "/Users/fernando/.noah/experimental/023a1.023f2.4yxMpeXT/preproduction-023g2e.VKDu8KVT",
+  "rollback_state_sha256": {
+    "owner-db": "745626c917597a23e936ecb3f8629d0e8a7f78371b189864069cad31a896fda1",
+    "proc-reg": "4603b12181b1b1185be0c202ea6cc6c7b20b41bb8745e9f55bc1fcb60e3574df",
+    "rootfs.sparsebundle": "b9057ecdb47ec7ab96415db88692859773a64572962b123f118a66b4789151f5"
+  },
+  "runtime_files": {
+    "candidate-path": "db4fed3ce0c07c0fcdce10ed3e0a9a896ac2764eed24f2efce5cac3b7a825917",
+    "launch.py": "16eefed66b5687aacebeb91fd0515d7fd77c909504bd8d01f87a46f879ef29ca",
+    "libunicorn.2.dylib": "51c4a6f3ce22628ecd3acd1c49b921a818ffb989ca2c473134cc7eb06094f256",
+    "noah-hvf-036b.dylib": "d544553dea24aee630b9bc05db1bb7a547c722bfe3279699cf7b48137f4cbcb3",
+    "runtime-profile.json": "374b8e639d866b3bd9f7c4e9e51cb09b390ad5ad792e2a5e7f32a081168ccb14",
+    "seq-broker": "ef863e1f552bea38bcf93f7709cd10d80c6a55986bb5d2a951158ed928238ecc",
+    "wsl": "915c2cc2d7b8ab7526e12d34ffcc6cd71dc98687cf59b894bac8405d6aa96dab",
+    "wsl-engine": "d4370eae8e165c14c17cdcb4d13308e7b90903151c4e12490c71f09882a371a1"
+  },
+  "status": "PRE_SWITCH_DUAL_PROFILE_PASS",
+  "unicorn_sha256": "51c4a6f3ce22628ecd3acd1c49b921a818ffb989ca2c473134cc7eb06094f256",
+  "version": "0.40"
+}

@@ -1,0 +1,10 @@
+*.dylib
+*.dSYM/
+GPATH
+GRTAGS
+GTAGS
+tags
+bin/noah
+include/version.h
+build/
+.DS_Store

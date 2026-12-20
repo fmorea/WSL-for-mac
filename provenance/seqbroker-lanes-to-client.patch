@@ -1,0 +1,58 @@
+--- thread-lanes/src/net/seqbroker.c
++++ thread-lanes-client/src/net/seqbroker.c
+@@ -96,10 +96,38 @@
+ #endif
+     return 0;
+ }
++/* Explicitly bound private RPC lane. Caller retains FD ownership, and must
++ * reserve the lane on its exclusively owned channel before starting a task.
++ * No lazy allocation, no global RPC mutex, no fallback on wrong group. */
++static _Thread_local int dw_lane_primary=-1, dw_lane_private=-1;
++static _Thread_local pid_t dw_lane_pid;
++int dw_broker_lane_bind(int primary,int lane){
++    if(dw_lane_private>=0){errno=EBUSY;return -1;}
++    if(primary<0||lane<0||primary==lane){errno=EINVAL;return -1;}
++    int type=0;socklen_t len=sizeof type;
++    struct sockaddr_storage peer;socklen_t plen=sizeof peer;
++    if(fcntl(primary,F_GETFD)<0 || getsockopt(lane,SOL_SOCKET,SO_TYPE,&type,&len)<0 || getpeername(lane,(struct sockaddr*)&peer,&plen)<0)return -1;
++    if(type!=SOCK_STREAM||peer.ss_family!=AF_UNIX){errno=EINVAL;return -1;}
++    if(protect(lane)<0)return -1;
++    dw_lane_primary=primary;dw_lane_private=lane;dw_lane_pid=getpid();return 0;
++}
++int dw_broker_lane_unbind(void){
++    if(dw_lane_private<0){errno=ENOENT;return -1;}
++    if(dw_lane_pid!=getpid()){errno=ECHILD;return -1;}
++    int fd=dw_lane_private;dw_lane_private=dw_lane_primary=-1;dw_lane_pid=0;return fd;
++}
++static int dw_broker_lane_route(int fd){
++    if(dw_lane_private<0)return fd;
++    if(dw_lane_pid!=getpid()){errno=ECHILD;return -1;}
++    if(fd!=dw_lane_primary){errno=EXDEV;return -1;}
++    return dw_lane_private;
++}
++
+ static int input_op(uint32_t op){return op==DW_B_SEND || op==DW_B_SEND_RIGHT || op==DW_B_SEND_RIGHTS || op==DW_B_BIND || op==DW_B_CONNECT || op==DW_B_FORK_CHANNEL || op==DW_B_WAIT_VECTOR || op==DW_B_PIPE_WRITE || op==DW_B_VPIPE_WRITE;}
+ static int output_op(uint32_t op){return op==DW_B_RECV || op==DW_B_RECV_RIGHT || op==DW_B_RECV_RIGHTS || op==DW_B_NAME || op==DW_B_ACCEPT || op==DW_B_EP_WAIT || op==DW_B_VPIPE_READ || op==DW_B_VPIPE_PEEK;}
+ int dw_broker_call(int fd,const struct dw_broker_request *q,const void *input,
+                    struct dw_broker_reply *r,void *output,size_t cap) {
++    fd=dw_broker_lane_route(fd);if(fd<0)return -1;
+     if(!q || !r || (q->op==DW_B_FORK_CHANNEL || q->op==DW_B_THREAD_CHANNEL) || (q->op==DW_B_NATIVE_OPEN || q->op==DW_B_PIDFD_OPEN || q->op==DW_B_PIDFD_LIFE) || (q->op==DW_B_EP_NATIVE_CTL && q->flags==1) || q->length>DW_SEQ_MAX || (input_op(q->op) && q->length && !input) ||
+        (output_op(q->op) && (q->length>cap || (q->length && !output)))){errno=EINVAL;return -1;}
+     if(protect(fd)<0 || write_all(fd,q,sizeof *q)<0 ||
+@@ -110,6 +138,7 @@
+ }
+ /* Private native-watch transport. Do not change the supplied OFD flags. */
+ static int native_fd_call(int fd,const struct dw_broker_request *q,int target,struct dw_broker_reply *r){
++    fd=dw_broker_lane_route(fd);if(fd<0)return -1;
+     if(protect(fd)<0||write_all(fd,q,sizeof *q)<0)return -1;
+     unsigned char byte=0x46;struct iovec v={&byte,1};
+     union {struct cmsghdr align;unsigned char data[CMSG_SPACE(sizeof(int))];} cbuf;
+@@ -151,6 +180,8 @@
+ /* SCM_RIGHTS travels in the request, while the caller owns BOTH ends.
+  * The successful reply is the adoption acknowledgement. */
+ static int new_channel(int fd,const uint64_t *ids,size_t count,uint32_t op) {
++    fd=dw_broker_lane_route(fd);if(fd<0)return -1;
++    if(op==DW_B_FORK_CHANNEL&&dw_lane_private>=0){errno=EOPNOTSUPP;return -1;}
+     if(count>DW_BROKER_SLOTS || (count&&!ids)){errno=EINVAL;return -1;}
+     int sv[2];if(socketpair(AF_UNIX,SOCK_STREAM,0,sv)<0)return -1;
+     struct dw_broker_request q={.op=op,.length=(uint32_t)(count*sizeof *ids)};

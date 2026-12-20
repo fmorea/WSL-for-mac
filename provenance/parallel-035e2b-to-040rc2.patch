@@ -1,0 +1,49 @@
+--- 0.35e2b/src/proc/parallel.c
++++ 0.40rc2/src/proc/parallel.c
+@@ -26,8 +26,8 @@
+ 
+ bool dw9_enabled(void)
+ {
+-    /* Stability candidate: no experimental parallel fork, even with inherited flags. */
+-    return false;
++    extern bool dw035e3i_enabled(void);
++    return dw035e3i_enabled();
+ }
+ bool dw9_requested(void){return atomic_load_explicit(&phase,memory_order_acquire)==1&&!owner;}
+ 
+@@ -40,7 +40,7 @@
+     int rc=0;
+     /* Intel HVF has no public max-vCPU query in the x86 SDK.
+      * This is a software admission limit, not a hardware guarantee. */
+-    const unsigned limit=32;
++    const unsigned limit=4;
+     if(atomic_load(&phase)!=0 || (unsigned)atomic_load(&proc.nr_tasks)+gate.starts>=limit)rc=-LINUX_EAGAIN;
+     else{gate.starts++;rc=1;}
+     pthread_mutex_unlock(&gate.lock);return rc;
+@@ -63,7 +63,17 @@
+ void dw9_checkpoint(void)
+ {
+ #if defined(DW_UNICORN_ONLY)
+-    if(dw9_requested())abort(); /* disabled parallel-fork rendezvous */
++    if(!dw9_requested())return;
++    extern bool dw035e3i_parkable(void);
++    if(!dw035e3i_parkable())return;
++    pthread_mutex_lock(&gate.lock);
++    if(atomic_load(&phase)==1&&!owner){
++        /* CPU remains allocated and stopped; parent-only rehearsal. */
++        gate.parked++;pthread_cond_broadcast(&gate.cv);
++        while(atomic_load(&phase)==1)pthread_cond_wait(&gate.cv,&gate.lock);
++        gate.parked--;pthread_cond_broadcast(&gate.cv);
++    }
++    pthread_mutex_unlock(&gate.lock);
+ #else
+     if(!dw9_requested())return;
+     pthread_mutex_lock(&gate.lock);
+@@ -120,6 +130,7 @@
+ }
+ void dw9_fork_child(void)
+ {
++    if(dw9_enabled())abort(); /* rehearsal must never cross native fork */
+     /* No other host threads survived fork. Do not unlock/destroy a condition
+      * variable copied from a process with sleeping waiters. Replace the gate.
+      * All proc locks were unowned at the rendezvous; the gate was the only

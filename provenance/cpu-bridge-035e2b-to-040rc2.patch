@@ -1,0 +1,1172 @@
+--- 0.35e2b/include/cpu-bridge-033f.inc
++++ 0.40rc2/include/cpu-bridge-033f.inc
+@@ -47,10 +47,53 @@
+  if(*rip!=p->trap && p->api->uc_reg_write(uc,UC_X86_REG_RIP,&p->trap)!=UC_ERR_OK)return false;
+  *rip=p->trap;return true;
+ }
++/* Diagnostic only: observed mutex address in the failing Xenial cc1 layout.
++ * Do not change guest memory, flags, timeout or futex semantics. */
++#define DW039L1_ADDR UINT64_C(0xc1566b20)
++#define DW039L1_RING 64u
++struct dw039l1_event {uint64_t rip,addr,value,flags;uint32_t old;int size,pcok,oldok,flagsok;};
++static _Thread_local struct dw039l1_event dw039l1_ring[DW039L1_RING];
++static _Thread_local uint64_t dw039l1_count;
++static _Thread_local bool dw039l1_armed;
++static void dw039l1_write(uc_engine *uc,uc_mem_type type,uint64_t addr,int size,int64_t value,void *opaque){
++ struct dw_uc_api *a=opaque;
++ if(type!=UC_MEM_WRITE||size<=0||addr>DW039L1_ADDR+3||addr>UINT64_MAX-(uint64_t)size||addr+(uint64_t)size<=DW039L1_ADDR)return;
++ struct dw039l1_event *ev=&dw039l1_ring[dw039l1_count%DW039L1_RING];
++ *ev=(struct dw039l1_event){.addr=addr,.value=(uint64_t)value,.size=size};
++ ev->pcok=a->uc_reg_read(uc,UC_X86_REG_RIP,&ev->rip)==UC_ERR_OK;
++ ev->flagsok=a->uc_reg_read(uc,UC_X86_REG_RFLAGS,&ev->flags)==UC_ERR_OK;
++ ev->oldok=a->uc_mem_read(uc,DW039L1_ADDR,&ev->old,sizeof ev->old)==UC_ERR_OK;
++ ++dw039l1_count;
++}
++static void dw039l1_flush(const char *why,uint64_t addr){
++ if(!dw039l1_armed)return;
++ if(!strcmp(why,"futex")&&addr!=DW039L1_ADDR){
++  dw_host_trace("NOAH039L1_WATCH_OTHER addr=%llx target=%llx",(unsigned long long)addr,(unsigned long long)DW039L1_ADDR);return;
++ }
++ uint64_t start=dw039l1_count>DW039L1_RING?dw039l1_count-DW039L1_RING:0;
++ dw_host_trace("NOAH039L1_WATCH reason=%s target=%llx total=%llu retained=%llu",why,(unsigned long long)DW039L1_ADDR,(unsigned long long)dw039l1_count,(unsigned long long)(dw039l1_count-start));
++ for(uint64_t i=start;i<dw039l1_count;i++){
++  const struct dw039l1_event *e=&dw039l1_ring[i%DW039L1_RING];
++  dw_host_trace("NOAH039L1_STORE seq=%llu pc=%llx pcok=%d addr=%llx size=%d value=%llx old=%x oldok=%d flags=%llx flagsok=%d",(unsigned long long)(i+1),(unsigned long long)e->rip,e->pcok,(unsigned long long)e->addr,e->size,(unsigned long long)e->value,e->old,e->oldok,(unsigned long long)e->flags,e->flagsok);
++ }
++}
++static uc_err dw039l1_hook(struct dw_uc_api *a,uc_engine *uc){
++ const char *opt=getenv("DARWIN_WSL_039L1_WATCH");
++ dw039l1_armed=false;dw039l1_count=0;
++ if(!opt||strcmp(opt,"1"))return UC_ERR_OK;
++ uc_hook hook;
++ /* Unicorn filters by starting address; cover writes of at most 64 bytes
++  * overlapping the 4-byte word. Callback discards nonoverlapping writes. */
++ uc_err e=a->uc_hook_add(uc,&hook,UC_HOOK_MEM_WRITE,(void *)dw039l1_write,a,DW039L1_ADDR-63,DW039L1_ADDR+3);
++ dw039l1_armed=e==UC_ERR_OK;
++ return e;
++}
++
+ static uc_err dw034d_hook(struct dw_uc_api *a,uc_engine *uc,uc_hook *hook,void *callback,void *opaque,uint64_t begin,uint64_t end){
+  if(!dw034d_fast)return a->uc_hook_add(uc,hook,UC_HOOK_CODE,callback,opaque,begin,end);
+  if(callback!=(void *)dw_uc_code || begin!=1 || end!=0)return UC_ERR_ARG;
+- return a->uc_hook_add(uc,hook,UC_HOOK_INSN,(void *)dw034d_insn,opaque,1,0,UC_X86_INS_SYSCALL);
++ uc_err rc=a->uc_hook_add(uc,hook,UC_HOOK_INSN,(void *)dw034d_insn,opaque,1,0,UC_X86_INS_SYSCALL);
++ return rc==UC_ERR_OK?dw039l1_hook(a,uc):rc;
+ }
+ /* Test the actual dynamically loaded library, including the stop boundary,
+  * no execution of the next instruction, and the timeout-only CPU slice. */
+@@ -297,8 +340,8 @@
+ static _Thread_local uc_engine *h_uc;
+ static bool dw033v_frozen_maps;
+ /* Opt-in normal-runtime thread bridge; single additional live task.
+- * Once activated, fork/exec are refused until this experimental process exits. */
+-static bool dw035e_threads;
++ * 035e3e: return to single-task mode only after full quiescence. */
++static _Atomic bool dw035e_threads;
+ static pthread_mutex_t dw035e2_admission=PTHREAD_MUTEX_INITIALIZER;
+ static _Thread_local struct dw_uc_probe dw033y_trap;
+ static void dw033y_run(void);
+@@ -309,13 +352,31 @@
+ static bool dw033w_dynamic;
+ static bool dw033x_pthread;
+ static pthread_mutex_t dw033w_gate=PTHREAD_MUTEX_INITIALIZER;
++/* FIFO admission: the mutex protects ticket counters, not CPU execution. */
++static pthread_cond_t dw035e3i2_turn=PTHREAD_COND_INITIALIZER;
++static uint64_t dw035e3i2_next,dw035e3i2_serving;
++static _Thread_local uint64_t dw035e3i2_ticket;
+ static _Thread_local bool dw033w_held;
+ enum { DW035E1_MAX_ENGINES=4 };
+ static uc_engine *dw033w_engines[DW035E1_MAX_ENGINES];
+ static unsigned dw033w_count,dw033w_maps,dw033w_protects,dw033w_unmaps;
+ static _Atomic uint64_t dw033w_addr;
+-static void dw033w_lock(void){if(!dw033w_dynamic)return;if(dw033w_held||pthread_mutex_lock(&dw033w_gate))abort();dw033w_held=true;}
+-static void dw033w_unlock(void){if(!dw033w_dynamic)return;if(!dw033w_held)abort();dw033w_held=false;if(pthread_mutex_unlock(&dw033w_gate))abort();}
++static void dw033w_lock(void){
++ if(!dw033w_dynamic)return;
++ if(dw033w_held||pthread_mutex_lock(&dw033w_gate))abort();
++ dw035e3i2_ticket=dw035e3i2_next++;
++ while(dw035e3i2_ticket!=dw035e3i2_serving)
++  if(pthread_cond_wait(&dw035e3i2_turn,&dw033w_gate))abort();
++ dw033w_held=true;
++ if(pthread_mutex_unlock(&dw033w_gate))abort();
++}
++static void dw033w_unlock(void){
++ if(!dw033w_dynamic)return;
++ if(!dw033w_held||pthread_mutex_lock(&dw033w_gate))abort();
++ if(dw035e3i2_ticket!=dw035e3i2_serving)abort();
++ dw033w_held=false;++dw035e3i2_serving;
++ if(pthread_cond_broadcast(&dw035e3i2_turn)||pthread_mutex_unlock(&dw033w_gate))abort();
++}
+ static void dw033w_register(uc_engine *uc){if(!dw033w_held||!uc||dw033w_count>=(dw035e_threads?DW035E1_MAX_ENGINES:2))abort();for(unsigned i=0;i<dw033w_count;i++)if(dw033w_engines[i]==uc)abort();dw033w_engines[dw033w_count++]=uc;if(dw035e_threads)dw_host_trace("NOAH035E1_REGISTRY_ADD active=%u",dw033w_count);}
+ static void dw033w_remove(uc_engine *uc){if(!dw033w_held)abort();for(unsigned i=0;i<dw033w_count;i++)if(dw033w_engines[i]==uc){dw033w_engines[i]=dw033w_engines[--dw033w_count];dw033w_engines[dw033w_count]=NULL;if(dw035e_threads)dw_host_trace("NOAH035E1_REGISTRY_REMOVE active=%u",dw033w_count);return;}abort();}
+ static void h_require(uc_err e){if(e!=UC_ERR_OK){fprintf(stderr,"033h Unicorn adapter: %s\n",h_api->uc_strerror(e));abort();}}
+@@ -462,6 +523,9 @@
+ #include <sys/wait.h>
+ #include <signal.h>
+ #include <unistd.h>
++#include <mach/mach.h>
++#include <time.h>
++#include "linux/errno.h"
+ static bool dw033r_fork_active;
+ static void *dw033r_callback,*dw033r_opaque;
+ static uint64_t dw033r_begin,dw033r_end;
+@@ -1643,14 +1707,980 @@
+  dw033r_fork_active=true;dw033r_callback=(void *)dw_uc_code;dw033r_opaque=&dw033y_trap;dw033r_begin=1;dw033r_end=0;
+  dw_host_trace("NOAH033Y_UNICORN_SELECTED");return 0;
+ }
++/* 035e3e: only the sole surviving leader may reenter the existing native
++ * fork/exec path. Linux join can precede native pthread_exit; do not copy
++ * an address space with a still-live host worker. This deliberately
++ * conservative host count may refuse profiles with internal host workers.
++ * Never hold a CPU/map mutex across drain or native fork. */
++static bool dw035e3e_host_single(void){
++ struct timespec start,now;
++ if(clock_gettime(CLOCK_MONOTONIC,&start))return false;
++ for(;;){
++  thread_act_array_t threads=NULL;mach_msg_type_number_t count=0;
++  kern_return_t kr=task_threads(mach_task_self(),&threads,&count);
++  if(kr!=KERN_SUCCESS){dw_host_trace("NOAH035E3E_HOST_QUERY_ERROR kr=%d",(int)kr);return false;}
++  bool clean=true;
++  for(mach_msg_type_number_t i=0;i<count;i++)
++   if(mach_port_deallocate(mach_task_self(),threads[i])!=KERN_SUCCESS)clean=false;
++  if(count&&vm_deallocate(mach_task_self(),(vm_address_t)threads,(vm_size_t)count*sizeof(*threads))!=KERN_SUCCESS)clean=false;
++  if(!clean)return false;
++  if(count==1){dw_host_trace("NOAH035E3E_HOST_SINGLE");return true;}
++  if(clock_gettime(CLOCK_MONOTONIC,&now))return false;
++  int64_t elapsed=(int64_t)(now.tv_sec-start.tv_sec)*INT64_C(1000000000)+now.tv_nsec-start.tv_nsec;
++  if(elapsed>=INT64_C(2000000000)){dw_host_trace("NOAH035E3E_HOST_BUSY count=%u",(unsigned)count);return false;}
++  const struct timespec delay={0,1000000L};
++  (void)nanosleep(&delay,NULL);
++ }
++ return false;
++}
++static int dw035e3e_quiesce(void){
++ if(dw033v_child)return LINUX_EOPNOTSUPP;
++ if(pthread_mutex_lock(&dw035e2_admission))abort();
++ int rc=0;
++ if(!dw035e_threads||!dw033w_dynamic||!dw033v_frozen_maps||!h_uc||dw033w_held||dw033x_pthread){
++  rc=LINUX_EOPNOTSUPP;goto done;
++ }
++ /* Admission is closed, but workers can retire using the CPU/map gate. */
++ /* CPython's join sentinel may fire well before guest SYS_exit.
++  * Wait without the map gate so the worker can finish its guest and host
++  * cleanup. The 2 s deadline also bounds genuinely live-worker refusal. */
++ if(!dw035e3e_host_single()){rc=LINUX_EOPNOTSUPP;goto done;}
++ int drained=mac_wait_single_task();
++ if(drained){rc=drained<0?-drained:drained;goto done;}
++ dw033w_lock();
++ if(proc.nr_tasks!=1||dw033w_count!=1||dw033w_engines[0]!=h_uc||
++    atomic_load(&dw033v_created)!=atomic_load(&dw033v_destroyed)){
++  dw_host_trace("NOAH035E3E_STATE_MISMATCH tasks=%d registry=%u created=%u destroyed=%u",
++    (int)proc.nr_tasks,dw033w_count,atomic_load(&dw033v_created),atomic_load(&dw033v_destroyed));
++  rc=LINUX_EOPNOTSUPP;dw033w_unlock();goto done;
++ }
++ /* No worker can read these fields after the host-thread check. Remove
++  * the only engine from the registry BEFORE the native fork recreates it.
++  * The engine itself remains valid until the regular snapshot/destroy. */
++ dw033w_remove(h_uc);
++ dw033w_unlock();
++ if(pthread_mutex_lock(&dw033w_gate))abort();
++ if(dw035e3i2_next!=dw035e3i2_serving)abort();
++ if(pthread_mutex_unlock(&dw033w_gate))abort();
++ dw033w_dynamic=false;dw033v_frozen_maps=false;dw035e_threads=false;
++ dw_host_trace("NOAH035E3E_QUIESCENT registry=0 tasks=1");
++ done:
++ if(pthread_mutex_unlock(&dw035e2_admission))abort();
++ if(rc)dw_host_trace("NOAH035E3E_REFUSED errno=%d",rc);
++ return rc;
++}
++/* 035e3f: observe the Linux task and native pthread separately. */
++static _Thread_local uint64_t dw035e3f_seq;
++static void dw035e3f_event(const char *phase, const struct dw_abi_frame *f, int64_t result){
++ uint64_t tid=0;
++ if(pthread_threadid_np(NULL,&tid))tid=0;
++ dw_host_trace("NOAH035E3F_%s hosttid=%llu guesttid=%d seq=%llu nr=%llu a0=%llx a1=%llx a2=%llx ret=%lld",
++  phase,(unsigned long long)tid,(int)task.tid,(unsigned long long)dw035e3f_seq,
++  (unsigned long long)f->number,(unsigned long long)f->arg[0],
++  (unsigned long long)f->arg[1],(unsigned long long)f->arg[2],(long long)result);
++}
++/* Rehearsal only: all workers must reach a cooperative safe point.
++ * No engine is closed, no guest state is fabricated and no host fork occurs. */
++#include "dw_parallel.h"
++bool dw035e3i_enabled(void){
++ const char *v=getenv("DARWIN_WSL_035E3I_REHEARSE");
++ return atomic_load(&dw035e_threads)&&v&&!strcmp(v,"1");
++}
++bool dw035e3i_parkable(void){return h_uc!=NULL&&!dw033w_held;}
++/* Reconstruct the stopped owner while every other task is parked. The
++ * original engine is released before creating the replacement: no fifth
++ * engine. All checks before close are non-destructive; after close a
++ * failure is fatal, never resume a partially restored task. */
++/* WSL x86-64 register wire v1. Fixed little-endian layout, no pointers or
++ * native structure padding. This is a partial architectural state, not a
++ * full CPU migration image; opaque Unicorn state is still required. */
++enum { DW035L_WORDS=53, DW035L_BYTES=8+DW035L_WORDS*8+4 };
++struct dw035l_state { uint64_t word[DW035L_WORDS]; };
++static void dw035l_put(unsigned char *p,uint64_t v,unsigned n){
++ for(unsigned i=0;i<n;i++)p[i]=(unsigned char)(v>>(i*8));
++}
++static uint64_t dw035l_get(const unsigned char *p,unsigned n){
++ uint64_t v=0;for(unsigned i=0;i<n;i++)v|=(uint64_t)p[i]<<(i*8);return v;
++}
++static uint32_t dw035l_crc(const unsigned char *p,size_t n){
++ uint32_t c=UINT32_C(0xffffffff);
++ for(size_t i=0;i<n;i++){c^=p[i];for(unsigned j=0;j<8;j++)c=(c>>1)^((0u-(c&1u))&UINT32_C(0xedb88320));}
++ return ~c;
++}
++static void dw035l_encode(unsigned char out[DW035L_BYTES],const struct dw035l_state *s){
++ memcpy(out,"WSLX",4);dw035l_put(out+4,1,2);dw035l_put(out+6,DW035L_WORDS,2);
++ for(unsigned i=0;i<DW035L_WORDS;i++)dw035l_put(out+8+i*8,s->word[i],8);
++ dw035l_put(out+DW035L_BYTES-4,dw035l_crc(out,DW035L_BYTES-4),4);
++}
++static bool dw035l_decode(struct dw035l_state *s,const unsigned char *in,size_t n){
++ if(n!=DW035L_BYTES||memcmp(in,"WSLX",4)||dw035l_get(in+4,2)!=1||dw035l_get(in+6,2)!=DW035L_WORDS||
++    dw035l_get(in+n-4,4)!=dw035l_crc(in,n-4))return false;
++ /* MXCSR occupies the final 64-bit slot with high bits required to be zero. */
++ if(dw035l_get(in+8+(DW035L_WORDS-1)*8,8)>UINT32_MAX)return false;
++ struct dw035l_state tmp;
++ for(unsigned i=0;i<DW035L_WORDS;i++)tmp.word[i]=dw035l_get(in+8+i*8,8);
++ *s=tmp;return true;
++}
++/* Live fixture-only transfer. Never call fork() with live pthreads.
++ * The receiver only understands the exact continuation below. */
++#include <spawn.h>
++#include <fcntl.h>
++/* One-byte, bounded startup protocol. The child cannot execute guest code
++ * until the parent acknowledges successful reconstruction. */
++#include <sys/socket.h>
++#include <poll.h>
++#include <time.h>
++static bool dw035r_socket(int fd){
++ (void)fd;
++#ifdef SO_NOSIGPIPE
++ int one=1;if(setsockopt(fd,SOL_SOCKET,SO_NOSIGPIPE,&one,sizeof one))return false;
++#endif
++ return true;
++}
++static bool dw035r_send(int fd,unsigned char value){
++ int flags=MSG_DONTWAIT;
++#ifdef MSG_NOSIGNAL
++ flags|=MSG_NOSIGNAL;
++#endif
++ ssize_t n;do{n=send(fd,&value,1,flags);}while(n<0&&errno==EINTR);
++ if(n!=1){if(n>=0)errno=EIO;return false;}return true;
++}
++static bool dw035r_recv(int fd,unsigned char expected){
++ struct timespec start,now;if(clock_gettime(CLOCK_MONOTONIC,&start))return false;
++ for(;;){
++  if(clock_gettime(CLOCK_MONOTONIC,&now))return false;
++  int64_t elapsed=(int64_t)(now.tv_sec-start.tv_sec)*1000+(now.tv_nsec-start.tv_nsec)/1000000;
++  if(elapsed>=15000){errno=ETIMEDOUT;return false;}
++  struct pollfd p={.fd=fd,.events=POLLIN};int r=poll(&p,1,(int)(15000-elapsed));
++  if(r<0&&errno==EINTR)continue;
++  if(r<0)return false;
++  if(r==0){errno=ETIMEDOUT;return false;}
++  if(!(p.revents&POLLIN)){errno=(p.revents&POLLNVAL)?EBADF:ECONNRESET;return false;}
++  unsigned char byte=0;ssize_t n=recv(fd,&byte,1,MSG_DONTWAIT);
++  if(n<0&&(errno==EINTR||errno==EAGAIN))continue;
++  if(n<0)return false;
++  if(n==0){errno=ECONNRESET;return false;}
++  if(n!=1||byte!=expected){errno=EPROTO;return false;}return true;
++ }
++}
++static bool dw035r_reap_uncommitted(pid_t child){
++ int st=0;pid_t w;
++ do{w=waitpid(child,&st,WNOHANG);}while(w<0&&errno==EINTR);
++ if(w==child){dw_host_trace("NOAH035E3R1_REAP_STATUS child=%d raw=%d",(int)child,st);return true;}
++ if(w!=0)return false;
++ if(kill(child,SIGKILL)&&errno!=ESRCH)return false;
++ do{w=waitpid(child,&st,0);}while(w<0&&errno==EINTR);
++ if(w==child)dw_host_trace("NOAH035E3R1_REAP_STATUS child=%d raw=%d",(int)child,st);
++ return w==child;
++}
++/* WSLF v1: sorted user VMAs, bounded to 128 MiB / 512 regions.
++ * Header and metadata have CRCs; readable data has a CRC per 64 KiB chunk.
++ * PROT_NONE is represented as an inaccessible mapping, without hidden bytes. */
++enum { DW035U_MAX_REGIONS=512, DW035U_MAX_BYTES=128*1024*1024, DW035U_CHUNK=65536, DW035U_HEADER=32, DW035U_RECORD=24 };
++struct dw035u_region { uint64_t base,len; uint32_t perm; };
++static uint32_t dw035u_crc(const unsigned char *p,size_t n){
++ static const uint32_t t[16]={0x00000000,0x1db71064,0x3b6e20c8,0x26d930ac,0x76dc4190,0x6b6b51f4,0x4db26158,0x5005713c,0xedb88320,0xf00f9344,0xd6d6a3e8,0xcb61b38c,0x9b64c2b0,0x86d3d2d4,0xa00ae278,0xbdbdf21c};
++ uint32_t c=UINT32_C(0xffffffff);for(size_t i=0;i<n;i++){c^=p[i];c=(c>>4)^t[c&15];c=(c>>4)^t[c&15];}return ~c;
++}
++static bool dw035u_valid(struct dw035u_region r,uint64_t last){
++ return r.base>=4096&&r.base>=last&&!(r.base&4095)&&r.len&&!(r.len&4095)&&r.len<=DW035U_MAX_BYTES&&r.base<UINT64_C(0x800000000000)&&r.len<=UINT64_C(0x800000000000)-r.base&&r.perm<=7&&(r.perm==0||(r.perm&1));
++}
++/* Check a region's exact permission coverage even if Unicorn merges or splits
++ * adjacent VMAs. Overlap or a hole is rejected. */
++static bool dw035u_covered(const uc_mem_region *maps,uint32_t n,struct dw035u_region r){
++ uint64_t at=r.base,end=r.base+r.len;
++ while(at<end){unsigned found=0;uint64_t next=0;
++  for(uint32_t k=0;k<n;k++)if(maps[k].begin<=at&&maps[k].end>=at){if(maps[k].perms!=r.perm||maps[k].end==UINT64_MAX)return false;found++;next=maps[k].end+1;}
++  if(found!=1||next<=at)return false;
++  at=next<end?next:end;
++ }
++ return true;
++}
++static bool dw035u_write(int fd,const void *data,size_t len){
++ const unsigned char *p=data;while(len){ssize_t n=write(fd,p,len);if(n<0&&errno==EINTR)continue;if(n<=0)return false;p+=n;len-=(size_t)n;}return true;
++}
++static bool dw035u_capture(struct dw_uc_api *a,uc_engine *u,int fd){
++ struct dw035u_region list[DW035U_MAX_REGIONS];unsigned count=0,guards=0;
++ uint64_t mapped=0,copied=0,last=0;bool ok=false;const char *why="inventory";
++ uc_mem_region *maps=NULL;uint32_t nr=0;unsigned char *chunk=NULL;
++ if(!proc.mm||a->uc_mem_regions(u,&maps,&nr)!=UC_ERR_OK)return false;
++ if(pthread_rwlock_rdlock(&proc.mm->alloc_lock)){a->uc_free(maps);return false;}
++ struct list_head *it;
++ list_for_each(it,&proc.mm->mm_regions){
++  struct mm_region *r=list_entry(it,struct mm_region,list);
++  struct dw035u_region v={r->gaddr,r->size,h_prot(r->prot)};
++  if(count>=DW035U_MAX_REGIONS||!dw035u_valid(v,last)||v.len>DW035U_MAX_BYTES-mapped||!dw035u_covered(maps,nr,v))goto done;
++  if((r->mm_flags&LINUX_MAP_SHARED)||r->sysv_shm){why="shared-mapping";goto done;}
++  list[count++]=v;last=v.base+v.len;mapped+=v.len;if(v.perm)copied+=v.len;else guards++;
++ }
++ if(!count||!copied)goto done;
++ why="allocation";chunk=malloc(DW035U_CHUNK);if(!chunk)goto done;
++ unsigned char header[DW035U_HEADER]={0};memcpy(header,"WSLF",4);dw035l_put(header+4,count,4);dw035l_put(header+8,mapped,8);dw035l_put(header+16,copied,8);dw035l_put(header+24,guards,4);dw035l_put(header+28,dw035u_crc(header,28),4);
++ why="header-write";if(!dw035u_write(fd,header,sizeof header))goto done;
++ for(unsigned j=0;j<count;j++){
++  struct dw035u_region v=list[j];unsigned char rec[DW035U_RECORD];dw035l_put(rec,v.base,8);dw035l_put(rec+8,v.len,8);dw035l_put(rec+16,v.perm,4);dw035l_put(rec+20,dw035u_crc(rec,20),4);
++  why="record-write";if(!dw035u_write(fd,rec,sizeof rec))goto done;
++  if(!v.perm)continue;
++  for(uint64_t off=0;off<v.len;){size_t n=(size_t)(v.len-off>DW035U_CHUNK?DW035U_CHUNK:v.len-off);unsigned char crc[4];
++   why="guest-read";if(a->uc_mem_read(u,v.base+off,chunk,n)!=UC_ERR_OK)goto done;
++   dw035l_put(crc,dw035u_crc(chunk,n),4);why="payload-write";if(!dw035u_write(fd,chunk,n)||!dw035u_write(fd,crc,4))goto done;off+=n;
++  }
++ }
++ ok=true;
++ done: free(chunk);pthread_rwlock_unlock(&proc.mm->alloc_lock);if(a->uc_free(maps)!=UC_ERR_OK){ok=false;why="map-free";}
++ if(ok)dw_host_trace("NOAH035E4B_FULL_CAPTURE regions=%u mapped=%llu copied=%llu guards=%u",count,(unsigned long long)mapped,(unsigned long long)copied,guards);
++ else dw_host_trace("NOAH035E4B_FULL_REJECT stage=%s regions=%u mapped=%llu",why,count,(unsigned long long)mapped);
++ return ok;
++}
++#include <sys/stat.h>
++static int dw035w_pin_pipe(uint64_t guest,int access){
++ if(guest<3||guest>INT_MAX||!dw_guest_fd_registered((int)guest))return -1;
++ int fd=(int)guest,pin=-1;struct stat st;
++ if(pthread_rwlock_rdlock(&proc.fileinfo.fdtable_lock))return -1;
++ int fl=fcntl(fd,F_GETFL);
++ if(!dw_bg_native_id_locked(fd)&&fl>=0&&(fl&O_ACCMODE)==access&&(fl&O_NONBLOCK)&&!fstat(fd,&st)&&S_ISFIFO(st.st_mode))pin=fcntl(fd,F_DUPFD_CLOEXEC,3);
++ pthread_rwlock_unlock(&proc.fileinfo.fdtable_lock);
++ return pin;
++}
++static int dw035y_pin_file(uint64_t guest){
++ if(guest<3||guest>INT_MAX||!dw_guest_fd_registered((int)guest))return -1;
++ int fd=(int)guest,pin=-1;struct stat st;
++ if(pthread_rwlock_rdlock(&proc.fileinfo.fdtable_lock))return -1;
++ int fl=fcntl(fd,F_GETFL);
++ if(!dw_bg_native_id_locked(fd)&&fl>=0&&(fl&O_ACCMODE)==O_RDWR&&!(fl&O_APPEND)&&!fstat(fd,&st)&&S_ISREG(st.st_mode)&&st.st_nlink==0&&st.st_size==16&&lseek(fd,0,SEEK_CUR)==8)pin=fcntl(fd,F_DUPFD_CLOEXEC,3);
++ pthread_rwlock_unlock(&proc.fileinfo.fdtable_lock);
++ return pin;
++}
++enum { DW035Z_FD_MAX=16 };
++struct dw035z_fd {uint64_t guest;int kind,pin,target;};
++static void dw035z_release(struct dw035z_fd *items,unsigned n){
++ for(unsigned i=0;i<n;i++)if(items[i].pin>=0){close(items[i].pin);items[i].pin=-1;}
++}
++static bool dw035z_pin(struct dw035z_fd *items,unsigned n){
++ if(!n||n>DW035Z_FD_MAX)return false;
++ for(unsigned i=0;i<n;i++){
++  if(items[i].guest<3||items[i].guest>INT_MAX||items[i].kind<1||items[i].kind>3)goto fail;
++  for(unsigned j=0;j<i;j++)if(items[j].guest==items[i].guest)goto fail;
++  items[i].pin=items[i].kind==3?dw035y_pin_file(items[i].guest):dw035w_pin_pipe(items[i].guest,items[i].kind==1?O_WRONLY:O_RDONLY);
++  if(items[i].pin<0)goto fail;
++ }
++ return true;
++ fail:dw035z_release(items,n);return false;
++}
++/* Targets are child-side descriptors already closed by earlier actions.
++ * Sources remain distinct and live until their own dup2. */
++static int dw035z_actions(posix_spawn_file_actions_t *actions,struct dw035z_fd *items,unsigned n,int first,int second){
++ if(!n||n>DW035Z_FD_MAX||first<3||second<3||first==second)return EINVAL;
++ for(unsigned i=0;i<n;i++){
++  items[i].target=i==0?first:i==1?second:items[i-2].pin;
++  if(items[i].pin<3||items[i].target==items[i].pin)return EINVAL;
++  int rc=posix_spawn_file_actions_adddup2(actions,items[i].pin,items[i].target);
++  if(!rc)rc=posix_spawn_file_actions_addclose(actions,items[i].pin);
++  if(rc)return rc;
++ }
++ return 0;
++}
++static pid_t dw035q_spawn(struct dw_uc_api *a,uc_engine *u,const unsigned char wire[DW035L_BYTES],const struct dw035l_state *state){
++ const char *exe=getenv("DARWIN_WSL_035E3Q_RECEIVER"),*lib=getenv("DARWIN_WSL_033Y_UNICORN");
++ if(!exe||exe[0]!='/'||!lib||lib[0]!='/')return -1;
++ enum { PAGE=4096, RECORD=16+PAGE, MAX_PAGES=35, MAX_TOTAL=8+DW035L_BYTES+MAX_PAGES*RECORD+4 };
++ static const unsigned char expected[]={0x0f,0x05,0x48,0x8b,0x14,0x24,0x64,0x4c,0x8b,0x04,0x25,0x00,0x00,0x00,0x00,0x48,0x89,0x04,0x24,0x41,0x59,0x48,0x81,0xfa,0x78,0x56,0x34,0x12,0x0f,0x85,0x1d,0x01,0x00,0x00,0x49,0x39,0xc1,0x0f,0x85,0x14,0x01,0x00,0x00,0x48,0x85,0xc0,0x0f,0x85,0x05,0x01,0x00,0x00,0x48,0x8b,0x16,0x48,0x89,0x17,0x48,0x3b,0x17,0x0f,0x85,0xfc,0x00,0x00,0x00,0x4a,0x8b,0x14,0x16,0x4a,0x89,0x14,0x17,0x4a,0x3b,0x14,0x17,0x0f,0x85,0xea,0x00,0x00,0x00,0xb8,0x27,0x00,0x00,0x00,0x0f,0x05,0x49,0x89,0xc4,0x48,0x85,0xc0,0x0f,0x8e,0xd7,0x00,0x00,0x00,0xb8,0x6e,0x00,0x00,0x00,0x0f,0x05,0x49,0x89,0xc5,0x48,0x85,0xc0,0x0f,0x8e,0xc4,0x00,0x00,0x00,0x48,0x8d,0x77,0x08,0x4c,0x89,0xf7,0xba,0x08,0x00,0x00,0x00,0x31,0xc0,0x0f,0x05,0x48,0x83,0xf8,0x08,0x0f,0x85,0xaa,0x00,0x00,0x00,0x4c,0x89,0xff,0xba,0x08,0x00,0x00,0x00,0xb8,0x01,0x00,0x00,0x00,0x0f,0x05,0x48,0x83,0xf8,0x08,0x0f,0x85,0x91,0x00,0x00,0x00,0x48,0x89,0xdf,0xba,0x08,0x00,0x00,0x00,0xb8,0x01,0x00,0x00,0x00,0x0f,0x05,0x48,0x83,0xf8,0x08,0x75,0x7c,0x48,0x89,0xdf,0xbe,0x40,0x00,0x00,0x00,0xb8,0x21,0x00,0x00,0x00,0x0f,0x05,0x48,0x83,0xf8,0x40,0x75,0x67,0x48,0x89,0xdf,0xb8,0x03,0x00,0x00,0x00,0x0f,0x05,0x48,0x85,0xc0,0x75,0x58,0xba,0x08,0x00,0x00,0x00,0xb8,0x01,0x00,0x00,0x00,0x0f,0x05,0x48,0x83,0xf8,0xf7,0x75,0x46,0xb8,0x03,0x00,0x00,0x00,0x0f,0x05,0x48,0x83,0xf8,0xf7,0x75,0x39,0xbf,0x40,0x00,0x00,0x00,0x31,0xf6,0xba,0x01,0x00,0x00,0x00,0xb8,0x08,0x00,0x00,0x00,0x0f,0x05,0x48,0x83,0xf8,0x10,0x75,0x20,0xb8,0x03,0x00,0x00,0x00,0x0f,0x05,0x48,0x85,0xc0,0x75,0x14,0xbf,0x17,0x00,0x00,0x00,0xb8,0x3c,0x00,0x00,0x00,0x0f,0x05,0x0f,0x0b,0x41,0x5f,0x41,0x5e,0x5b,0xc3,0x0f,0x0b};
++ unsigned char frame[MAX_TOTAL];uint64_t ptr[5]={state->word[16],state->word[7],state->word[18],state->word[5],state->word[4]},addr[MAX_PAGES];
++ if(state->word[0]!=57|| (ptr[0]&4095)>PAGE-sizeof expected || (ptr[1]&4095)>PAGE-8 || (ptr[2]&4095)>PAGE-8)return -1;
++ if((ptr[3]&4095)||(ptr[4]&4095))return -1;
++ /* Discover the extents of the selected data regions from Unicorn's map
++  * inventory, not from a guessed fixed page list. The guest register R10
++  * carries the last accessible qword offset for the controlled fixture. */
++ uc_mem_region *regions=NULL;uint32_t count=0;bool valid=true;
++ if(a->uc_mem_regions(u,&regions,&count)!=UC_ERR_OK)return -1;
++ uint64_t extent[2]={0,0};
++ for(unsigned j=0;j<2;j++){
++  unsigned found=0;
++  for(uint32_t k=0;k<count;k++)if(regions[k].begin==ptr[3+j]&&regions[k].end>=regions[k].begin&&regions[k].end<UINT64_C(0x800000000000)){
++   found++;extent[j]=regions[k].end-regions[k].begin+1;
++   if(regions[k].perms!=(j?1u:3u))valid=false;
++  }
++  if(found!=1||extent[j]<PAGE||extent[j]>16*PAGE||(extent[j]%PAGE))valid=false;
++ }
++ if(!valid||extent[0]!=extent[1]||state->word[10]!=extent[0]-8){a->uc_free(regions);dw_host_trace("NOAH035E4B_REGION_REJECT");return -1;}
++ unsigned data_pages=(unsigned)(extent[0]/PAGE),page_count=3+2*data_pages;
++ size_t total=8+DW035L_BYTES+page_count*RECORD+4;
++ memcpy(frame,"WSLV",4);dw035l_put(frame+4,page_count,4);memcpy(frame+8,wire,DW035L_BYTES);
++ for(unsigned j=0;j<page_count;j++){
++  addr[j]=j<3?ptr[j]&~UINT64_C(4095):j<3+data_pages?ptr[3]+(uint64_t)(j-3)*PAGE:ptr[4]+(uint64_t)(j-3-data_pages)*PAGE;
++  unsigned found=0,perm=0;
++  if(!addr[j]||addr[j]>=UINT64_C(0x800000000000))valid=false;
++  for(unsigned k=0;k<j;k++)if(addr[j]==addr[k])valid=false;
++  for(uint32_t k=0;k<count;k++)if(regions[k].begin<=addr[j]&&regions[k].end>=addr[j]+PAGE-1){found++;perm=regions[k].perms;}
++  unsigned char *r=frame+8+DW035L_BYTES+j*RECORD;
++  if(!valid||found!=1||perm>7||!(perm&UC_PROT_READ)||(j==0&&!(perm&UC_PROT_EXEC))||(j==1&&!(perm&UC_PROT_WRITE))||(j>=3&&perm!=(j<3+data_pages?3u:1u))||a->uc_mem_read(u,addr[j],r+16,PAGE)!=UC_ERR_OK){valid=false;break;}
++  if((j==0&&memcmp(r+16+(ptr[j]&4095),expected,sizeof expected))||(j==1&&dw035l_get(r+16+(ptr[j]&4095),8)!=UINT64_C(0x12345678))){valid=false;break;}
++  if(j>=3){unsigned q=(j-3)%data_pages;uint64_t seed=j<3+data_pages?UINT64_C(0x1122334455667788):UINT64_C(0x8877665544332211);
++   for(unsigned k=0;k<PAGE/8;k++)if(dw035l_get(r+16+k*8,8)!=(seed^((uint64_t)q*512+k))){valid=false;break;}
++   if(!valid)break;
++  }
++  dw035l_put(r,addr[j],8);dw035l_put(r+8,perm,4);dw035l_put(r+12,dw035l_crc(r+16,PAGE),4);
++ }
++ if(a->uc_free(regions)!=UC_ERR_OK||!valid)return -1;
++ dw035l_put(frame+total-4,dw035l_crc(frame,total-4),4);
++ dw_host_trace("NOAH035E4B_REGION_CAPTURE data_pages=%u pages=%u bytes=%u",data_pages,page_count,(unsigned)total);
++ /* Private, unlinked file in the candidate directory; no raw trace or pipe
++  * backpressure while all other guest threads are parked. */
++ char path[PATH_MAX];int len=snprintf(path,sizeof path,"%s.snapshot.XXXXXX",exe);
++ if(len<0||(size_t)len>=sizeof path)return -1;
++ int fd=mkstemp(path);if(fd<0)return -1;
++ if(unlink(path)||fd<3||fcntl(fd,F_SETFD,FD_CLOEXEC)<0){close(fd);return -1;}
++ size_t pos=0;while(pos<total){ssize_t n=write(fd,frame+pos,total-pos);if(n<0&&errno==EINTR)continue;if(n<=0){close(fd);return -1;}pos+=(size_t)n;}
++ if(!dw035u_capture(a,u,fd)||lseek(fd,0,SEEK_SET)!=0){close(fd);return -1;}
++ int ctl[2];if(socketpair(AF_UNIX,SOCK_STREAM,0,ctl)){close(fd);return -1;}
++ if(ctl[0]<3||ctl[1]<3||fcntl(ctl[0],F_SETFD,FD_CLOEXEC)<0||fcntl(ctl[1],F_SETFD,FD_CLOEXEC)<0||!dw035r_socket(ctl[0])||!dw035r_socket(ctl[1])){close(ctl[0]);close(ctl[1]);close(fd);return -1;}
++ struct dw035z_fd items[3]={{state->word[15],1,-1,-1},{state->word[14],2,-1,-1},{state->word[1],3,-1,-1}};
++ const unsigned nf=sizeof items/sizeof items[0];
++ /* Rotate manifest order for the middle case; lookup must use guest IDs. */
++ if(data_pages==4){struct dw035z_fd t=items[0];items[0]=items[2];items[2]=t;}
++ if(!dw035z_pin(items,nf)){close(ctl[0]);close(ctl[1]);close(fd);dw_host_trace("NOAH035E4B_PIPE_REJECT");return -1;}
++ posix_spawn_file_actions_t actions;posix_spawnattr_t attr;pid_t child=-1;
++ int rc=posix_spawn_file_actions_init(&actions);if(rc){dw035z_release(items,nf);close(ctl[0]);close(ctl[1]);close(fd);return -1;}
++ rc=posix_spawnattr_init(&attr);if(rc){posix_spawn_file_actions_destroy(&actions);dw035z_release(items,nf);close(ctl[0]);close(ctl[1]);close(fd);return -1;}
++ rc=posix_spawnattr_setflags(&attr,POSIX_SPAWN_CLOEXEC_DEFAULT);
++ if(!rc)rc=posix_spawn_file_actions_adddup2(&actions,fd,0);
++ if(!rc)rc=posix_spawn_file_actions_adddup2(&actions,1,1);
++ if(!rc)rc=posix_spawn_file_actions_adddup2(&actions,2,2);
++ if(!rc)rc=posix_spawn_file_actions_addclose(&actions,fd);
++ if(!rc)rc=posix_spawn_file_actions_adddup2(&actions,ctl[1],fd);
++ if(!rc)rc=posix_spawn_file_actions_addclose(&actions,ctl[1]);
++ if(!rc)rc=posix_spawn_file_actions_addclose(&actions,ctl[0]);
++ if(!rc)rc=dw035z_actions(&actions,items,nf,ctl[1],ctl[0]);
++ char ctl_arg[32],entry[DW035Z_FD_MAX][64];snprintf(ctl_arg,sizeof ctl_arg,"%d",fd);
++ const char *inject=getenv("DARWIN_WSL_035E3R_REJECT");
++ char *args[6+DW035Z_FD_MAX]={(char *)exe,(char *)lib,(char *)"child",ctl_arg,(char *)(inject&&!strcmp(inject,"1")?"reject":"ready")};
++ for(unsigned i=0;i<nf;i++){
++  int n=snprintf(entry[i],sizeof entry[i],"%llu:%d:%d",(unsigned long long)items[i].guest,items[i].target,items[i].kind);
++  if(n<0||(size_t)n>=sizeof entry[i])rc=EINVAL;
++  args[5+i]=entry[i];
++ }
++ args[5+nf]=NULL;
++ char *envp[]={(char *)"PATH=/usr/bin:/bin",(char *)"LC_ALL=C",NULL};
++ if(!rc)rc=posix_spawn(&child,exe,&actions,&attr,args,envp);
++ posix_spawnattr_destroy(&attr);posix_spawn_file_actions_destroy(&actions);dw035z_release(items,nf);close(fd);close(ctl[1]);
++ if(rc||child<=0){close(ctl[0]);dw_host_trace("NOAH035E3Q_SPAWN_FAIL rc=%d",rc);return -1;}
++ for(unsigned i=0;i<nf;i++){
++  dw_host_trace("NOAH035E4B_FD_ENTRY child=%d guest=%llu host=%d kind=%d",(int)child,(unsigned long long)items[i].guest,items[i].target,items[i].kind);
++  dw_host_trace("NOAH035E4B_%s_PIN child=%d guestfd=%llu",items[i].kind==1?"PIPE":items[i].kind==2?"READ":"FILE",(int)child,(unsigned long long)items[i].guest);
++ }
++ dw_host_trace("NOAH035E3R_PREPARE child=%d",(int)child);
++ bool ready=dw035r_recv(ctl[0],'R');int ready_errno=ready?0:errno;
++ if(ready)dw_host_trace("NOAH035E3R_READY child=%d",(int)child);
++ bool commit=ready&&dw035r_send(ctl[0],'G');int commit_errno=commit||!ready?0:errno;close(ctl[0]);
++ if(!commit)dw_host_trace("NOAH035E3R1_PROTOCOL_FAIL child=%d ready_errno=%d commit_errno=%d",(int)child,ready_errno,commit_errno);
++ if(!commit){bool reaped=dw035r_reap_uncommitted(child);dw_host_trace("NOAH035E3R_ABORT child=%d reaped=%d",(int)child,(int)reaped);if(!reaped)abort();return -1;}
++ dw_host_trace("NOAH035E3R_COMMIT child=%d",(int)child);
++ dw_host_trace("NOAH035E3Q_SPAWN child=%d bytes=%u",(int)child,(unsigned)total);
++ return child;
++}
++static bool dw035e3j_rebuild(bool inject,bool live,pid_t *child){
++ struct dw_uc_api *a=h_api;
++ uc_engine *old=h_uc,*fresh=NULL;
++ uc_context *ctx=NULL;uc_hook hook;unsigned maps=0,slot=dw033w_count;
++ _Static_assert(DW_REG_COUNT==18,"wire v1 register order");
++ struct dw035l_state captured={0},decoded={0};unsigned char wire[DW035L_BYTES];
++ uint64_t regs[DW_REG_COUNT]={0},actual=0,fs=0,gs=0,xmm[16][2]={{0}},got[2];
++ uint32_t mxcsr=0,mxgot=0;unsigned char code[2],stack=0,check[2];
++ uint64_t rip=0,rsp=0;
++ if(!dw033w_held||!old||!a||!dw033r_fork_active)return false;
++ for(unsigned i=0;i<dw033w_count;i++)if(dw033w_engines[i]==old)slot=i;
++ if(slot==dw033w_count)return false;
++#define JPRE(expr) do{if((expr)!=UC_ERR_OK)goto pre_abort;}while(0)
++#define JPOST(expr) do{if((expr)!=UC_ERR_OK)goto fatal;}while(0)
++#define JCHECK(expr) do{if(!(expr))goto fatal;}while(0)
++ for(unsigned i=0;i<DW_REG_COUNT;i++)JPRE(a->uc_reg_read(old,h_reg((enum dw_guest_reg)i),&regs[i]));
++ JPRE(a->uc_reg_read(old,UC_X86_REG_FS_BASE,&fs));JPRE(a->uc_reg_read(old,UC_X86_REG_GS_BASE,&gs));
++ for(unsigned i=0;i<16;i++)JPRE(a->uc_reg_read(old,UC_X86_REG_XMM0+i,xmm[i]));
++ JPRE(a->uc_reg_read(old,UC_X86_REG_MXCSR,&mxcsr));
++ JPRE(a->uc_reg_read(old,UC_X86_REG_RIP,&rip));JPRE(a->uc_reg_read(old,UC_X86_REG_RSP,&rsp));
++ JPRE(a->uc_mem_read(old,rip,code,sizeof code));JPRE(a->uc_mem_read(old,rsp,&stack,1));
++ /* Order: RAX,RBX,RCX,RDX,RSI,RDI,RBP,RSP,R8..R15,RIP,RFLAGS,
++  * FS_BASE,GS_BASE,XMM0..15 low/high 64-bit words,MXCSR. */
++ for(unsigned i=0;i<18;i++)captured.word[i]=regs[i];
++ captured.word[18]=fs;captured.word[19]=gs;
++ for(unsigned i=0;i<16;i++){captured.word[20+2*i]=xmm[i][0];captured.word[21+2*i]=xmm[i][1];}
++ captured.word[52]=mxcsr;dw035l_encode(wire,&captured);
++ const char *fault=getenv("DARWIN_WSL_035E3L_CORRUPT");
++ bool corrupt=fault&&!strcmp(fault,"1");
++ if(corrupt)wire[9]^=1;
++ if(!dw035l_decode(&decoded,wire,sizeof wire)){
++  if(corrupt){dw_host_trace("NOAH035E3L_WIRE_REJECT bytes=%u",(unsigned)sizeof wire);return true;}
++  goto pre_abort;
++ }
++ if(corrupt||memcmp(captured.word,decoded.word,sizeof captured.word))goto pre_abort;
++ JPRE(a->uc_context_alloc(old,&ctx));JPRE(a->uc_context_save(old,ctx));
++ if(inject){JPRE(a->uc_context_free(ctx));ctx=NULL;dw_host_trace("NOAH035E3J_PRECOMMIT_ABORT");return true;}
++ /* Irreversible boundary. Worker engines stay untouched. */
++ JPOST(a->uc_close(old));h_uc=NULL;dw033w_engines[slot]=NULL;
++ JPOST(a->uc_open(UC_ARCH_X86,UC_MODE_64,&fresh));
++ JPOST(dw033q_replay_mm(a,fresh,&vkern_mm,&maps));JPOST(dw033q_replay_mm(a,fresh,proc.mm,&maps));JCHECK(maps>0);
++ JPOST(a->uc_context_restore(fresh,ctx));
++ /* Keep opaque context for uncovered state, but independently reconstruct
++  * the wire subset through register writes. The engine is stopped here. */
++ uint64_t test=decoded.word[15]^UINT64_C(0x55aa55aa55aa55aa);
++ JPOST(a->uc_reg_write(fresh,UC_X86_REG_R15,&test));
++ JPOST(a->uc_reg_read(fresh,UC_X86_REG_R15,&actual));JCHECK(actual==test);
++ uint64_t vtest[2]={decoded.word[50]^UINT64_C(0x123456789abcdef0),decoded.word[51]^UINT64_C(0xfedcba9876543210)};
++ JPOST(a->uc_reg_write(fresh,UC_X86_REG_XMM15,vtest));
++ JPOST(a->uc_reg_read(fresh,UC_X86_REG_XMM15,got));JCHECK(!memcmp(vtest,got,sizeof got));
++ for(unsigned i=0;i<18;i++)JPOST(a->uc_reg_write(fresh,h_reg((enum dw_guest_reg)i),&decoded.word[i]));
++ JPOST(a->uc_reg_write(fresh,UC_X86_REG_FS_BASE,&decoded.word[18]));
++ JPOST(a->uc_reg_write(fresh,UC_X86_REG_GS_BASE,&decoded.word[19]));
++ for(unsigned i=0;i<16;i++)JPOST(a->uc_reg_write(fresh,UC_X86_REG_XMM0+i,&decoded.word[20+2*i]));
++ uint32_t wire_mxcsr=(uint32_t)decoded.word[52];JPOST(a->uc_reg_write(fresh,UC_X86_REG_MXCSR,&wire_mxcsr));
++ for(unsigned i=0;i<DW_REG_COUNT;i++){JPOST(a->uc_reg_read(fresh,h_reg((enum dw_guest_reg)i),&actual));JCHECK(actual==regs[i]);}
++ JPOST(a->uc_reg_read(fresh,UC_X86_REG_FS_BASE,&actual));JCHECK(actual==fs);
++ JPOST(a->uc_reg_read(fresh,UC_X86_REG_GS_BASE,&actual));JCHECK(actual==gs);
++ for(unsigned i=0;i<16;i++){JPOST(a->uc_reg_read(fresh,UC_X86_REG_XMM0+i,got));JCHECK(!memcmp(got,xmm[i],sizeof got));}
++ JPOST(a->uc_reg_read(fresh,UC_X86_REG_MXCSR,&mxgot));JCHECK(mxgot==mxcsr);
++ JPOST(a->uc_mem_read(fresh,rip,check,2));JCHECK(!memcmp(check,code,2));
++ JPOST(a->uc_mem_read(fresh,rsp,check,1));JCHECK(check[0]==stack);
++ JPOST(dw034d_hook(a,fresh,&hook,(void *)dw_uc_code,&dw033y_trap,1,0));
++ JPOST(a->uc_context_free(ctx));
++ h_uc=fresh;dw033w_engines[slot]=fresh;
++ dw_host_trace("NOAH035E3L_WIRE_OK bytes=%u words=%u perturb=2",(unsigned)sizeof wire,(unsigned)DW035L_WORDS);
++ /* Host-only transport test, fixed-size chunks in private trace. No opaque
++  * Unicorn state and no guest memory leave this rehearsal. */
++ const char *export_wire=getenv("DARWIN_WSL_035E3M_EXPORT");
++ if(export_wire&&!strcmp(export_wire,"1")){
++  const char hex[]="0123456789abcdef";
++  for(unsigned j=0;j<4;j++){
++   char line[219];
++   for(unsigned k=0;k<109;k++){unsigned char v=wire[j*109+k];line[2*k]=hex[v>>4];line[2*k+1]=hex[v&15];}
++   line[218]=0;dw_host_trace("NOAH035E3M_PACKET part=%u hex=%s",j,line);
++  }
++ }
++ const char *mem=getenv("DARWIN_WSL_035E3N_MEMORY");
++ if(mem&&!strcmp(mem,"1")){
++  const uint64_t addresses[3]={rip&~UINT64_C(4095),rsp&~UINT64_C(4095),fs&~UINT64_C(4095)};
++  uc_mem_region *regions=NULL;uint32_t count=0;
++  unsigned char page[4096];bool valid=true;
++  JPOST(a->uc_mem_regions(fresh,&regions,&count));
++  for(unsigned j=0;j<3;j++){
++   unsigned found=0,perm=0;
++   if(!addresses[j]||addresses[j]>=UINT64_C(0x800000000000))valid=false;
++   for(unsigned k=0;k<j;k++)if(addresses[k]==addresses[j])valid=false;
++   for(uint32_t k=0;k<count;k++)if(regions[k].begin<=addresses[j]&&regions[k].end>=addresses[j]+4095){found++;perm=regions[k].perms;}
++   if(!valid||found!=1||!(perm&UC_PROT_READ)||(j==0&&!(perm&UC_PROT_EXEC))||(j==1&&!(perm&UC_PROT_WRITE))||a->uc_mem_read(fresh,addresses[j],page,sizeof page)!=UC_ERR_OK){valid=false;break;}
++   dw_host_trace("NOAH035E3N_PAGE index=%u addr=%llx perm=%u crc=%08x",j,(unsigned long long)addresses[j],perm,(unsigned)dw035l_crc(page,sizeof page));
++   const char hex[]="0123456789abcdef";
++   for(unsigned part=0;part<8;part++){
++    char line[1025];for(unsigned k=0;k<512;k++){unsigned char v=page[part*512+k];line[2*k]=hex[v>>4];line[2*k+1]=hex[v&15];}
++    line[1024]=0;dw_host_trace("NOAH035E3N_BYTES index=%u part=%u hex=%s",j,part,line);
++   }
++  }
++  JPOST(a->uc_free(regions));
++  dw_host_trace("NOAH035E3N_MEMORY_END valid=%d",valid);
++ }
++ dw_host_trace("NOAH035E3J_REENTRY_OK engines=%u maps=%u regs=%u xmm=16",dw033w_count,maps,(unsigned)DW_REG_COUNT);
++ if(live){*child=dw035q_spawn(a,fresh,wire,&decoded);if(*child<=0)dw_host_trace("NOAH035E3Q_LIVE_REFUSED");}
++ return true;
++ pre_abort:
++ if(ctx)h_require(a->uc_context_free(ctx));
++ dw_host_trace("NOAH035E3J_PRECHECK_FAILED");return false;
++ fatal:
++ dw_host_trace("NOAH035E3J_REENTRY_FATAL");_exit(98);
++#undef JPRE
++#undef JPOST
++#undef JCHECK
++}
++static int dw035e3i_rehearse(bool raw_fork,pid_t *child){
++ if(!h_uc||dw033w_held)return LINUX_EOPNOTSUPP;
++ /* Do not hold admission: an in-flight clone may need to finish. dw9
++  * accounts for starts and exits and rejects new thread admission. */
++ int rc=dw9_fork_begin();
++ if(rc!=1){dw_host_trace("NOAH035E3I_ROLLBACK rc=%d",rc);return LINUX_EOPNOTSUPP;}
++ dw033w_lock();
++ unsigned tasks=(unsigned)atomic_load(&proc.nr_tasks),engines=dw033w_count;
++ bool ok=tasks>=2&&tasks<=4&&engines==tasks;
++ unsigned found=0;
++ for(unsigned i=0;i<engines;i++){
++  if(!dw033w_engines[i])ok=false;
++  if(dw033w_engines[i]==h_uc)found++;
++ }
++ ok=ok&&found==1;
++ if(ok){const char *v=getenv("DARWIN_WSL_035E3J_ABORT");ok=dw035e3j_rebuild(v&&!strcmp(v,"1"),raw_fork&&getenv("DARWIN_WSL_035E3Q_RECEIVER")!=NULL,child);}
++ if(ok)dw_host_trace("NOAH035E3K_OWNER worker=%d tid=%d",(int)dw033v_child,(int)task.tid);
++ dw033w_unlock();
++ dw_host_trace("NOAH035E3I_PARKED tasks=%u engines=%u valid=%d",tasks,engines,ok);
++ dw9_fork_parent();
++ dw_host_trace("NOAH035E3I_RESUMED valid=%d",ok);
++ return LINUX_EOPNOTSUPP;
++}
++/* 0.36a: transactional preparation in the real Noah syscall loop.
++ * Limited to the opt-in single-task write fixture; no HVF selection yet.
++ * WSLX is partial, so preserve opaque Unicorn context on same-engine reentry.
++ * Never run the prepared engine or dispatch a syscall before commit. */
++#define DW036A_TAG UINT64_C(0x5733364154583031)
++#define DW036A_TAG2 UINT64_C(0x5733364154583032)
++static _Thread_local unsigned dw036a_seq;
++static bool dw036a_capture(struct dw_uc_api *a,uc_engine *u,struct dw035l_state *s){
++ _Static_assert(DW_REG_COUNT==18,"WSLX register count");
++ memset(s,0,sizeof *s);
++ for(unsigned i=0;i<18;i++)if(a->uc_reg_read(u,h_reg((enum dw_guest_reg)i),&s->word[i])!=UC_ERR_OK)return false;
++ if(a->uc_reg_read(u,UC_X86_REG_FS_BASE,&s->word[18])!=UC_ERR_OK||a->uc_reg_read(u,UC_X86_REG_GS_BASE,&s->word[19])!=UC_ERR_OK)return false;
++ for(unsigned i=0;i<16;i++)if(a->uc_reg_read(u,UC_X86_REG_XMM0+i,&s->word[20+2*i])!=UC_ERR_OK)return false;
++ uint32_t mx=0;if(a->uc_reg_read(u,UC_X86_REG_MXCSR,&mx)!=UC_ERR_OK)return false;s->word[52]=mx;return true;
++}
++static bool dw036a_restore(struct dw_uc_api *a,uc_engine *u,const struct dw035l_state *s){
++ for(unsigned i=0;i<18;i++)if(a->uc_reg_write(u,h_reg((enum dw_guest_reg)i),&s->word[i])!=UC_ERR_OK)return false;
++ if(a->uc_reg_write(u,UC_X86_REG_FS_BASE,&s->word[18])!=UC_ERR_OK||a->uc_reg_write(u,UC_X86_REG_GS_BASE,&s->word[19])!=UC_ERR_OK)return false;
++ for(unsigned i=0;i<16;i++)if(a->uc_reg_write(u,UC_X86_REG_XMM0+i,&s->word[20+2*i])!=UC_ERR_OK)return false;
++ uint32_t mx=(uint32_t)s->word[52];return a->uc_reg_write(u,UC_X86_REG_MXCSR,&mx)==UC_ERR_OK;
++}
++static bool dw036a_match(const struct dw_abi_frame *f){
++ const char *opt=getenv("DARWIN_WSL_036A_TRANSACTION");
++ return opt&&!strcmp(opt,"1")&&f->number==1&&f->arg[3]==DW036A_TAG&&f->arg[5]==DW036A_TAG2;
++}
++static bool dw036a_prepare(const struct dw_abi_frame *f,uint64_t rip){
++ struct dw_uc_api *a=h_api;uc_engine *old=h_uc,*fresh=NULL;uc_context *ctx=NULL;uc_hook hook;
++ struct dw035l_state src={0},wirestate={0},got={0},source_after={0};
++ unsigned char wire[DW035L_BYTES],code[2],data[8],stack=0,check[8];unsigned maps=0;
++ unsigned req=(unsigned)f->arg[4];const char *why="unexpected";bool commit=false,expected=false;
++ if(!dw034a_full||!dw034b_interactive||!old||!a||!proc.mm||proc.nr_tasks!=1||dw033v_child||dw033w_dynamic||dw033w_held||dw033w_count||dw035e_threads||!dw033r_fork_active||dw033r_opaque!=&dw033y_trap||f->arg[2]!=8||f->arg[4]!=dw036a_seq+1||req<1||req>4)return false;
++#define T36(x) do{if((x)!=UC_ERR_OK){why=#x;goto done;}}while(0)
++#define C36(x) do{if(!(x)){why=#x;goto done;}}while(0)
++ C36(dw036a_capture(a,old,&src)&&src.word[16]==rip);
++ T36(a->uc_mem_read(old,rip,code,2));C36(code[0]==0x0f&&code[1]==0x05);
++ T36(a->uc_mem_read(old,f->arg[1],data,8));T36(a->uc_mem_read(old,src.word[7],&stack,1));
++ dw035l_encode(wire,&src);
++ if(req==2){
++  wire[9]^=1;wirestate=src;
++  C36(!dw035l_decode(&wirestate,wire,sizeof wire)&&!memcmp(&wirestate,&src,sizeof src));
++  why="wire";expected=true;goto verify_source;
++ }
++ C36(dw035l_decode(&wirestate,wire,sizeof wire)&&!memcmp(&wirestate,&src,sizeof src));
++ T36(a->uc_context_alloc(old,&ctx));T36(a->uc_context_save(old,ctx));
++ T36(a->uc_open(UC_ARCH_X86,UC_MODE_64,&fresh));
++ T36(dw033q_replay_mm(a,fresh,&vkern_mm,&maps));T36(dw033q_replay_mm(a,fresh,proc.mm,&maps));C36(maps>0);
++ T36(a->uc_context_restore(fresh,ctx));C36(dw036a_restore(a,fresh,&wirestate));
++ T36(a->uc_mem_read(fresh,rip,check,2));C36(!memcmp(check,code,2));
++ T36(a->uc_mem_read(fresh,f->arg[1],check,8));C36(!memcmp(check,data,8));
++ T36(a->uc_mem_read(fresh,src.word[7],check,1));C36(check[0]==stack);
++ if(req==3){uint64_t bad=src.word[15]^1;T36(a->uc_reg_write(fresh,UC_X86_REG_R15,&bad));}
++ C36(dw036a_capture(a,fresh,&got));
++ if(req==3){struct dw035l_state bad=src;bad.word[15]^=1;C36(!memcmp(&got,&bad,sizeof bad));why="readback";expected=true;goto verify_source;}
++ C36(!memcmp(&got,&src,sizeof src));
++ T36(dw034d_hook(a,fresh,&hook,(void *)dw_uc_code,&dw033y_trap,1,0));
++ commit=true;expected=true;why="none";
++verify_source:
++ C36(dw036a_capture(a,old,&source_after)&&!memcmp(&source_after,&src,sizeof src));
++ T36(a->uc_mem_read(old,rip,check,2));C36(!memcmp(check,code,2));
++ T36(a->uc_mem_read(old,f->arg[1],check,8));C36(!memcmp(check,data,8));
++ T36(a->uc_mem_read(old,src.word[7],check,1));C36(check[0]==stack);
++ if(ctx){T36(a->uc_context_free(ctx));ctx=NULL;}
++ if(commit){
++  /* Irreversible ownership change only after all preparation checks. */
++  if(a->uc_close(old)!=UC_ERR_OK){dw_host_trace("NOAH036A_FATAL close_source");_exit(98);}
++  h_uc=fresh;fresh=NULL;
++ }else if(fresh){T36(a->uc_close(fresh));fresh=NULL;}
++ ++dw036a_seq;
++ dw_host_trace("NOAH036A_TX req=%u action=%s reason=%s maps=%u words=53 source_intact=1 destination_executed=0",req,commit?"commit":"rollback",why,maps);
++ return true;
++done:
++ if(ctx&&a->uc_context_free(ctx)!=UC_ERR_OK)_exit(98);
++ if(fresh&&a->uc_close(fresh)!=UC_ERR_OK)_exit(98);
++ dw_host_trace("NOAH036A_PREPARE_ERROR req=%u expected=%d reason=%s",req,expected,why);return false;
++#undef T36
++#undef C36
++}
++
++/* 0.37b: borrow real private anonymous RW and RO data pages under the MM lock.
++ * A full-page undo image is retained, but HVF maps the same host backing.
++ * No guest execution or syscall dispatch while the page is borrowed. */
++/* Host exec establishes a fresh Objective-C runtime. A native fork does not. */
++static pid_t dw036ba_birth_pid;
++__attribute__((constructor)) static void dw036ba_birth(void){dw036ba_birth_pid=getpid();}
++static _Thread_local unsigned dw036b_pending;
++static _Thread_local void *dw039a_dl;
++static _Thread_local bool dw039b_unavailable;
++/* Keep only an empty stopped VM; retire before any non-admitted syscall. */
++static void dw039b_retire(uint64_t nr){
++ if(!dw039a_dl)return;
++ if(dw036ba_birth_pid!=getpid())_exit(98);
++ void (*reset)(void)=(void (*)(void))dlsym(dw039a_dl,"dw039a_reset");
++ if(!reset)_exit(98);
++ reset();if(dlclose(dw039a_dl))_exit(98);dw039a_dl=NULL;
++ dw_host_trace("NOAH039B_RETIRE nr=%llu empty=1",(unsigned long long)nr);
++}
++static bool dw039b_keep_syscall(uint64_t nr,bool tagged){
++ return nr==39||nr==102||nr==104||nr==107||(nr==1&&tagged);
++}
++static _Thread_local struct dw035l_state dw036b_expected;
++static _Thread_local unsigned char dw036c_expected_page[4096];
++static _Thread_local uint64_t dw036c_addr,dw037b_ro_addr;
++static _Thread_local unsigned char dw037b_ro_expected[4096];
++static bool dw037b_page_perm(struct dw_uc_api *a,uc_engine *u,uint64_t p,unsigned perm){
++ if(!p||(p&4095)||p>=UINT64_C(0x800000000000))return false;
++ uc_mem_region *regions=NULL;uint32_t count=0;unsigned found=0;
++ if(a->uc_mem_regions(u,&regions,&count)!=UC_ERR_OK)return false;
++ for(uint32_t k=0;k<count;k++)if(regions[k].begin<=p&&regions[k].end>=p+4095&&regions[k].perms==perm)found++;
++ return a->uc_free(regions)==UC_ERR_OK&&found==1;
++}
++/* Caller holds proc.mm->alloc_lock. Reject shared/file/global/non-RW pages. */
++static unsigned char *dw037b_backing(uint64_t p,unsigned perm){
++ struct list_head *it;unsigned char *host=NULL;unsigned found=0;
++ if(!proc.mm||!p||(p&4095)||p>=UINT64_C(0x800000000000))return NULL;
++ list_for_each(it,&proc.mm->mm_regions){
++  struct mm_region *r=list_entry(it,struct mm_region,list);
++  if(p<r->gaddr||r->size<4096||p-r->gaddr>r->size-4096)continue;
++  if(++found!=1||!r->haddr||(unsigned)h_prot(r->prot)!=perm||r->sysv_shm||r->is_global||r->mm_fd!=-1||
++    (r->mm_flags&(LINUX_MAP_PRIVATE|LINUX_MAP_SHARED|LINUX_MAP_ANONYMOUS))!=(LINUX_MAP_PRIVATE|LINUX_MAP_ANONYMOUS))return NULL;
++  uintptr_t a=(uintptr_t)r->haddr;uint64_t off=p-r->gaddr;
++  if(off>UINTPTR_MAX-a||((a+off)&4095)||a+off>UINTPTR_MAX-4095)return NULL;
++  host=(unsigned char *)(a+off);
++ }
++ return found==1?host:NULL;
++}
++/* Bounded x86 subset: no privileged opcodes, indirect branches, stack,
++ * arbitrary addresses or flags modifications. LOOP may only repeat the
++ * immediately preceding LEA, after explicit bounded ECX initialization. */
++#define DW038_MAX_CODE 128u
++/* WSLX indices, not x86 encoding or syscall argument positions. */
++enum { DW039F_RSI=4, DW039F_RDI=5 };
++_Static_assert((int)DW_REG_RSI==DW039F_RSI && (int)DW_REG_RDI==DW039F_RDI,"WSLX register ordering mismatch");
++/* Decode register-direct MOV with REX.W and either opcode direction.
++ * x86 encoding order differs from WSLX. Destinations stay within the
++ * existing publish set; never mutate address anchors, stack, or flags. */
++static bool dw039i_mov(const unsigned char *c,size_t n,unsigned *dst,unsigned *src){
++ static const unsigned wslx[16]={0,2,3,1,7,6,4,5,8,9,10,11,12,13,14,15};
++ if(n<3||(c[0]&0xf8)!=0x48||(c[1]!=0x89&&c[1]!=0x8b)||(c[2]&0xc0)!=0xc0)return false;
++ unsigned reg=wslx[((c[2]>>3)&7)|((c[0]&4)?8:0)];
++ unsigned rm=wslx[(c[2]&7)|((c[0]&1)?8:0)];
++ unsigned d=c[1]==0x89?rm:reg, v=c[1]==0x89?reg:rm;
++ if(d!=12&&d!=13&&d!=15)return false;
++ *dst=d;*src=v;return true;
++}
++/* Bounded MOV effective address: pinned base + scaled index + signed displacement.
++ * No RIP-relative, baseless SIB, write to RO, cross-page access or wraparound.
++ * Restrict index magnitude to UINT32_MAX before signed arithmetic. */
++static bool dw039k_mem(const unsigned char *c,size_t n,const uint64_t *w,unsigned *reg,unsigned *off,unsigned *len,bool *store,bool *readonly){
++ static const unsigned wslx[16]={0,2,3,1,7,6,4,5,8,9,10,11,12,13,14,15};
++ if(n<3||(c[0]&0xf8)!=0x48||(c[1]!=0x89&&c[1]!=0x8b))return false;
++ unsigned mod=c[2]>>6,rm=c[2]&7,base=rm|((c[0]&1)?8:0),r=((c[2]>>3)&7)|((c[0]&4)?8:0),pos=3;
++ if(mod==3||(r!=12&&r!=13&&r!=15))return false;
++ int64_t scaled=0;
++ if(rm==4){
++  if(n<4)return false;
++  unsigned sib=c[pos++],idx=((sib>>3)&7)|((c[0]&2)?8:0);
++  base=(sib&7)|((c[0]&1)?8:0);
++  if(mod==0&&(sib&7)==5)return false;
++  if(idx!=4){uint64_t x=w[wslx[idx]];if(x>UINT32_MAX)return false;scaled=(int64_t)x*(1u<<(sib>>6));}
++ }
++ if(base!=3&&base!=14)return false;
++ bool wr=c[1]==0x89,ro=base==3;if(wr&&ro)return false;
++ unsigned size=pos+(mod==0?0:mod==1?1:4);if(n<size)return false;
++ int64_t d=mod==0?0:mod==1?(int64_t)(int8_t)c[pos]:(int64_t)(int32_t)dw035l_get(c+pos,4);
++ int64_t offset=scaled+d;if(offset<0||offset>4088)return false;
++ *reg=r;*off=(unsigned)offset;*len=size;*store=wr;*readonly=ro;return true;
++}
++/* 64-bit ADD/SUB sign-extended immediate; six defined arithmetic flags.
++ * Only existing publication registers; never write address anchors or stack. */
++static bool dw039l_alu(const unsigned char *c,size_t n,uint64_t *w,unsigned *len){
++ if(n<4||(c[0]&0xf8)!=0x48||(c[1]!=0x81&&c[1]!=0x83)||(c[2]&0xc0)!=0xc0)return false;
++ unsigned op=(c[2]>>3)&7,r=(c[2]&7)|((c[0]&1)?8:0),size=c[1]==0x83?4:7;
++ if(n<size||(op!=0&&op!=5)||(r!=12&&r!=13&&r!=15))return false;
++ uint64_t a=w[r],b=(uint64_t)(c[1]==0x83?(int64_t)(int8_t)c[3]:(int64_t)(int32_t)dw035l_get(c+3,4));
++ bool sub=op==5;uint64_t z=sub?a-b:a+b, f=0;
++ if(sub?a<b:z<a)f|=1;
++ unsigned parity=(unsigned)(z&255);parity^=parity>>4;parity^=parity>>2;parity^=parity>>1;if(!(parity&1))f|=4;
++ if((a^b^z)&16)f|=16;
++ if(!z)f|=64;
++ if(z>>63)f|=128;
++ if(((sub?(a^b):~(a^b))&(a^z))>>63)f|=2048;
++ w[r]=z;w[17]=(w[17]&~UINT64_C(0x8d5))|f;*len=size;return true;
++}
++static bool dw038_model(const uint64_t *in,uint64_t *out,const unsigned char *code,size_t avail,const unsigned char *before,const unsigned char *ro,unsigned char *after,size_t *used,unsigned *steps,bool io){
++ if(!in||!out||!code||!before||!ro||!after||!used||!steps||!avail||avail>DW038_MAX_CODE||!(in[17]&2)||(in[17]&~UINT64_C(0xed7))||in[52]>UINT32_MAX||in[16]>=UINT64_C(0x800000000000)||avail>4096-(in[16]&4095))return false;
++ uint64_t w[53];unsigned char page[4096];memcpy(w,in,sizeof w);memcpy(page,before,sizeof page);
++ size_t p=0;unsigned count=0;bool ecx=false,lastlea=false;
++ while(p<avail&&count<256){
++  const unsigned char *c=code+p;size_t left=avail-p,n=0;bool lea=false;unsigned dst=0,src=0,off=0,mlen=0;bool store=false,readonly=false;
++  if(left>=2&&c[0]==0x0f&&c[1]==0x05){
++   if(w[0]==1){if(!io||in[14]>UINT64_MAX-8||w[DW039F_RSI]!=in[14]+8||w[DW039F_RDI]!=in[DW039F_RDI]||w[3]!=8)return false;}
++   else if(w[0]!=39&&w[0]!=102&&w[0]!=104&&w[0]!=107)return false;
++   w[16]=in[16]+p;memcpy(out,w,sizeof w);memcpy(after,page,sizeof page);*used=p+2;*steps=count;return count>0;
++  }
++  if(c[0]==0x90)n=1;
++  else if(dw039i_mov(c,left,&dst,&src)){w[dst]=w[src];n=3;}
++  else if(left>=5&&c[0]==0xb9){uint64_t x=dw035l_get(c+1,4);if(!x||x>64)return false;w[2]=x;ecx=true;n=5;}
++  else if(left>=4&&!memcmp(c,"\x4d\x8d\x7f",3)){w[15]+=(uint64_t)(int64_t)(int8_t)c[3];n=4;lea=true;}
++  else if(left>=2&&c[0]==0xe2&&c[1]==0xfa){
++   if(!ecx||!lastlea||p<4||!w[2]||w[2]>64)return false;
++   /* The only permitted back edge is to the preceding four-byte LEA. */
++   uint64_t extra=w[2]-1;if(extra>(255-count)/2)return false;
++   w[15]+=extra*(uint64_t)(int64_t)(int8_t)code[p-1];count+=(unsigned)(2*extra);w[2]=0;ecx=false;n=2;
++  }
++  else if(dw039l_alu(c,left,w,&mlen)){n=mlen;}
++  else if(dw039k_mem(c,left,w,&dst,&off,&mlen,&store,&readonly)){
++   if(store)dw035l_put(page+off,w[dst],8);else w[dst]=dw035l_get((readonly?ro:page)+off,8);n=mlen;
++  }
++  else if(io&&left>=4&&!memcmp(c,"\x49\x8d\x76\x08",4)){if(w[14]>UINT64_MAX-8)return false;w[DW039F_RSI]=w[14]+8;n=4;}
++  else if(left>=5&&c[0]==0xb8){w[0]=dw035l_get(c+1,4);n=5;}
++  else return false;
++  p+=n;count++;lastlea=lea;
++ }
++ return false;
++}
++static bool dw036b_after_write(void){
++ const char *path=getenv("DARWIN_WSL_036B_HVF_MODULE");
++ if(!path||!*path||dw036b_pending||!h_uc||!h_api||proc.nr_tasks!=1||dw033w_dynamic||dw033w_count||dw035e_threads||dw033v_child||dw033w_held)return false;
++ struct dw035l_state src={0},input={0},output={0},got={0},decoded={0};
++ size_t used=0,avail=0;unsigned steps=0;
++ unsigned char bytes[DW038_MAX_CODE],wire[DW035L_BYTES],before[4096],check[4096];
++ struct dw_uc_api *a=h_api;uc_engine *u=h_uc;
++ if(!dw036a_capture(a,u,&src)||src.word[0]!=8||src.word[15]!=UINT64_C(0x123456789abc0000)+dw036a_seq)return false;
++ avail=4096-(src.word[16]&4095);if(avail>sizeof bytes)avail=sizeof bytes;
++ if(!dw037b_page_perm(a,u,src.word[16]&~UINT64_C(4095),5)||a->uc_mem_read(u,src.word[16],bytes,avail)!=UC_ERR_OK)return false;
++ dw036c_addr=src.word[14];dw037b_ro_addr=src.word[1];
++ if(dw036c_addr==(src.word[16]&~UINT64_C(4095))||!dw037b_page_perm(a,u,dw036c_addr,3)||a->uc_mem_read(u,dw036c_addr,before,4096)!=UC_ERR_OK)return false;
++ if(dw037b_ro_addr==dw036c_addr||dw037b_ro_addr==(src.word[16]&~UINT64_C(4095))||!dw037b_page_perm(a,u,dw037b_ro_addr,1)||a->uc_mem_read(u,dw037b_ro_addr,dw037b_ro_expected,4096)!=UC_ERR_OK)return false;
++ memset(check,0x5a,4096);dw035l_put(check,UINT64_C(0x13579bdf2468ace0),8);
++ if(memcmp(check,dw037b_ro_expected,4096))return false;
++ /* This fixture owns two anonymous pages; verify every byte before lending them. */
++ memset(check,0xa5,4096);dw035l_put(check,UINT64_C(0x76543210fedc0000)+dw036a_seq,8);
++ if(memcmp(check,before,4096))return false;
++ if(!dw038_model(src.word,dw036b_expected.word,bytes,avail,before,dw037b_ro_expected,dw036c_expected_page,&used,&steps,false))return false;
++ dw_host_trace("NOAH038A_DECODE req=%u bytes=%zu instructions=%u",dw036a_seq,used,steps);
++ if(steps>=12){
++  dw035l_encode(wire,&src);if(!dw035l_decode(&input,wire,sizeof wire)||memcmp(&input,&src,sizeof src))return false;
++  if(dw039b_unavailable){
++   dw_host_trace("NOAH039B_PORTABLE req=%u reason=disabled",dw036a_seq);goto portable;
++  }
++  if(dw036ba_birth_pid<=0||getpid()!=dw036ba_birth_pid){
++   if(dw039a_dl)_exit(98);
++   dw039b_unavailable=true;
++   dw_host_trace("NOAH039B_PORTABLE req=%u reason=postfork",dw036a_seq);goto portable;
++  }
++  dw_host_trace("NOAH036BA_FRESH_HOST_OK pid=%ld",(long)getpid());
++  bool reused=dw039a_dl!=NULL;
++  void *dl=reused?dw039a_dl:dlopen(path,RTLD_NOW|RTLD_LOCAL);
++  if(!dl){dw039b_unavailable=true;dw_host_trace("NOAH039B_PORTABLE req=%u reason=load",dw036a_seq);goto portable;}
++  dw039a_dl=NULL;
++  typedef int (*slice_fn)(const uint64_t *,uint64_t *,const unsigned char *,size_t,const unsigned char *,unsigned char *,const unsigned char *,const unsigned char *,unsigned,unsigned);
++  slice_fn run=(slice_fn)dlsym(dl,"dw039a_slice");
++  void (*reset)(void)=(void (*)(void))dlsym(dl,"dw039a_reset");
++  if(!run||!reset||!proc.mm)_exit(98);
++  if(pthread_rwlock_wrlock(&proc.mm->alloc_lock)){reset();if(dlclose(dl))_exit(98);return false;}
++  unsigned char *host=dw037b_backing(dw036c_addr,3),*ro=dw037b_backing(dw037b_ro_addr,1);
++  if(!host||!ro||host==ro||memcmp(host,before,4096)||memcmp(ro,dw037b_ro_expected,4096)){
++   pthread_rwlock_unlock(&proc.mm->alloc_lock);reset();if(dlclose(dl))_exit(98);return false;
++  }
++  /* HVF must release every borrowed mapping before returning; a successful
++   * first request may keep only an empty, stopped VM/vCPU. */
++  bool keep=dw036a_seq!=2;
++  int result=run(input.word,output.word,bytes,used,before,host,dw037b_ro_expected,ro,dw036a_seq==2,keep);
++  if(result==1&&keep)dw039a_dl=dl;
++  else{reset();if(dlclose(dl))_exit(98);}
++  dw_host_trace("NOAH039A_MODULE req=%u reused=%u retained=%u rc=%d",dw036a_seq,reused?1u:0u,dw039a_dl?1u:0u,result);
++  if(memcmp(ro,dw037b_ro_expected,4096)||a->uc_mem_read(u,dw037b_ro_addr,check,4096)!=UC_ERR_OK||memcmp(check,dw037b_ro_expected,4096))_exit(98);
++  bool valid=result==1&&dw036a_capture(a,u,&got)&&!memcmp(&got,&src,sizeof src)&&
++   !memcmp(&output,&dw036b_expected,sizeof output)&&!memcmp(host,dw036c_expected_page,4096)&&
++   a->uc_mem_read(u,dw036c_addr,check,4096)==UC_ERR_OK&&!memcmp(check,dw036c_expected_page,4096);
++  if(valid){dw035l_encode(wire,&output);valid=dw035l_decode(&decoded,wire,sizeof wire)&&!memcmp(&decoded,&dw036b_expected,sizeof decoded);}
++  if(!valid){
++   if(dw039a_dl){reset();if(dlclose(dw039a_dl))_exit(98);dw039a_dl=NULL;}
++   bool fault=result==2&&dw036a_seq==2;
++   if(fault){memcpy(check,before,4096);memcpy(check+8,dw036c_expected_page+8,8);if(memcmp(host,check,4096))_exit(98);}
++   /* This is private RW data, never code. Restore while all guest execution
++    * is stopped, after the hardware mapping has been destroyed. */
++   memcpy(host,before,4096);
++   if(a->uc_mem_read(u,dw036c_addr,check,4096)!=UC_ERR_OK||memcmp(check,before,4096)||
++      !dw036a_capture(a,u,&got)||memcmp(&got,&src,sizeof src))_exit(98);
++   if(pthread_rwlock_unlock(&proc.mm->alloc_lock))_exit(98);
++   if(!fault){dw_host_trace("NOAH038B_HVF_FALLBACK req=%u rc=%d restored=1",dw036a_seq,result);}
++   else dw_host_trace("NOAH038B_EPT_UNDO req=%u restored=1 partial_store=1 words=53 memory=8192 dispatch=0",dw036a_seq);
++  }else{
++   if(dw036a_seq==2)_exit(98);
++   const unsigned ids[]={0,2,12,13,15,16,17};
++   for(unsigned i=0;i<sizeof ids/sizeof ids[0];i++)if(a->uc_reg_write(u,h_reg((enum dw_guest_reg)ids[i]),&decoded.word[ids[i]])!=UC_ERR_OK)_exit(98);
++   if(!dw036a_capture(a,u,&got)||memcmp(&got,&decoded,sizeof got))_exit(98);
++   if(pthread_rwlock_unlock(&proc.mm->alloc_lock))_exit(98);
++   dw_host_trace("NOAH036B_HVF_COMMIT req=%u instructions=%u handoffs=2 words=53 source_intact=1 dispatch=0 memory=8192 delta=16 alias=2 ro=1",dw036a_seq,steps);
++  }
++ }else{
++  dw_host_trace("NOAH036B_UNICORN_RETAIN req=%u steps=%u threshold=12",dw036a_seq,steps);
++ }
++ portable:
++ dw036b_pending=dw036a_seq;return true;
++}
++static bool dw036b_next_trap(const struct dw_abi_frame *f,uint64_t rip){
++ if(!dw036b_pending)return true;
++ struct dw035l_state got={0};unsigned char check[4096];
++ if(h_api->uc_mem_read(h_uc,dw037b_ro_addr,check,4096)!=UC_ERR_OK||memcmp(check,dw037b_ro_expected,4096)||h_api->uc_mem_read(h_uc,dw036c_addr,check,4096)!=UC_ERR_OK||memcmp(check,dw036c_expected_page,4096)||f->number!=dw036b_expected.word[0]||rip!=dw036b_expected.word[16]||!dw036a_capture(h_api,h_uc,&got)||memcmp(&got,&dw036b_expected,sizeof got)){
++  dw_host_trace("NOAH036B_NEXT_TRAP_ERROR req=%u nr=%llu",dw036b_pending,(unsigned long long)f->number);return false;
++ }
++ dw_host_trace("NOAH036B_NEXT_TRAP req=%u nr=%llu words=53 memory=8192",dw036b_pending,(unsigned long long)f->number);return true;
++}
++
++static _Thread_local unsigned dw039c_seq;
++static bool dw039c_after_write(bool loop_entry){
++ const char *path=getenv("DARWIN_WSL_036B_HVF_MODULE");
++ if(dw039b_unavailable||has_sigpending()||!dw034a_full||!dw034b_interactive||!path||!*path||dw036b_pending||!h_uc||!h_api||proc.nr_tasks!=1||dw033w_dynamic||dw033w_count||dw035e_threads||dw033v_child||dw033w_held)return false;
++ struct dw035l_state src={0},input={0},output={0},got={0},decoded={0};
++ size_t used=0,avail=0;unsigned steps=0;
++ unsigned char bytes[DW038_MAX_CODE],wire[DW035L_BYTES],before[4096],check[4096];
++ struct dw_uc_api *a=h_api;uc_engine *u=h_uc;
++ if(!dw036a_capture(a,u,&src)||(!loop_entry&&src.word[0]!=8))return false;
++ avail=4096-(src.word[16]&4095);if(avail>sizeof bytes)avail=sizeof bytes;
++ if(!dw037b_page_perm(a,u,src.word[16]&~UINT64_C(4095),5)||a->uc_mem_read(u,src.word[16],bytes,avail)!=UC_ERR_OK)return false;
++ if(loop_entry){
++  const char *generic=getenv("DARWIN_WSL_039I_GENERIC");unsigned dst=0,src_reg=0;
++  if(generic&&!strcmp(generic,"1")){
++   if(!avail||(bytes[0]!=0x90&&!dw039i_mov(bytes,avail,&dst,&src_reg)))return false;
++  }else if(avail<3||memcmp(bytes,"\x49\x89\xc4",3))return false;
++ }
++ dw036c_addr=src.word[14];dw037b_ro_addr=src.word[1];
++ if(dw036c_addr==(src.word[16]&~UINT64_C(4095))||!dw037b_page_perm(a,u,dw036c_addr,3)||a->uc_mem_read(u,dw036c_addr,before,4096)!=UC_ERR_OK)return false;
++ if(dw037b_ro_addr==dw036c_addr||dw037b_ro_addr==(src.word[16]&~UINT64_C(4095))||!dw037b_page_perm(a,u,dw037b_ro_addr,1)||a->uc_mem_read(u,dw037b_ro_addr,dw037b_ro_expected,4096)!=UC_ERR_OK)return false;
++ if(!dw038_model(src.word,dw036b_expected.word,bytes,avail,before,dw037b_ro_expected,dw036c_expected_page,&used,&steps,loop_entry&&getenv("DARWIN_WSL_039F_IO")&&!strcmp(getenv("DARWIN_WSL_039F_IO"),"1")&&getenv("DARWIN_WSL_039E_CPL3")&&!strcmp(getenv("DARWIN_WSL_039E_CPL3"),"1")))return false;
++ unsigned req=++dw039c_seq;
++ if(loop_entry)dw_host_trace("NOAH039D_ENTRY req=%u rax=%llx rip=%llx",req,(unsigned long long)src.word[0],(unsigned long long)src.word[16]);
++ dw_host_trace("NOAH039C_ADMIT req=%u bytes=%zu instructions=%u",req,used,steps);
++ if(steps>=12){
++  dw035l_encode(wire,&src);if(!dw035l_decode(&input,wire,sizeof wire)||memcmp(&input,&src,sizeof src))return false;
++  if(dw039b_unavailable){
++   dw_host_trace("NOAH039C_PORTABLE req=%u reason=disabled",req);goto portable;
++  }
++  if(dw036ba_birth_pid<=0||getpid()!=dw036ba_birth_pid){
++   if(dw039a_dl)_exit(98);
++   dw039b_unavailable=true;
++   dw_host_trace("NOAH039C_PORTABLE req=%u reason=postfork",req);goto portable;
++  }
++  dw_host_trace("NOAH036BA_FRESH_HOST_OK pid=%ld",(long)getpid());
++  bool reused=dw039a_dl!=NULL;
++  void *dl=reused?dw039a_dl:dlopen(path,RTLD_NOW|RTLD_LOCAL);
++  if(!dl){dw039b_unavailable=true;dw_host_trace("NOAH039C_PORTABLE req=%u reason=load",req);goto portable;}
++  dw039a_dl=NULL;
++  typedef int (*slice_fn)(const uint64_t *,uint64_t *,const unsigned char *,size_t,const unsigned char *,unsigned char *,const unsigned char *,const unsigned char *,unsigned,unsigned);
++  slice_fn run=(slice_fn)dlsym(dl,"dw039a_slice");
++  void (*reset)(void)=(void (*)(void))dlsym(dl,"dw039a_reset");
++  if(!run||!reset||!proc.mm)_exit(98);
++  if(pthread_rwlock_wrlock(&proc.mm->alloc_lock)){reset();if(dlclose(dl))_exit(98);return false;}
++  unsigned char *host=dw037b_backing(dw036c_addr,3),*ro=dw037b_backing(dw037b_ro_addr,1);
++  if(!host||!ro||host==ro||memcmp(host,before,4096)||memcmp(ro,dw037b_ro_expected,4096)){
++   pthread_rwlock_unlock(&proc.mm->alloc_lock);reset();if(dlclose(dl))_exit(98);return false;
++  }
++  /* HVF must release every borrowed mapping before returning; a successful
++   * first request may keep only an empty, stopped VM/vCPU. */
++  bool keep=true;
++  int result=run(input.word,output.word,bytes,used,before,host,dw037b_ro_expected,ro,0,keep);
++  if(result==1&&keep)dw039a_dl=dl;
++  else{reset();if(dlclose(dl))_exit(98);}
++  dw_host_trace("NOAH039C_MODULE req=%u reused=%u retained=%u rc=%d",req,reused?1u:0u,dw039a_dl?1u:0u,result);
++  if(memcmp(ro,dw037b_ro_expected,4096)||a->uc_mem_read(u,dw037b_ro_addr,check,4096)!=UC_ERR_OK||memcmp(check,dw037b_ro_expected,4096))_exit(98);
++  bool valid=result==1&&dw036a_capture(a,u,&got)&&!memcmp(&got,&src,sizeof src)&&
++   !memcmp(&output,&dw036b_expected,sizeof output)&&!memcmp(host,dw036c_expected_page,4096)&&
++   a->uc_mem_read(u,dw036c_addr,check,4096)==UC_ERR_OK&&!memcmp(check,dw036c_expected_page,4096);
++  if(valid){dw035l_encode(wire,&output);valid=dw035l_decode(&decoded,wire,sizeof wire)&&!memcmp(&decoded,&dw036b_expected,sizeof decoded);}
++  if(!valid){
++   if(dw039a_dl){reset();if(dlclose(dw039a_dl))_exit(98);dw039a_dl=NULL;}
++   if(result==2)_exit(98);
++   /* This is private RW data, never code. Restore while all guest execution
++    * is stopped, after the hardware mapping has been destroyed. */
++   memcpy(host,before,4096);
++   if(a->uc_mem_read(u,dw036c_addr,check,4096)!=UC_ERR_OK||memcmp(check,before,4096)||
++      !dw036a_capture(a,u,&got)||memcmp(&got,&src,sizeof src))_exit(98);
++   if(pthread_rwlock_unlock(&proc.mm->alloc_lock))_exit(98);
++   dw039b_unavailable=true;
++   dw_host_trace("NOAH039C_FALLBACK req=%u rc=%d restored=1",req,result);
++  }else{
++   const unsigned ids[]={DW_REG_RAX,DW_REG_RCX,DW_REG_RSI,DW_REG_R12,DW_REG_R13,DW_REG_R15,DW_REG_RIP,DW_REG_RFLAGS};
++   for(unsigned i=0;i<sizeof ids/sizeof ids[0];i++)if(a->uc_reg_write(u,h_reg((enum dw_guest_reg)ids[i]),&decoded.word[ids[i]])!=UC_ERR_OK)_exit(98);
++   if(!dw036a_capture(a,u,&got)||memcmp(&got,&decoded,sizeof got))_exit(98);
++   if(pthread_rwlock_unlock(&proc.mm->alloc_lock))_exit(98);
++   dw_host_trace("NOAH039C_COMMIT req=%u instructions=%u words=53 memory=8192",req,steps);
++  }
++ }else{
++  dw_host_trace("NOAH039C_SHORT req=%u steps=%u threshold=12",req,steps);
++ }
++ portable:
++ return true;
++}
++
++/* 0.39f2: read-only diagnostics in the isolated compiler regression.
++ * Do not change wait semantics, guest memory, registers or scheduling policy. */
++static void dw039c1_futex_diag(const struct dw_abi_frame *f,uint64_t rip){
++ const char *opt=getenv("DARWIN_WSL_039C1_FUTEX_DIAG");
++ if(!opt||strcmp(opt,"1")||f->number!=202||f->arg[1]!=128||f->arg[2]!=2||
++    !h_uc||!h_api||proc.nr_tasks!=1||dw033w_dynamic)return;
++ uint64_t sp=0,bp=0,fs=0;uint32_t val=0;
++ int sr=h_api->uc_reg_read(h_uc,UC_X86_REG_RSP,&sp),br=h_api->uc_reg_read(h_uc,UC_X86_REG_RBP,&bp),fr=h_api->uc_reg_read(h_uc,UC_X86_REG_FS_BASE,&fs);
++ uc_mem_region *regions=NULL;uint32_t n=0;
++ uc_err mr=h_api->uc_mem_regions(h_uc,&regions,&n);
++ uint64_t lo=0,hi=0,code=0;unsigned perm=0;bool found=false,pcfound=false;
++ if(mr==UC_ERR_OK){
++  for(uint32_t i=0;i<n;i++){
++   if(regions[i].begin<=f->arg[0]&&regions[i].end>=f->arg[0]&&regions[i].end-f->arg[0]>=3){lo=regions[i].begin;hi=regions[i].end;perm=regions[i].perms;found=true;}
++   if(regions[i].begin<=rip&&regions[i].end>=rip){code=regions[i].begin;pcfound=true;}
++  }
++  if(regions)h_api->uc_free(regions);
++ }
++ bool readok=found&&(perm&UC_PROT_READ)&&!(f->arg[0]&3)&&h_api->uc_mem_read(h_uc,f->arg[0],&val,sizeof val)==UC_ERR_OK;
++ /* Compare the private anonymous backing against the engine view. Do not
++  * change the futex word or synthesize a wake. No host pointers logged. */
++ uint32_t hostword=0;bool hostok=false;uint64_t brk=0,start_brk=0;
++ if(proc.mm && pthread_rwlock_rdlock(&proc.mm->alloc_lock)==0){
++  brk=proc.mm->current_brk;start_brk=proc.mm->start_brk;
++  if(readok){unsigned char *host=dw037b_backing(f->arg[0]&~UINT64_C(4095),3);
++   if(host){memcpy(&hostword,host+(f->arg[0]&4095),sizeof hostword);hostok=true;}}
++  pthread_rwlock_unlock(&proc.mm->alloc_lock);
++ }
++ uint64_t stack[4]={0};bool stackok=false;
++ if(sr==UC_ERR_OK&&sp<=UINT64_MAX-sizeof stack){
++  uc_mem_region *r=NULL;uint32_t count=0;
++  if(h_api->uc_mem_regions(h_uc,&r,&count)==UC_ERR_OK){
++   for(uint32_t j=0;j<count;j++)if(r[j].begin<=sp&&r[j].end>=sp+sizeof stack-1&&(r[j].perms&UC_PROT_READ)){
++    stackok=h_api->uc_mem_read(h_uc,sp,stack,sizeof stack)==UC_ERR_OK;break;}
++   if(r)h_api->uc_free(r);
++  }
++ }
++ uint32_t abiword=0;bool abiok=dw_copy_from_user(&abiword,f->arg[0],sizeof abiword)==0;
++ dw_host_trace("NOAH039L1_ABI_WORD addr=%llx uc_ok=%u uc_word=%u abi_ok=%u abi_word=%u equal=%u",(unsigned long long)f->arg[0],readok?1u:0u,val,abiok?1u:0u,abiword,(readok&&abiok&&val==abiword)?1u:0u);
++ dw039l1_flush("futex",f->arg[0]);
++ dw_host_trace("NOAH039F2_FUTEX_BACKING addr=%llx uc_ok=%u uc_word=%u host_ok=%u host_word=%u brk_start=%llx brk=%llx timeout=%llx stack_ok=%u stack=%llx,%llx,%llx,%llx",
++  (unsigned long long)f->arg[0],readok?1u:0u,val,hostok?1u:0u,hostword,
++  (unsigned long long)start_brk,(unsigned long long)brk,(unsigned long long)f->arg[3],stackok?1u:0u,
++  (unsigned long long)stack[0],(unsigned long long)stack[1],(unsigned long long)stack[2],(unsigned long long)stack[3]);
++ dw_host_trace("NOAH039C1_FUTEX seq=%llu rip=%llx pcmap=%llx pcfound=%u sp=%llx bp=%llx fs=%llx regs=%d/%d/%d addr=%llx expected=2 read=%u word=%u map=%llx-%llx perm=%u tasks=%u hvf=%u",
++  (unsigned long long)(dw035e3f_seq+1),(unsigned long long)rip,(unsigned long long)code,pcfound?1u:0u,
++  (unsigned long long)sp,(unsigned long long)bp,(unsigned long long)fs,sr,br,fr,(unsigned long long)f->arg[0],readok?1u:0u,val,
++  (unsigned long long)lo,(unsigned long long)hi,perm,(unsigned)proc.nr_tasks,dw039a_dl?1u:0u);
++}
++
+ static void dw033y_run(void){
+  unsigned forks=0,waits=0,execs=0;
+  for(unsigned i=0;dw034b_interactive||i<(dw034a_full?200000u:4096u);i++){
+   uint64_t rip=0,flags=0,ret=0;bool parent=getpid()==dw033y_leader;
++  if(dw035e3i_enabled())dw9_checkpoint();
+   dw033w_lock();
+   if(has_sigpending())dw_prepare_pending_signal();
++  else if(getenv("DARWIN_WSL_039D_AUTO")) (void)dw039c_after_write(true);
+   dw_cpu_read_reg(DW_REG_RIP,&rip);dw033y_trap.hits=0;dw033y_trap.failed=false;dw033y_trap.trap=0;
+-  uc_err e=h_api->uc_emu_start(h_uc,rip,UINT64_MAX,dw034d_fast?100000:5000000,dw034d_fast?0:5000000);
++  /* Count-bounded cooperative turns in rehearsal; retain the time watchdog.
++   * The original single-task and non-rehearsal execution paths are unchanged. */
++  bool rv_slice=dw035e3i_enabled()&&dw034d_fast;
++  /* 039l3: single-task fast CPU slices retire a bounded number of
++   * instructions instead of arming an asynchronous Unicorn timer.
++   * Multi-task, rendezvous and slow-path execution remain unchanged.
++   * The original loop still handles traps, errors and signal delivery. */
++  bool dw039l3_counted=dw034d_fast&&!rv_slice&&!dw033w_dynamic&&proc.nr_tasks==1;
++  uint64_t dw039l3_timeout=dw039l3_counted?0:(dw034d_fast?100000:5000000);
++  size_t dw039l3_budget=dw039l3_counted?50000:(rv_slice?50000:(dw034d_fast?0:5000000));
++  if(dw039l3_counted){
++   static _Thread_local pid_t dw039l3_last_pid;
++   pid_t dw039l3_pid=getpid();
++   if(dw039l3_last_pid!=dw039l3_pid){
++    dw039l3_last_pid=dw039l3_pid;
++    dw_host_trace("NOAH039L3_CPU_SLICE count=50000 timeout_us=0");
++   }
++  }
++  uc_err e=h_api->uc_emu_start(h_uc,rip,UINT64_MAX,dw039l3_timeout,dw039l3_budget);
+   dw_cpu_read_reg(DW_REG_RIP,&rip);
+   if(dw034a_full&&e==UC_ERR_OK&&!dw033y_trap.failed&&!dw033y_trap.hits){dw033w_unlock();continue;}
+   if(dw034d_fast && e==UC_ERR_OK && !dw034d_normalize(h_uc,&dw033y_trap,&rip)){
+@@ -1658,17 +2688,33 @@
+   }
+   if(e!=UC_ERR_OK||dw033y_trap.failed||dw033y_trap.hits!=1||dw033y_trap.trap!=rip){dw_host_trace("NOAH033Y_CPU_ERROR rip=%llx err=%d",(unsigned long long)rip,(int)e);_exit(98);}
+   struct dw_abi_frame f;dw_cpu_capture_syscall(&f);
++  dw039c1_futex_diag(&f,rip);
++  if(f.number==60||f.number==231)dw039l1_flush("exit",0);
++  bool follow36=dw036b_pending!=0;
++  if(follow36&&!dw036b_next_trap(&f,rip))_exit(98);
++  bool tx36=dw036a_match(&f);
++  if(dw039a_dl&&!dw039b_keep_syscall(f.number,tx36||((getenv("DARWIN_WSL_039C_AUTO")||getenv("DARWIN_WSL_039D_AUTO"))&&f.number==1)))dw039b_retire(f.number);
++  if(tx36&&!dw036a_prepare(&f,rip))_exit(98);
+   dw033w_unlock();
+   dw_host_trace("NOAH033Y_TRAP nr=%llu",(unsigned long long)f.number);
++  bool watch=dw034a_full && ((dw035e3i_enabled()&&f.number==24)||f.number==56||f.number==57||f.number==58||f.number==59||f.number==60||f.number==202||f.number==218||f.number==231||f.number==273||f.number==322);
++  if(watch){++dw035e3f_seq;dw035e3f_event("ENTER",&f,0);}
+   bool clone_gate=false;
+   if(dw034a_full){
+    /* The fixed full-root workload uses the original dispatcher, not the probe allowlist.
+     * Keep the unintegrated normal-runtime thread path disabled; no security sandbox. */
+    const char *opt=getenv("DARWIN_WSL_035E_THREADS");
+    bool enabled=opt&&!strcmp(opt,"1");
+-   int reject=0;
++   int reject=0;pid_t live_pid=0;
+    if(enabled && f.number==435)reject=38; /* clone3: explicit legacy fallback */
+-   if(dw035e_threads && (f.number==57||f.number==58||f.number==59||f.number==322))reject=95;
++    if(dw035e_threads && (f.number==57||f.number==58||f.number==59||f.number==322||
++       (f.number==56 && !(f.arg[0]&UINT64_C(0x10000))))){
++     /* Preserve the legacy clone flag allowlist and do not leave thread
++      * mode on an unsupported process-clone request. */
++     if(f.number==56 && (f.arg[0]&~UINT64_C(0x01300000))!=17)reject=95;
++     else if(dw035e3i_enabled())reject=dw035e3i_rehearse(f.number==57,&live_pid);
++     else reject=dw035e3e_quiesce();
++    }
+    if(f.number==56){
+     if(enabled && (f.arg[0]&UINT64_C(0x10000))){
+      if(f.arg[0]!=UINT64_C(0x3d0f00)&&f.arg[0]!=UINT64_C(0x13d0f00))reject=95;
+@@ -1687,14 +2733,16 @@
+       }
+       if(!reject)dw_host_trace("NOAH035E2_CLONE_ADMIT worker=%d",dw033v_child);
+      }
+-    }else if(dw035e_threads)reject=95;
+-    else if((f.arg[0]&~UINT64_C(0x01300000))!=17){dw_host_trace("NOAH034A_UNSUPPORTED_CLONE flags=%llx",(unsigned long long)f.arg[0]);_exit(98);}
++     }else if(reject||dw035e_threads){if(!reject)reject=95;}
++     else if((f.arg[0]&~UINT64_C(0x01300000))!=17){dw_host_trace("NOAH034A_UNSUPPORTED_CLONE flags=%llx",(unsigned long long)f.arg[0]);_exit(98);}
+    }
+    if(reject){
+     if(clone_gate&&pthread_mutex_unlock(&dw035e2_admission))abort();
+     dw_cpu_read_reg(DW_REG_RFLAGS,&flags);dw_cpu_write_reg(DW_REG_RCX,rip+2);dw_cpu_write_reg(DW_REG_R11,flags);
+-    dw_cpu_write_reg(DW_REG_RAX,(uint64_t)(int64_t)-reject);dw_cpu_write_reg(DW_REG_RIP,rip+2);
+-    dw_host_trace("NOAH033Y_RETURN nr=%llu ret=%d",(unsigned long long)f.number,-reject);continue;
++    int result=live_pid>0?(int)live_pid:-reject;
++    dw_cpu_write_reg(DW_REG_RAX,(uint64_t)(int64_t)result);dw_cpu_write_reg(DW_REG_RIP,rip+2);
++    if(watch)dw035e3f_event(live_pid>0?"RETURN":"REJECT",&f,result);
++    dw_host_trace("NOAH033Y_RETURN nr=%llu ret=%d",(unsigned long long)f.number,result);continue;
+    }
+    if(f.number==60||f.number==231)dw_host_trace("NOAH034A_EXIT status=%llu parent=%d",(unsigned long long)f.arg[0],parent);
+   }else if(f.number==60||f.number==231){
+@@ -1707,8 +2755,20 @@
+   bool mutation=dw035e_threads&&(f.number==9||f.number==10||f.number==11||f.number==12||f.number==25||f.number==28||f.number==30||f.number==67||f.number==216||f.number==329);
+   if(mutation)dw033w_lock();
+   int tr=dw_noah_syscall_trap();dw_cpu_read_reg(DW_REG_RAX,&ret);
++  const char *memdiag=getenv("DARWIN_WSL_039C1_FUTEX_DIAG");
++  if(memdiag&&!strcmp(memdiag,"1")&&proc.nr_tasks==1&&proc.mm&&
++     (f.number==9||f.number==10||f.number==11||f.number==12||f.number==25)){
++   dw_host_trace("NOAH039F2_MM nr=%llu a0=%llx a1=%llx a2=%llx ret=%llx brk=%llx",
++    (unsigned long long)f.number,(unsigned long long)f.arg[0],(unsigned long long)f.arg[1],
++    (unsigned long long)f.arg[2],(unsigned long long)ret,(unsigned long long)proc.mm->current_brk);
++  }
++  if(tx36){uint64_t next;dw_cpu_read_reg(DW_REG_RIP,&next);if(tr||ret!=8||next!=rip+2)_exit(98);dw_host_trace("NOAH036A_DISPATCH req=%u ret=8 rip_advanced=1",dw036a_seq);}
++  if(follow36){uint64_t next;dw_cpu_read_reg(DW_REG_RIP,&next);if(tr||(int64_t)ret<0||next!=rip+2)_exit(98);dw_host_trace("NOAH038B_QUERY_DISPATCH req=%u nr=%llu ret=%llu rip_advanced=1",dw036b_pending,(unsigned long long)f.number,(unsigned long long)ret);dw036b_pending=0;}
++  if(tx36&&getenv("DARWIN_WSL_036B_HVF_MODULE")&&!dw036b_after_write()){dw_host_trace("NOAH036B_SLICE_ERROR req=%u",dw036a_seq);_exit(98);}
++  if(!tx36&&!follow36&&!tr&&f.number==1&&ret==8&&getenv("DARWIN_WSL_039C_AUTO")){uint64_t next;dw_cpu_read_reg(DW_REG_RIP,&next);if(next==rip+2)(void)dw039c_after_write(false);}
+   if(mutation)dw033w_unlock();
+   if(clone_gate&&pthread_mutex_unlock(&dw035e2_admission))abort();
++  if(watch)dw035e3f_event("RETURN",&f,(int64_t)ret);
+   dw_host_trace("NOAH033Y_RETURN nr=%llu ret=%lld",(unsigned long long)f.number,(long long)(int64_t)ret);
+   if(tr!=(f.number==15?-1:0))_exit(98);
+   if(!dw034a_full&&(f.number==56||f.number==57||f.number==58)){if((int64_t)ret<0)_exit(98);if(getpid()==dw033y_leader){if(!ret)_exit(98);++forks;}else if(ret)_exit(98);}
