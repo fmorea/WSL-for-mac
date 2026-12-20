@@ -1,4 +1,5 @@
 *.dylib
+!deps/lib/libunicorn.2.dylib
 *.dSYM/
 GPATH
 GRTAGS

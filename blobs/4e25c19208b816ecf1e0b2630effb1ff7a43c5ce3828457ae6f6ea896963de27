@@ -1,7 +1,0 @@
-/Users/fernando/.noah/releases/0.24.nApHQHxO/abi-029f63.portable032e.dmnojyqx/abi-033z1-memory-boundary.pfmi9i6p/source/src/ipc/signal.c:20:20: warning: unknown attribute '_Noreturn' ignored [-Wunknown-attributes]
-   20 |     __attribute__((noreturn));
-      |                    ^~~~~~~~
-/Library/Developer/CommandLineTools/usr/lib/clang/17/include/stdnoreturn.h:17:18: note: expanded from macro 'noreturn'
-   17 | #define noreturn _Noreturn
-      |                  ^~~~~~~~~
-1 warning generated.

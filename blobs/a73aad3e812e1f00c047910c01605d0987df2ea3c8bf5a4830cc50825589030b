@@ -1,8 +1,0 @@
-{
-  "engine_sha256": "d4370eae8e165c14c17cdcb4d13308e7b90903151c4e12490c71f09882a371a1",
-  "entry": "/opt/local/bin/wsl",
-  "rollback": "/Users/fernando/.noah/releases/0.31.8ydw4ls5/wsl",
-  "status": "DUAL_PROFILE_PRODUCTION_PASS",
-  "target": "/Users/fernando/.noah/releases/0.40.dual.a96d801bb72c6cf1/wsl",
-  "version": "0.40"
-}

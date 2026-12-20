@@ -1,7 +1,0 @@
-NOAH033K_BRK_INIT start=0x403000 current=0x403000
-NOAH033K_ENTER step=1 nr=257 rip=0x40101c args=ffffff9c,402000,0,180,0,0
-NOAH033K_RETURN step=1 nr=257 ret=-22 hex=0xffffffffffffffea brk=0x403000
-NOAH033K_EXIT status=99 completed=1/18 rip=0x4012c6
-033k check line 445: f.arg[0]==42 && traps==18
-NOAH033K_FDTABLE_INIT_OK
-NOAH033K_ORIGINAL_ELF_LOADER_OK

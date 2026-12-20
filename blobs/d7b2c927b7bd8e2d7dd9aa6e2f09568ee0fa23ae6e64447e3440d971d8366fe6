@@ -1,7 +1,0 @@
-Independent Noah adaptations inspired by publicly reviewed elfuse sources (Apache-2.0):
-https://github.com/sysprog21/elfuse/blob/main/src/runtime/futex.c
-https://github.com/sysprog21/elfuse/blob/main/src/syscall/io.c
-https://github.com/sysprog21/elfuse/blob/main/src/syscall/poll.c
-https://github.com/sysprog21/elfuse/blob/main/src/syscall/path.c
-Original elfuse sources: Copyright 2026 elfuse contributors; futex/io/poll also Copyright 2025 Moritz Angermann, zw3rk pte. ltd.
-Three function bodies from src/proved/timespec.h reused with original copyright; excerpt with proofs omitted. Full Apache-2.0 license in ELFUSE-LICENSE.txt. No ARM/Rosetta runtime. Path enforcement uses Darwin O_NOFOLLOW_ANY.

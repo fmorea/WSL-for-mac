@@ -1,4 +1,0 @@
-https://github.com/sysprog21/elfuse/blob/main/src/syscall/io.c
-Source SHA256 26d4eb83c2ef0c43c4aa20c3a079c136e74a9a363ed10ef7a481953089f22cb1
-Copied splice_in_check and splice_out_check. Adapted splice, vmsplice and vector sync for Noah.
-Copyright 2026 elfuse contributors; Copyright 2025 Moritz Angermann, zw3rk pte. ltd. Apache-2.0. See ELFUSE-LICENSE.txt.

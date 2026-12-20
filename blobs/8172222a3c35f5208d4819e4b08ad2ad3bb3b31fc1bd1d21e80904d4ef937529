@@ -1,2 +1,0 @@
-#!/bin/sh
-exec /opt/local/bin/python3.13 -I /Users/fernando/.noah/releases/0.24.nApHQHxO/abi-029f63.portable032e.dmnojyqx/runtime/launch.py "$@"

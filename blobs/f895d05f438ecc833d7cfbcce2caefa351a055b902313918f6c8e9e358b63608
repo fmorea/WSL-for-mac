@@ -1,4 +1,0 @@
-/Users/fernando/.noah/releases/0.24.nApHQHxO/abi-029f63.portable032e.dmnojyqx/abi-033m3-loader-bias.e_ttruwx/source/src/proc/exec.c:835:6: warning: comparison of integers of different signs: 'ssize_t' (aka 'long') and 'unsigned long' [-Wsign-compare]
-  835 |  if(n>=sizeof p)return -LINUX_ENAMETOOLONG;
-      |     ~^ ~~~~~~~~
-1 warning generated.
